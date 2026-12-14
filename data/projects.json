@@ -1,0 +1,62 @@
+{
+  "projects": [
+    {
+      "description": "تعريب كامل: قوائم وحوارات ومهام، بخط عربي متصل وترتيب أسطر صحيح.",
+      "download_url": "",
+      "id": "gta-lcs",
+      "image": "assets/lcs.jpg",
+      "platform": "أندرويد",
+      "status": "منشور",
+      "title": "GTA: Liberty City Stories",
+      "updated": "2026-12-14",
+      "version": "v4"
+    },
+    {
+      "description": "تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.",
+      "download_url": "",
+      "id": "hitman-absolution",
+      "image": "assets/hitman.jpg",
+      "platform": "أندرويد",
+      "status": "قيد التطوير",
+      "title": "Hitman: Absolution",
+      "updated": "2026-12-14",
+      "version": ""
+    },
+    {
+      "description": "تعريب كامل مع تطبيق تركيب الرقعة، على نسخة PSN.",
+      "download_url": "",
+      "id": "gow-chains",
+      "image": "",
+      "platform": "PSP",
+      "status": "جاهز للنشر",
+      "title": "God of War: Chains of Olympus",
+      "updated": "2026-12-14",
+      "version": "PSN"
+    },
+    {
+      "description": "مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي: قوائم وحوارات ووثائق، بعربية متقنة تحافظ على أجواء الرعب وقصة مورفي كاملة.",
+      "download_url": "",
+      "id": "silent-hill-downpour",
+      "image": "assets/silent-hill.jpg",
+      "platform": "PS3",
+      "status": "قيد الترجمة",
+      "title": "Silent Hill: Downpour",
+      "updated": "2026-12-14",
+      "version": ""
+    }
+  ],
+  "posts": [
+    {
+      "body": "تعريب كامل للعبة بنسخة الهواتف، ترجمة واضحة تحافظ على أسلوب اللعبة وشخصياتها.",
+      "date": "2026-12-14",
+      "id": "post-lcs-launch",
+      "project_id": "gta-lcs",
+      "title": "تعريب GTA: Liberty City Stories صار متاحًا"
+    }
+  ],
+  "site": {
+    "name": "مجد للتعريب",
+    "tagline": "ألعاب عالمية… بروح عربية",
+    "telegram": "https://t.me/RDR_Ar"
+  }
+}
