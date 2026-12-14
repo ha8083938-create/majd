@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="مجد للتعريب — فريق عربي يعرّب ألعاب الفيديو للأندرويد باحترافية. تعريب كامل للقوائم والحوارات والترجمة المرئية، ومثبّتات ذكية بضغطة واحدة. كل شيء مجاني." />
+    <link rel="icon" href="data:," />
+    <title>مجد للتعريب — ألعاب عالمية… بروح عربية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#0a0a0e;
+        --bg-2:#0e0e14;
+        --surface:#14141d;
+        --surface-2:#1a1a26;
+        --line:rgba(232,179,75,.16);
+        --line-soft:rgba(255,255,255,.07);
+        --gold:#e3a93d;
+        --gold-2:#f5c86a;
+        --gold-deep:#9a6b1e;
+        --ink:#f4efe4;
+        --ink-2:#c9c2b2;
+        --muted:#97907e;
+        --crimson:#c33b31;
+        --green:#4caf7d;
+        --radius:18px;
+        --font-head:"Cairo",system-ui,sans-serif;
+        --font-body:"Tajawal",system-ui,sans-serif;
+        --font-desc:"Amiri",serif;
+        --font-num:"Changa","Cairo",sans-serif;
+        --shadow:0 24px 60px -24px rgba(0,0,0,.75);
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:var(--font-body);font-size:17px;line-height:1.75;
+        -webkit-font-smoothing:antialiased;overflow-x:hidden;
+      }
+      ::selection{background:var(--gold);color:#171106}
+      img{max-width:100%;display:block}
+      a{color:inherit}
+      h1,h2,h3,h4{font-family:var(--font-head);line-height:1.3;margin:0}
+      p{margin:0}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+      :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+      .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+      @media (max-width:560px){.wrap{width:calc(100% - 32px)}}
+
+      /* ---------- شريط علوي ---------- */
+      .topbar{
+        position:fixed;inset-inline:0;top:0;z-index:60;
+        transition:background .35s ease,border-color .35s ease,backdrop-filter .35s ease;
+        border-bottom:1px solid transparent;
+      }
+      .topbar.scrolled{background:rgba(10,10,14,.88);backdrop-filter:blur(14px);border-bottom-color:var(--line-soft)}
+      .topbar-in{display:flex;align-items:center;gap:20px;padding-block:12px}
+      .brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0}
+      .brand-mark{
+        width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;
+        background:linear-gradient(145deg,#221a0c,#131007);
+        border:1px solid var(--line);border-radius:12px;color:var(--gold);
+      }
+      .brand-name{font-family:var(--font-head);font-weight:900;font-size:1.28rem;line-height:1.1;letter-spacing:-.01em}
+      .brand-name small{display:block;font-family:var(--font-body);font-weight:500;font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+      .nav{display:flex;gap:4px;margin-inline-start:auto}
+      .nav a{
+        text-decoration:none;font-weight:500;font-size:.98rem;color:var(--ink-2);
+        padding:10px 14px;border-radius:10px;transition:color .2s,background .2s;
+        display:inline-flex;align-items:center;min-height:44px;
+      }
+      .nav a:hover{color:var(--gold-2);background:rgba(227,169,61,.07)}
+      .nav-cta{
+        margin-inline-start:10px;background:var(--gold);color:#1a1204 !important;font-weight:800 !important;
+        box-shadow:0 8px 24px -10px rgba(227,169,61,.65);
+      }
+      .nav-cta:hover{background:var(--gold-2);color:#1a1204 !important}
+      .burger{
+        display:none;margin-inline-start:auto;width:46px;height:46px;border:1px solid var(--line-soft);
+        background:var(--surface);border-radius:12px;cursor:pointer;place-items:center;color:var(--ink);
+      }
+      @media (max-width:900px){
+        .topbar-in{flex-wrap:wrap;row-gap:2px}
+        .nav{
+          position:static;flex-direction:row;flex-wrap:wrap;gap:2px;width:100%;
+          background:transparent;border:none;border-radius:0;padding:2px 0 6px;
+          box-shadow:none;opacity:1;pointer-events:auto;transform:none;margin-inline-start:0;
+        }
+        .nav a{padding:8px 11px;font-size:.92rem;min-height:40px}
+        .nav-cta{margin:0}
+        .burger{display:none}
+      }
+
+      /* ---------- البطل ---------- */
+      .hero{position:relative;padding:158px 0 46px;overflow:hidden;isolation:isolate}
+      .hero-bg{position:absolute;inset:0;z-index:-2}
+      .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(.92)}
+      .hero-bg::after{
+        content:"";position:absolute;inset:0;
+        background:
+          linear-gradient(to top,var(--bg) 2%,rgba(10,10,14,.55) 34%,rgba(10,10,14,.38) 62%,rgba(10,10,14,.72)),
+          linear-gradient(to left,rgba(10,10,14,.88) 8%,rgba(10,10,14,.25) 55%,transparent);
+      }
+      .hero-grain{position:absolute;inset:0;z-index:-1;opacity:.5;pointer-events:none;
+        background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:overlay}
+      .hero-in{max-width:640px;padding-bottom:56px}
+      .hero-badge{
+        display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;
+        border:1px solid var(--line);background:rgba(20,16,6,.55);backdrop-filter:blur(6px);
+        font-size:.86rem;font-weight:700;color:var(--gold-2);
+      }
+      .hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(76,175,125,.18);animation:pulse 2.2s infinite}
+      @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(76,175,125,.22)}50%{box-shadow:0 0 0 7px rgba(76,175,125,.05)}}
+      .hero h1{font-size:clamp(2.5rem,6.2vw,4.3rem);font-weight:900;letter-spacing:-.015em;margin:22px 0 6px;text-wrap:balance}
+      .hero h1 .gold{
+        color:var(--gold);
+        background:linear-gradient(120deg,var(--gold-2),var(--gold) 55%,var(--gold-deep));
+        -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+      }
+      .hero-sub{font-size:clamp(1.06rem,2vw,1.25rem);color:var(--ink-2);max-width:34em;margin-top:14px}
+      .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:10px;
+        font-family:var(--font-head);font-weight:800;font-size:1rem;text-decoration:none;
+        padding:13px 26px;border-radius:13px;border:1px solid transparent;cursor:pointer;
+        transition:transform .18s ease,background .2s,border-color .2s;min-height:52px;
+      }
+      .btn:active{transform:scale(.97)}
+      .btn-gold{background:linear-gradient(160deg,var(--gold-2),var(--gold) 60%,#cf9426);color:#1a1204;box-shadow:0 14px 34px -12px rgba(227,169,61,.55)}
+      .btn-gold:hover{transform:translateY(-2px)}
+      .btn-ghost{background:rgba(14,14,20,.55);border-color:rgba(255,255,255,.22);color:var(--ink);backdrop-filter:blur(6px)}
+      .btn-ghost:hover{border-color:var(--gold);color:var(--gold-2)}
+      .hero-stats{
+        display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);
+        border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;
+        backdrop-filter:blur(10px);position:relative;z-index:3;
+      }
+      .stat{background:rgba(16,16,23,.82);padding:20px 18px;text-align:center}
+      .stat b{display:block;font-family:var(--font-num);font-size:1.65rem;font-weight:700;color:var(--gold-2);line-height:1.15}
+      .stat span{font-size:.88rem;color:var(--muted)}
+      @media (max-width:640px){.hero-stats{grid-template-columns:repeat(2,1fr)}.hero{padding-top:196px}}
+
+      /* ---------- أقسام عامة ---------- */
+      section{padding:96px 0 8px}
+      .sec-head{max-width:720px;margin-bottom:42px}
+      .sec-head.center{margin-inline:auto;text-align:center}
+      .kicker{
+        display:inline-flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;
+        font-size:.9rem;color:var(--gold);margin-bottom:14px;
+      }
+      .kicker::before{content:"";width:26px;height:2px;background:var(--gold);border-radius:2px}
+      .sec-head.center .kicker::after{content:"";width:26px;height:2px;background:var(--gold);border-radius:2px}
+      .sec-head h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:900;letter-spacing:-.01em}
+      .sec-head p{color:var(--ink-2);margin-top:12px;font-size:1.05rem}
+
+      @keyframes rise{from{transform:translateY(16px)}to{transform:none}}
+      .hero-in > *{animation:rise .65s cubic-bezier(.2,.7,.2,1) both}
+      .hero-in > *:nth-child(2){animation-delay:.08s}
+      .hero-in > *:nth-child(3){animation-delay:.16s}
+      .hero-in > *:nth-child(4){animation-delay:.24s}
+      @media (prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        .hero-badge .dot{animation:none}
+        .hero-in > *{animation:none}
+        *{transition-duration:.01ms !important}
+      }
+
+      /* ---------- من نحن ---------- */
+      .about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:stretch}
+      @media (max-width:860px){.about-grid{grid-template-columns:1fr}}
+      .about-card{
+        background:linear-gradient(170deg,var(--surface-2),var(--surface));
+        border:1px solid var(--line-soft);border-radius:var(--radius);padding:34px;
+      }
+      .about-card h3{font-size:1.35rem;font-weight:800;margin-bottom:12px}
+      .about-card p{color:var(--ink-2)}
+      .about-card p + p{margin-top:12px}
+      .pillars{display:grid;gap:14px}
+      .pillar{
+        display:flex;gap:16px;align-items:flex-start;background:var(--surface);
+        border:1px solid var(--line-soft);border-radius:var(--radius);padding:20px 22px;
+      }
+      .pillar .ic{
+        width:48px;height:48px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;
+        background:rgba(227,169,61,.1);border:1px solid var(--line);color:var(--gold);
+      }
+      .pillar h4{font-size:1.05rem;font-weight:800}
+      .pillar p{color:var(--muted);font-size:.95rem;line-height:1.65}
+      .team-strip{
+        margin-top:26px;background:var(--surface);border:1px solid var(--line-soft);
+        border-radius:var(--radius);padding:26px 30px;
+        display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;
+      }
+      .team-strip .lbl{font-family:var(--font-head);font-weight:800;color:var(--gold-2);font-size:1rem}
+      .members{display:flex;flex-wrap:wrap;gap:9px}
+      .member{
+        padding:8px 16px;border-radius:999px;border:1px solid var(--line-soft);
+        background:var(--bg-2);font-weight:700;font-size:.95rem;color:var(--ink-2);
+        display:inline-flex;align-items:center;min-height:40px;
+      }
+      .member.lead{border-color:var(--line);color:var(--gold-2);background:rgba(227,169,61,.08)}
+      .member.lead small{font-weight:500;color:var(--muted);font-size:.78rem;margin-inline-start:7px}
+
+      /* ---------- المشاريع ---------- */
+      .featured{
+        display:block;border-radius:calc(var(--radius) + 6px);overflow:hidden;
+        background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+      }
+      .featured-media{position:relative;aspect-ratio:21/9;min-height:230px}
+      @media (max-width:640px){.featured-media{aspect-ratio:16/10}}
+      .featured-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+      .featured-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,transparent 55%,rgba(20,20,29,.35)),linear-gradient(to top,rgba(20,20,29,.55),transparent 45%)}
+      .status{
+        position:absolute;top:18px;inset-inline-start:18px;z-index:2;
+        display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+        font-size:.83rem;font-weight:800;backdrop-filter:blur(8px);
+      }
+      .status.soon{background:rgba(24,17,4,.78);color:var(--gold-2);border:1px solid var(--line)}
+      .status.live{background:rgba(6,26,16,.78);color:#7ed6a8;border:1px solid rgba(76,175,125,.4)}
+      .status.study{background:rgba(10,14,26,.78);color:#9db8e8;border:1px solid rgba(120,150,220,.35)}
+      .featured-body{padding:38px 38px 34px;display:flex;flex-direction:column}
+      @media (max-width:560px){.featured-body{padding:26px 22px}}
+      .featured-body .plat{font-size:.86rem;font-weight:700;color:var(--muted);letter-spacing:.02em}
+      .featured-body h3{font-size:clamp(1.55rem,3vw,2.1rem);font-weight:900;margin:6px 0 4px}
+      .featured-body h3 span{color:var(--gold)}
+      .featured-body .desc{color:var(--ink-2);margin-top:8px;font-family:var(--font-desc);font-size:1.16rem;line-height:2}
+      .feat-list{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:11px}
+      @media (min-width:760px){.feat-list{grid-template-columns:1fr 1fr;gap:11px 28px}}
+      .feat-list li{display:flex;gap:11px;align-items:flex-start;color:var(--ink-2);font-size:.99rem}
+      .feat-list svg{flex-shrink:0;margin-top:5px;color:var(--gold)}
+      .feat-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+      .chip{
+        font-size:.83rem;font-weight:700;color:var(--ink-2);border:1px solid var(--line-soft);
+        background:var(--bg-2);padding:6px 13px;border-radius:999px;display:inline-flex;align-items:center;min-height:34px;
+      }
+      .chip b{color:var(--gold-2);font-family:var(--font-head)}
+      .featured-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px}
+      .btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}
+      .btn-outline{background:transparent;border-color:var(--line);color:var(--gold-2)}
+      .btn-outline:hover{border-color:var(--gold);background:rgba(227,169,61,.06)}
+
+      .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:26px}
+      @media (max-width:860px){.proj-grid{grid-template-columns:1fr}}
+      .proj-card{
+        background:var(--surface);border:1px solid var(--line-soft);border-radius:calc(var(--radius) + 6px);
+        overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,transform .25s;
+      }
+      .proj-card:hover{border-color:var(--line);transform:translateY(-4px)}
+      .proj-media{position:relative;aspect-ratio:16/9;overflow:hidden}
+      .proj-media img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+      .proj-card:hover .proj-media img{transform:scale(1.05)}
+      .proj-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,20,29,.5),transparent 50%)}
+      .proj-body{padding:26px 28px 28px;display:flex;flex-direction:column;flex:1}
+      .proj-body h3{font-size:1.4rem;font-weight:900}
+      .proj-body h3 span{color:var(--gold)}
+      .proj-body .plat{font-size:.85rem;color:var(--muted);font-weight:700}
+      .proj-body p{color:var(--ink-2);margin-top:9px;font-size:.99rem}
+      .proj-body p.gdesc{font-family:var(--font-desc);font-size:1.09rem;line-height:1.95}
+      .proj-body .featured-actions{margin-top:auto;padding-top:24px}
+
+      /* ---------- تقييم التعريب ---------- */
+      .rating{
+        margin-top:22px;border:1px solid var(--line-soft);border-radius:14px;
+        padding:18px 20px;background:var(--bg-2);
+      }
+      .rating-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .rating-head .rt{font-family:var(--font-head);font-weight:800;font-size:.98rem;display:inline-flex;align-items:center;gap:9px}
+      .rating-head .rt svg{color:var(--gold)}
+      .rating-score{margin-inline-start:auto;font-family:var(--font-num);font-size:1.55rem;font-weight:700;color:var(--gold-2);line-height:1}
+      .rating-score small{font-size:.82rem;color:var(--muted);font-family:var(--font-body);font-weight:500}
+      .rating-bars{display:grid;gap:10px;margin-top:15px}
+      .rbar{display:grid;grid-template-columns:128px 1fr 46px;gap:10px;align-items:center;font-size:.87rem;color:var(--ink-2)}
+      .rbar .track{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+      .rbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-2))}
+      .rbar .val{font-family:var(--font-num);color:var(--gold-2);font-weight:600;text-align:end}
+      @media (max-width:480px){.rbar{grid-template-columns:104px 1fr 42px}}
+      .rating-note{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.65}
+      .rating.pending{
+        border-style:dashed;display:flex;gap:12px;align-items:flex-start;
+        color:var(--muted);font-size:.94rem;line-height:1.7;
+      }
+      .rating.pending svg{flex-shrink:0;margin-top:4px;color:var(--gold)}
+      .rating.pending b{color:var(--ink-2)}
+
+      /* ---------- صور من داخل التعريب ---------- */
+      .gallery{margin-top:26px}
+      .gallery h4{font-size:1.04rem;font-weight:800;margin-bottom:12px;display:flex;gap:9px;align-items:center}
+      .gallery h4 svg{color:var(--gold)}
+      .gallery figure{margin:0;border:1px solid var(--line-soft);border-radius:14px;overflow:hidden;background:var(--bg-2)}
+      .gallery figure a{display:block}
+      .gallery img{width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+      .gallery figure:hover img{transform:scale(1.02)}
+      .gallery figcaption{padding:13px 16px;font-size:.88rem;color:var(--muted);line-height:1.7;border-top:1px solid var(--line-soft)}
+      .gallery figcaption b{color:var(--gold-2)}
+
+      /* ---------- مساحة إعلانية ---------- */
+      .ad-slot{
+        margin-top:64px;border:1.5px dashed rgba(227,169,61,.35);border-radius:var(--radius);
+        background:repeating-linear-gradient(45deg,rgba(227,169,61,.025) 0 14px,transparent 14px 28px),var(--bg-2);
+        min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+        color:var(--muted);text-align:center;padding:20px;
+      }
+      .ad-slot b{font-family:var(--font-head);color:var(--gold);font-size:.92rem;letter-spacing:.14em}
+      .ad-slot span{font-size:.82rem}
+
+      /* ---------- خطوات التثبيت ---------- */
+      .guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+      @media (max-width:900px){.guide-grid{grid-template-columns:1fr}}
+      .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:step}
+      .step{
+        display:flex;gap:18px;background:var(--surface);border:1px solid var(--line-soft);
+        border-radius:var(--radius);padding:22px 24px;position:relative;
+      }
+      .step-num{
+        counter-increment:step;flex-shrink:0;width:46px;height:46px;border-radius:50%;
+        display:grid;place-items:center;font-family:var(--font-head);font-weight:900;font-size:1.15rem;
+        color:#1a1204;background:linear-gradient(150deg,var(--gold-2),var(--gold));
+        box-shadow:0 8px 20px -8px rgba(227,169,61,.6);
+      }
+      .step h4{font-size:1.08rem;font-weight:800;margin-bottom:3px}
+      .step p{color:var(--muted);font-size:.96rem;line-height:1.7}
+      .step p b{color:var(--ink-2)}
+      .protect-card{
+        background:linear-gradient(165deg,#1d1807,var(--surface) 55%);
+        border:1px solid var(--line);border-radius:calc(var(--radius) + 6px);padding:32px;
+        position:sticky;top:96px;
+      }
+      @media (max-width:900px){.protect-card{position:static}}
+      .protect-card .shield{
+        width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:18px;
+        background:rgba(227,169,61,.12);border:1px solid var(--line);color:var(--gold);
+      }
+      .protect-card h3{font-size:1.35rem;font-weight:900;margin-bottom:10px}
+      .protect-card p{color:var(--ink-2);font-size:.99rem}
+      .protect-card ol{margin:16px 0 0;padding:0 20px 0 0;color:var(--ink-2);font-size:.97rem;display:grid;gap:8px}
+      .protect-card ol b{color:var(--gold-2)}
+      .protect-note{
+        margin-top:20px;padding:14px 16px;border-radius:12px;background:rgba(76,175,125,.08);
+        border:1px solid rgba(76,175,125,.3);color:#a9dcc2;font-size:.92rem;line-height:1.7;
+      }
+
+      /* ---------- الأخبار ---------- */
+      .news-list{display:grid;gap:0;border-top:1px solid var(--line-soft)}
+      .news-item{
+        display:grid;grid-template-columns:130px 1fr auto;gap:22px;align-items:center;
+        padding:26px 10px;border-bottom:1px solid var(--line-soft);text-decoration:none;
+        transition:background .2s;border-radius:6px;
+      }
+      .news-item:hover{background:rgba(227,169,61,.04)}
+      .news-date{font-family:var(--font-num);color:var(--muted);font-size:.95rem;font-weight:600;line-height:1.5}
+      .news-date b{display:block;color:var(--gold-2);font-size:1.45rem;font-weight:700}
+      .news-item h3{font-size:1.18rem;font-weight:800}
+      .news-item p{color:var(--muted);font-size:.96rem;margin-top:3px}
+      .news-tag{
+        font-size:.78rem;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap;
+        border:1px solid var(--line);color:var(--gold-2);background:rgba(227,169,61,.07);
+      }
+      .news-arrow{color:var(--gold);flex-shrink:0}
+      @media (max-width:640px){
+        .news-item{grid-template-columns:1fr auto}
+        .news-date{grid-column:1/-1}
+        .news-tag{display:none}
+      }
+
+      /* ---------- التصويت ---------- */
+      .vote-shell{
+        background:linear-gradient(160deg,var(--surface-2),var(--surface));
+        border:1px solid var(--line);border-radius:calc(var(--radius) + 8px);
+        padding:40px;display:grid;grid-template-columns:.9fr 1.1fr;gap:38px;box-shadow:var(--shadow);
+      }
+      @media (max-width:860px){.vote-shell{grid-template-columns:1fr;padding:28px 22px}}
+      .vote-shell h3{font-size:1.6rem;font-weight:900}
+      .vote-shell .vote-intro p{color:var(--ink-2);margin-top:10px}
+      .vote-art{margin-top:22px;border-radius:14px;overflow:hidden;border:1px solid var(--line-soft)}
+      .vote-art img{width:100%;height:190px;object-fit:cover;object-position:center 30%}
+      .vote-options{display:grid;gap:12px;align-content:start}
+      .vote-opt{
+        display:flex;align-items:center;gap:14px;width:100%;text-align:start;cursor:pointer;
+        background:var(--bg-2);border:1px solid var(--line-soft);border-radius:14px;
+        padding:16px 18px;color:var(--ink);font-family:var(--font-body);font-size:1rem;
+        transition:border-color .2s,background .2s;min-height:60px;
+      }
+      .vote-opt:hover{border-color:var(--gold)}
+      .vote-opt .radio{
+        width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);flex-shrink:0;
+        display:grid;place-items:center;transition:border-color .2s;
+      }
+      .vote-opt .radio::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .2s}
+      .vote-opt.sel{border-color:var(--gold);background:rgba(227,169,61,.07)}
+      .vote-opt.sel .radio{border-color:var(--gold)}
+      .vote-opt.sel .radio::after{transform:scale(1)}
+      .vote-opt .opt-name{font-weight:700}
+      .vote-opt .opt-sub{display:block;font-size:.85rem;color:var(--muted);font-weight:400}
+      .vote-opt .check{margin-inline-start:auto;color:var(--gold);opacity:0;transform:scale(.6);transition:.2s}
+      .vote-opt.sel .check{opacity:1;transform:scale(1)}
+      .vote-done{
+        display:none;align-items:flex-start;gap:13px;margin-top:4px;padding:16px 18px;border-radius:14px;
+        background:rgba(76,175,125,.09);border:1px solid rgba(76,175,125,.35);color:#b7e4cc;font-size:.97rem;line-height:1.7;
+      }
+      .vote-done.show{display:flex}
+      .vote-done svg{flex-shrink:0;margin-top:4px;color:#7ed6a8}
+
+      /* ---------- VIP والدعم ---------- */
+      .vip-shell{
+        position:relative;border-radius:calc(var(--radius) + 8px);overflow:hidden;
+        border:1px solid var(--line);background:
+          radial-gradient(560px 300px at 88% -10%,rgba(227,169,61,.16),transparent 60%),
+          linear-gradient(150deg,#191307,var(--surface) 58%);
+        padding:44px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;
+      }
+      @media (max-width:860px){.vip-shell{grid-template-columns:1fr;padding:30px 24px}}
+      .vip-shell h3{font-size:1.7rem;font-weight:900}
+      .vip-shell h3 span{color:var(--gold)}
+      .vip-shell p{color:var(--ink-2);margin-top:10px}
+      .vip-perks{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+      .vip-perks li{display:flex;gap:11px;align-items:flex-start;color:var(--ink-2)}
+      .vip-perks svg{flex-shrink:0;margin-top:5px;color:var(--gold)}
+      .vip-side{
+        background:rgba(10,10,14,.5);border:1px solid var(--line-soft);border-radius:var(--radius);
+        padding:28px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;
+      }
+      .vip-price{font-family:var(--font-num);font-size:2.2rem;font-weight:700;color:var(--gold-2);line-height:1.2}
+      .vip-price small{font-size:.95rem;color:var(--muted);font-family:var(--font-body);font-weight:500}
+      .vip-side p{font-size:.92rem;color:var(--muted);margin:0}
+      .free-note{
+        margin-top:22px;display:flex;gap:11px;align-items:flex-start;color:var(--ink-2);font-size:.97rem;
+        background:rgba(227,169,61,.06);border:1px solid var(--line);border-radius:14px;padding:15px 18px;
+      }
+      .free-note svg{flex-shrink:0;margin-top:4px;color:var(--gold)}
+
+      /* ---------- تنزيل ودعم Chains ---------- */
+      .chains-shell{
+        border-radius:calc(var(--radius) + 8px);overflow:hidden;border:1px solid rgba(195,59,49,.45);
+        background:linear-gradient(165deg,#1a0d0d,var(--surface) 52%);box-shadow:var(--shadow);
+      }
+      .chains-top{display:grid;grid-template-columns:1.05fr .95fr;gap:0}
+      @media (max-width:900px){.chains-top{grid-template-columns:1fr}}
+      .chains-visual{
+        position:relative;min-height:340px;display:grid;place-items:center;overflow:hidden;
+        background:radial-gradient(420px 260px at 50% 38%,rgba(195,59,49,.28),transparent 65%),linear-gradient(180deg,#141014,#0c0a0e);
+        border-inline-end:1px solid var(--line-soft);padding:36px 24px;text-align:center;
+      }
+      @media (max-width:900px){.chains-visual{border-inline-end:none;border-bottom:1px solid var(--line-soft);min-height:280px}}
+      .chains-visual .omega{font-family:var(--font-head);font-size:9.5rem;line-height:1;font-weight:900;color:var(--crimson);text-shadow:0 18px 50px rgba(195,59,49,.35)}
+      .chains-visual .kratos-line{font-family:var(--font-head);font-weight:900;font-size:1.35rem;letter-spacing:.02em;margin-top:6px}
+      .chains-visual .kratos-sub{color:var(--muted);font-size:.92rem;margin-top:6px}
+      .chains-visual .chain-svg{position:absolute;inset-inline:0;top:14px;display:flex;justify-content:space-between;padding:0 18px;opacity:.55;color:#8a7f6a}
+      .chains-body{padding:36px 36px 30px}
+      @media (max-width:560px){.chains-body{padding:26px 22px}}
+      .chains-body .plat{font-size:.86rem;font-weight:700;color:#e08a84;letter-spacing:.02em}
+      .chains-body h3{font-size:clamp(1.6rem,3vw,2.15rem);font-weight:900;margin:6px 0 4px}
+      .chains-body h3 span{color:var(--crimson)}
+      .chains-body .desc{color:var(--ink-2);margin-top:8px;font-family:var(--font-desc);font-size:1.14rem;line-height:2}
+      .download-box{
+        margin-top:22px;border:1px solid var(--line);border-radius:16px;background:rgba(10,10,14,.55);padding:20px;
+      }
+      .download-box h4{font-size:1.02rem;font-weight:800;margin-bottom:6px}
+      .download-box p{color:var(--muted);font-size:.93rem;line-height:1.7}
+      .download-box .featured-actions{margin-top:16px}
+      .support-area{border-top:1px solid var(--line-soft);padding:32px 36px 36px;background:rgba(10,10,14,.35)}
+      @media (max-width:560px){.support-area{padding:24px 22px 28px}}
+      .support-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+      .support-head h4{font-size:1.3rem;font-weight:900}
+      .support-head h4 span{color:var(--gold)}
+      .support-head p{color:var(--ink-2);margin-top:6px;max-width:38em}
+      .free-badge{
+        display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;white-space:nowrap;
+        background:rgba(76,175,125,.1);border:1px solid rgba(76,175,125,.4);color:#a9dcc2;font-weight:800;font-size:.92rem;
+      }
+      .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+      @media (max-width:760px){.pay-grid{grid-template-columns:1fr}}
+      .pay-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:22px}
+      .pay-card .pay-name{font-family:var(--font-head);font-weight:900;font-size:1.15rem;display:flex;align-items:center;gap:10px}
+      .pay-card .pay-name .dotpay{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+      .pay-card p{color:var(--muted);font-size:.92rem;margin-top:6px;line-height:1.7}
+      .qr-placeholder{
+        margin-top:16px;border:1.5px dashed rgba(227,169,61,.5);border-radius:14px;min-height:168px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:18px;
+        background:repeating-linear-gradient(45deg,rgba(227,169,61,.03) 0 12px,transparent 12px 24px);
+        color:var(--muted);
+      }
+      .qr-placeholder b{color:var(--gold-2);font-family:var(--font-head);font-size:.98rem}
+      .qr-placeholder span{font-size:.85rem;line-height:1.65;max-width:26em}
+      .qr-placeholder .num{font-family:var(--font-num);font-size:1.25rem;letter-spacing:.14em;color:var(--ink-2)}
+      .qr-figure{margin:18px auto 0;max-width:400px;text-align:center}
+      .qr-figure a{display:block;border-radius:16px}
+      .qr-figure img{
+        width:100%;height:auto;border-radius:16px;border:1px solid var(--line);
+        box-shadow:0 18px 44px -18px rgba(0,0,0,.7);background:#ffd400;
+      }
+      .qr-figure figcaption{font-size:.86rem;color:var(--muted);margin-top:10px;line-height:1.7}
+      .qr-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+      .qr-dl{
+        display:inline-flex;align-items:center;gap:9px;text-decoration:none;
+        background:transparent;border:1px solid var(--line);color:var(--gold-2);
+        border-radius:12px;padding:11px 20px;font-family:var(--font-head);font-weight:800;font-size:.97rem;min-height:50px;
+      }
+      .qr-dl:hover{border-color:var(--gold);background:rgba(227,169,61,.06)}
+      .scan-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;counter-reset:scan}
+      .scan-steps li{
+        display:flex;gap:13px;align-items:flex-start;background:rgba(10,10,14,.5);
+        border:1px solid var(--line-soft);border-radius:12px;padding:13px 16px;
+        color:var(--ink-2);font-size:.96rem;line-height:1.7;
+      }
+      .scan-steps .n{
+        counter-increment:scan;flex-shrink:0;width:30px;height:30px;border-radius:50%;
+        display:grid;place-items:center;font-family:var(--font-head);font-weight:900;font-size:.95rem;
+        color:#1a1204;background:linear-gradient(150deg,var(--gold-2),var(--gold));
+      }
+      .scan-steps b{color:var(--gold-2)}
+      .acct-box{
+        margin-top:16px;border:1px solid var(--line);border-radius:14px;background:rgba(10,10,14,.55);
+        padding:18px;text-align:center;
+      }
+      .acct-label{font-size:.85rem;color:var(--muted);font-weight:700;letter-spacing:.02em}
+      .acct-num{
+        font-family:var(--font-num);font-size:clamp(1.7rem,5vw,2.15rem);font-weight:700;letter-spacing:.12em;
+        color:var(--gold-2);line-height:1.3;direction:ltr;unicode-bidi:embed;margin:6px 0 4px;word-break:break-all;
+      }
+      .acct-name{font-size:.92rem;color:var(--ink-2)}
+      .copy-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+      .copy-btn{
+        display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+        background:linear-gradient(160deg,var(--gold-2),var(--gold) 60%,#cf9426);color:#1a1204;
+        border:none;border-radius:12px;padding:12px 22px;font-family:var(--font-head);font-weight:800;font-size:1rem;min-height:50px;
+      }
+      .copy-btn:active{transform:scale(.97)}
+      .copy-feedback{font-size:.88rem;color:#a9dcc2;min-height:1.4em;margin-top:8px;font-weight:700}
+      .pay-card.featured{border-color:var(--line);background:linear-gradient(165deg,rgba(227,169,61,.09),var(--surface) 60%)}
+      .superqi-badge{
+        display:inline-flex;align-items:center;gap:7px;margin-inline-start:auto;
+        font-size:.78rem;font-weight:800;padding:5px 11px;border-radius:999px;
+        background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.4);color:#a9dcc2;white-space:nowrap;
+      }
+      .impersonator{
+        margin-top:20px;display:flex;gap:14px;align-items:flex-start;border-radius:14px;padding:18px 20px;
+        background:rgba(195,59,49,.09);border:1px solid rgba(195,59,49,.45);color:#f0c9c5;font-size:.96rem;line-height:1.75;
+      }
+      .impersonator svg{flex-shrink:0;margin-top:4px;color:#ff8a80}
+      .impersonator b{color:#fff}
+
+      /* ---------- حزمة إطلاق Chains v2.7 ---------- */
+      .launch-shell{
+        border-radius:calc(var(--radius) + 8px);overflow:hidden;border:1px solid var(--line);
+        background:linear-gradient(165deg,#171208,var(--surface) 52%);box-shadow:var(--shadow);
+        padding:36px;
+      }
+      @media (max-width:560px){.launch-shell{padding:24px 20px}}
+      .launch-status{
+        display:flex;gap:13px;align-items:flex-start;border-radius:14px;padding:16px 18px;
+        background:rgba(227,169,61,.08);border:1px solid var(--line);color:var(--ink-2);
+        font-size:.97rem;line-height:1.75;margin-bottom:24px;
+      }
+      .launch-status svg{flex-shrink:0;margin-top:4px;color:var(--gold)}
+      .launch-status b{color:var(--gold-2)}
+      .launch-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
+      @media (max-width:900px){.launch-grid{grid-template-columns:1fr}}
+      .launch-block h3{font-size:1.25rem;font-weight:900;margin-bottom:6px}
+      .launch-block > p{color:var(--muted);font-size:.94rem;line-height:1.7;margin-bottom:14px}
+      .post-box{
+        white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+        background:var(--bg-2);border:1px solid var(--line-soft);border-radius:14px;
+        padding:20px;font-family:var(--font-body);font-size:.98rem;line-height:1.9;color:var(--ink-2);
+        max-height:560px;overflow-y:auto;
+      }
+      .launch-field{margin-bottom:16px}
+      .launch-field label{display:block;font-family:var(--font-head);font-weight:800;font-size:.96rem;margin-bottom:7px;color:var(--gold-2)}
+      .launch-field input{
+        width:100%;background:var(--bg-2);border:1px solid var(--line-soft);border-radius:12px;
+        color:var(--ink);font-family:var(--font-body);font-size:1rem;padding:12px 15px;min-height:52px;
+      }
+      .launch-field input:focus{border-color:var(--gold);outline:none}
+      .launch-field small{display:block;color:var(--muted);font-size:.85rem;margin-top:6px;line-height:1.65}
+      .launch-feedback{font-size:.9rem;color:#a9dcc2;min-height:1.5em;margin-top:10px;font-weight:700}
+      .btn.is-disabled{opacity:.55;cursor:not-allowed;box-shadow:none;pointer-events:none}
+      .checklist{list-style:none;margin:0;padding:0;display:grid;gap:11px;counter-reset:launch}
+      .checklist li{
+        display:flex;gap:14px;align-items:flex-start;background:rgba(10,10,14,.5);
+        border:1px solid var(--line-soft);border-radius:13px;padding:15px 17px;
+        color:var(--ink-2);font-size:.96rem;line-height:1.7;
+      }
+      .checklist .n{
+        counter-increment:launch;flex-shrink:0;width:32px;height:32px;border-radius:50%;
+        display:grid;place-items:center;font-family:var(--font-head);font-weight:900;font-size:.98rem;
+        color:#1a1204;background:linear-gradient(150deg,var(--gold-2),var(--gold));
+      }
+      .checklist b{color:var(--ink)}
+      .tag{
+        display:inline-block;font-size:.76rem;font-weight:800;padding:3px 10px;border-radius:999px;
+        margin-inline-start:7px;vertical-align:middle;white-space:nowrap;
+      }
+      .tag.ready{background:rgba(76,175,125,.13);border:1px solid rgba(76,175,125,.45);color:#a9dcc2}
+      .tag.wait{background:rgba(227,169,61,.1);border:1px solid var(--line);color:var(--gold-2)}
+      .tag.stop{background:rgba(195,59,49,.12);border:1px solid rgba(195,59,49,.5);color:#f0c9c5}
+
+      /* ---------- الأسئلة ---------- */
+      .faq{display:grid;gap:12px;max-width:820px}
+      .faq details{
+        background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;overflow:hidden;
+      }
+      .faq summary{
+        cursor:pointer;list-style:none;padding:19px 22px;font-family:var(--font-head);font-weight:800;font-size:1.03rem;
+        display:flex;align-items:center;gap:12px;min-height:56px;
+      }
+      .faq summary::-webkit-details-marker{display:none}
+      .faq summary .pm{margin-inline-start:auto;color:var(--gold);transition:transform .25s;flex-shrink:0}
+      .faq details[open ] summary .pm{transform:rotate(45deg)}
+      .faq .faq-body{padding:0 22px 20px;color:var(--muted);font-size:.98rem}
+
+      /* ---------- تذييل ---------- */
+      footer{margin-top:110px;border-top:1px solid var(--line-soft);background:var(--bg-2)}
+      .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px;padding:52px 0 38px}
+      @media (max-width:760px){.foot-grid{grid-template-columns:1fr}}
+      .foot-grid h4{font-size:1rem;font-weight:800;margin-bottom:14px;color:var(--gold-2)}
+      .foot-grid p,.foot-grid a{color:var(--muted);font-size:.95rem}
+      .foot-links{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+      .foot-links a{text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:4px 0}
+      .foot-links a:hover{color:var(--gold-2)}
+      .foot-bottom{
+        border-top:1px solid var(--line-soft);padding:20px 0 26px;display:flex;flex-wrap:wrap;gap:10px 22px;
+        justify-content:space-between;color:var(--muted);font-size:.86rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar" id="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="#home" aria-label="مجد للتعريب — الرئيسية">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.6L20.5 9.7l-4.4 4 1.2 6L12 16.7l-5.3 3 1.2-6-4.4-4 6-1.1z"/></svg>
+          </span>
+          <span class="brand-name">مجد للتعريب<small>MAJD ARABIZATION TEAM</small></span>
+        </a>
+        <nav class="nav" id="mainnav" aria-label="التنقل الرئيسي">
+          <a href="#home">الرئيسية</a>
+          <a href="#about">من نحن</a>
+          <a href="#projects">المشاريع</a>
+          <a href="#chains">تنزيل Chains</a>
+          <a href="#launch-kit">حزمة الإطلاق</a>
+          <a href="#guide">طريقة التثبيت</a>
+          <a href="#news">الأخبار</a>
+          <a href="#vote">صوّت</a>
+          <a href="#vip" class="nav-cta">ادعم الفريق</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ===== البطل ===== -->
+      <div class="hero" id="home">
+        <div class="hero-bg"><img src="assets/hitman-hero.jpg" alt="العميل 47 من لعبة Hitman Absolution ممسكًا بمسدسيه على خلفية حمراء" fetchpriority="high" /></div>
+        <div class="hero-grain" aria-hidden="true"></div>
+        <div class="wrap">
+          <div class="hero-in">
+            <span class="hero-badge"><span class="dot" aria-hidden="true"></span>مشروعنا الجديد وصل مراحله الأخيرة</span>
+            <h1>ألعابٌ عالمية…<br /><span class="gold">بروحٍ عربية</span></h1>
+            <p class="hero-sub">فريق «مجد للتعريب» يأخذ ألعابك المفضلة على الأندرويد ويعيد تقديمها بعربية متقنة: القوائم، الحوارات، والترجمة المرئية — مع مثبّت ذكي يركّب التعريب بضغطة واحدة. وكل ذلك مجانًا.</p>
+            <div class="hero-actions">
+              <a class="btn btn-gold" href="#projects">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+                تصفّح المشاريع
+              </a>
+              <a class="btn btn-ghost" href="#guide">كيف أثبّت التعريب؟</a>
+            </div>
+          </div>
+          <div class="hero-stats" role="list" aria-label="أرقام الفريق">
+            <div class="stat" role="listitem"><b>6</b><span>أعضاء في الفريق</span></div>
+            <div class="stat" role="listitem"><b>11,521</b><span>نص قيد الترجمة عند الفريق</span></div>
+            <div class="stat" role="listitem"><b>ضغطة واحدة</b><span>يركّب بها المثبّت التعريب</span></div>
+            <div class="stat" role="listitem"><b>100%</b><span>مجاني — بلا أي مقابل</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== من نحن ===== -->
+      <section id="about">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">من نحن</span>
+            <h2>فريق صغير… وطموح بحجم الألعاب التي نعرّبها</h2>
+          </div>
+          <div class="about-grid">
+            <div class="about-card reveal">
+              <h3>لماذا «مجد»؟</h3>
+              <p>بدأنا من ملاحظة بسيطة: ألعاب عظيمة تصل إلى هواتفنا، لكن اللاعب العربي يبقى خارج القصة لأنه لا يجدها بلغته. «مجد للتعريب» وُلد ليغيّر هذا — فريق تعريب مستقل يجمع بين حب الألعاب وإتقان العربية، ويعمل بمنهجية الاستوديوهات المحترفة: ترجمة، مراجعة، تدقيق، ثم زرع تقني دقيق داخل ملفات اللعبة نفسها.</p>
+              <p>لا نترجم الكلمات فقط؛ نهتم بأن تبدو العربية داخل اللعبة وكأنها لغة أصلية فيها: حروف متصلة باتجاه صحيح، خطوط مدروسة، ومصطلحات متسقة من أول قائمة إلى آخر حوار.</p>
+            </div>
+            <div class="pillars reveal">
+              <div class="pillar">
+                <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+                <div>
+                  <h4>تعريب كامل، لا تجميلي</h4>
+                  <p>القوائم والحوارات والترجمة المرئية وأسماء الأماكن — كل نص يراه اللاعب يصبح عربيًا.</p>
+                </div>
+              </div>
+              <div class="pillar">
+                <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></span>
+                <div>
+                  <h4>تثبيت بلا وجعة رأس</h4>
+                  <p>مثبّتاتنا تكتشف اللعبة بنفسها وتركّب كل شيء تلقائيًا — لا مدير ملفات ولا خطوات معقدة.</p>
+                </div>
+              </div>
+              <div class="pillar">
+                <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                <div>
+                  <h4>جودة تُفحص قبل أن تصل إليك</h4>
+                  <p>كل إصدار يمر بفحوص تقنية وتجربة لعب حقيقية قبل النشر، حتى يصلك تعريب مستقر من أول تشغيل.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="team-strip reveal">
+            <span class="lbl">أعضاء الفريق</span>
+            <div class="members">
+              <span class="member lead">أحمد<small>قائد الفريق</small></span>
+              <span class="member">حسن</span>
+              <span class="member">يزن</span>
+              <span class="member">علي</span>
+              <span class="member">سليم</span>
+              <span class="member">عمار</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== المشاريع ===== -->
+      <section id="projects">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">مشاريعنا</span>
+            <h2>كل مشروع… قصة تُروى بالعربية</h2>
+            <p>نختار ألعابًا تستحق أن يعيشها اللاعب العربي كاملة، ونعمل عليها حتى آخر نص. هذا ما بين أيدينا الآن:</p>
+          </div>
+
+          <article class="featured reveal">
+            <div class="featured-media">
+              <img src="assets/hitman.jpg" alt="الغلاف الرسمي للعبة Hitman Absolution — العميل 47 أمام مدينة ممطرة ليلًا" loading="lazy" />
+              <span class="status soon">قيد الإطلاق — اللمسات الأخيرة</span>
+            </div>
+            <div class="featured-body">
+              <span class="plat">أندرويد • أكشن وتخفٍّ</span>
+              <h3>Hitman <span>Absolution</span></h3>
+              <p class="desc">العميل 47 في طريقه إلى العربية. نعمل على تعريب كامل لنسخة الأندرويد من لعبة التخفّي الأسطورية Absolution: كل مهمة، كل حوار، وكل قائمة — بعربية متصلة الحروف تُرسم بعناية داخل محرك اللعبة نفسه.</p>
+              <ul class="feat-list">
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>11,521 نص قيد الترجمة عند الفريق: قوائم وحوارات وترجمة مرئية</li>
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>عربية باتجاه صحيح وحروف متصلة، مُشكّلة خصيصًا لمحرك اللعبة</li>
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>مثبّت بضغطة واحدة: ينزّل ما ينقصه ويجهّز نفسه بنفسه، والتنزيل يكمل حتى لو خرجت من التطبيق</li>
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>يعمل على إصدار اللعبة الرسمي من متجر Play</li>
+              </ul>
+              <div class="feat-meta">
+                <span class="chip">الحالة: <b>&nbsp;التجهيز النهائي</b></span>
+                <span class="chip">المنصة: <b>&nbsp;Android</b></span>
+                <span class="chip">السعر: <b>&nbsp;مجاني</b></span>
+              </div>
+              <div class="rating pending" role="note">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                <span><b>تقييم التعريب:</b> لم يُقيَّم بعد — قيد التجهيز. الترجمة والزرع ما زالا قيد العمل، ويُنشر تقييم الفريق لجودة التعريب (الترجمة، الخط، الاكتمال) مع الإطلاق.</span>
+              </div>
+              <div class="gallery">
+                <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg>من داخل التعريب</h4>
+                <figure>
+                  <a href="assets/hitman-pilot.jpg" target="_blank" rel="noopener"><img src="assets/hitman-pilot.jpg" alt="لقطة حقيقية من داخل لعبة Hitman Absolution أثناء اختبار أولي للتعريب — شاشة اختيار مستوى الصعوبة والنص العربي ظاهر داخل اللعبة" loading="lazy" /></a>
+                  <figcaption><b>لقطة من اختبار أولي</b> — شاشة اختيار الصعوبة من بناء تجريبي، والنص العربي ظاهر داخل اللعبة نفسها. الشكل النهائي عند الإطلاق قد يختلف قليلًا.</figcaption>
+                </figure>
+              </div>
+              <div class="featured-actions">
+                <button class="btn btn-gold" type="button" disabled aria-disabled="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                  التحميل عند الإطلاق
+                </button>
+                <a class="btn btn-outline" href="#guide">جهّز نفسك: طريقة التثبيت</a>
+              </div>
+            </div>
+          </article>
+
+          <div class="proj-grid">
+            <article class="proj-card reveal">
+              <div class="proj-media">
+                <img src="assets/rdr.jpg" alt="جون مارستون من لعبة Red Dead Redemption مصوّبًا بندقيته على خلفية حمراء" loading="lazy" />
+                <span class="status live">متاح الآن</span>
+              </div>
+              <div class="proj-body">
+                <span class="plat">أندرويد • عالم مفتوح / غرب أمريكي</span>
+                <h3>Red Dead Redemption</h3>
+                <p class="gdesc">الغرب الأمريكي المتوحش بعربية كاملة: قصة جون مارستون وقوائم اللعبة وخرائطها وأسماء مناطقها. يأتي مع مثبّت خاص يركّب التعريب على ملفات اللعبة السبعة ويعيد توقيعها تلقائيًا — بلا مدير ملفات وبلا تعقيد.</p>
+                <div class="feat-meta">
+                  <span class="chip">يتطلب: <b>&nbsp;إصدار اللعبة 1.58</b></span>
+                  <span class="chip">السعر: <b>&nbsp;مجاني</b></span>
+                </div>
+                <div class="rating">
+                  <div class="rating-head">
+                    <span class="rt"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 3l2.5 5.6 6 1.1-4.4 4 1.2 6L12 16.7l-5.3 3 1.2-6-4.4-4 6-1.1z"/></svg>تقييم التعريب</span>
+                    <span class="rating-score">4.5 <small>/ 5</small></span>
+                  </div>
+                  <div class="rating-bars">
+                    <div class="rbar"><span>اكتمال التعريب</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="val">100%</span></div>
+                    <div class="rbar"><span>جودة الترجمة</span><span class="track"><span class="fill" style="display:block;width:90%"></span></span><span class="val">90%</span></div>
+                    <div class="rbar"><span>الخط والعرض</span><span class="track"><span class="fill" style="display:block;width:85%"></span></span><span class="val">85%</span></div>
+                  </div>
+                  <p class="rating-note">تقييم داخلي من فريق مجد لجودة هذا التعريب — لا يستند إلى تقييمات مستخدمين خارجية.</p>
+                </div>
+                <div class="featured-actions">
+                  <a class="btn btn-gold" href="https://www.up-4ever.net/2m0oj6utzno7" target="_blank" rel="noopener">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+                    تحميل المثبّت
+                  </a>
+                  <a class="btn btn-outline" href="#guide">طريقة التثبيت</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="proj-card reveal">
+              <div class="proj-media">
+                <img src="assets/lcs.jpg" alt="الغلاف الرسمي للعبة Grand Theft Auto: Liberty City Stories بأسلوب القصص المصورة" loading="lazy" />
+                <span class="status study">قيد الدراسة</span>
+              </div>
+              <div class="proj-body">
+                <span class="plat">أندرويد • عالم مفتوح / جريمة</span>
+                <h3>GTA: Liberty City Stories</h3>
+                <p class="gdesc">الجزء الوحيد من سلسلة Stories الذي لم يصل إلى اللاعب العربي بعد — ومرشّحنا الأول ليكون مشروع الفريق التالي. درسنا ملفاته وجدواه، والقرار الأخير عندكم أنتم في التصويت بالأسفل.</p>
+                <div class="feat-meta">
+                  <span class="chip">الحالة: <b>&nbsp;دراسة جدوى منجزة</b></span>
+                  <span class="chip">السعر: <b>&nbsp;مجاني</b></span>
+                </div>
+                <div class="rating pending" role="note">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                  <span><b>تقييم التعريب:</b> لا يوجد بعد — المشروع قيد الدراسة ولم يبدأ التعريب، فيُقيَّم عند إطلاقه.</span>
+                </div>
+                <div class="featured-actions">
+                  <a class="btn btn-gold" href="#vote">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10m0 0a2 2 0 012 2v7a2 2 0 01-2 2zm0-11l4.2-6.3A2 2 0 0111.7 5L11 10h7.6a2 2 0 012 2.4l-1.2 6A2 2 0 0117.4 20H6"/></svg>
+                    صوّت لهذا المشروع
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="ad-slot" role="complementary" aria-label="مساحة إعلانية">
+            <b>مساحة إعلانية</b>
+            <span>إعلانك هنا يصل إلى آلاف اللاعبين العرب — للحجز والاستفسار تواصل مع إدارة الفريق</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== تنزيل ودعم God of War: Chains of Olympus ===== -->
+      <section id="chains">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">أحدث إصدار — صفحة التنزيل والدعم</span>
+            <h2>God of War: Chains of Olympus — بالعربية</h2>
+            <p>صفحة التنزيل الرسمية لهذا التعريب من فريق مجد للتعريب. من هنا فقط يكون الرابط والرقم رسميين — لا تثق بأي نسخة أو رقم من خارج هذه الصفحة وقنوات الفريق.</p>
+          </div>
+
+          <div class="chains-shell reveal">
+            <div class="chains-top">
+              <div class="chains-visual" aria-hidden="true">
+                <div class="chain-svg">
+                  <svg width="120" height="22" viewBox="0 0 120 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><circle cx="32" cy="11" r="7"/><circle cx="53" cy="11" r="7"/><circle cx="74" cy="11" r="7"/><circle cx="95" cy="11" r="7"/></svg>
+                  <svg width="120" height="22" viewBox="0 0 120 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><circle cx="32" cy="11" r="7"/><circle cx="53" cy="11" r="7"/><circle cx="74" cy="11" r="7"/><circle cx="95" cy="11" r="7"/></svg>
+                </div>
+                <div>
+                  <div class="omega">Ω</div>
+                  <div class="kratos-line">سلاسل أوليمبوس</div>
+                  <div class="kratos-sub">CHAINS OF OLYMPUS &bull; PSP</div>
+                </div>
+              </div>
+              <div class="chains-body">
+                <span class="plat">PSP / PPSSPP &bull; أكشن ومغامرات</span>
+                <h3>God of War <span>Chains of Olympus</span></h3>
+                <p class="desc">كريتوس قبل أحداث الجزء الأول: عشر سنوات من الخدمة في سبيل آلهة أوليمبوس، وعالم يغرق في ظلام مورفيوس. تعريب مجد يعيد تقديم هذه التحفة المحمولة بعربية كاملة — القوائم والخيارات وشاشات الصعوبة والحفظ، بحروف عربية متصلة واتجاه صحيح وخط مدروس صُمم ليبدو وكأنه جزء أصلي من اللعبة.</p>
+                <ul class="feat-list">
+                  <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>تعريب القوائم والخيارات وشاشات اللعبة الرئيسية بالكامل</li>
+                  <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>حروف عربية متصلة بشكل صحيح داخل محرك اللعبة نفسه</li>
+                  <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>يُركَّب على نسختك الأصلية — ننشر ملفات التعريب فقط، لا اللعبة</li>
+                  <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>حقوق التعريب: مجد للتعريب — أحمد وحسن</li>
+                </ul>
+                <div class="feat-meta">
+                  <span class="chip">المنصة: <b>&nbsp;PSP / محاكي PPSSPP</b></span>
+                  <span class="chip">تطبيق التركيب: <b>&nbsp;الإصدار v2.7</b></span>
+                  <span class="chip">السعر: <b>&nbsp;مجاني دائمًا</b></span>
+                </div>
+
+                <div class="download-box">
+                  <h4>تنزيل تطبيق تركيب التعريب — v2.7</h4>
+                  <p id="chainsDownloadNote">حزمة إطلاق الإصدار v2.7 جاهزة للمراجعة بالأسفل، وزر التنزيل يُفعَّل هنا فور رفع التطبيق وملء رابطه الرسمي واعتماد النشر من إدارة الفريق. حتى ذلك الحين لا يوجد أي رابط رسمي متداول — أي رابط تراه خارج هذه الصفحة وقناة الفريق المعتمدة ليس منا.</p>
+                  <div class="featured-actions">
+                    <a class="btn btn-gold is-disabled" id="chainsDownloadBtn" href="#launch-kit" aria-disabled="true">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+                      <span id="chainsDownloadLabel">التنزيل v2.7 — يُفعَّل عند ملء رابط الرفع</span>
+                    </a>
+                    <a class="btn btn-outline" href="#launch-kit">حزمة الإطلاق وقائمة النشر</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="support-area" id="support">
+              <div class="support-head">
+                <div>
+                  <h4>ادعم الفريق <span>— إن أحببت</span></h4>
+                  <p>دعمك يغطي تكاليف الرفع والخدمات ويبقينا مستقلين لنكمل تعريبات قادمة. الدفع سهل من داخل العراق عبر <b style="color:var(--gold-2)">SuperQi (كي)</b> — امسح رمز QR التاجر الرسمي بالأسفل من داخل تطبيق كي وادفع بالمبلغ الذي يناسبك، فتصل الفلوس مباشرة إلى حساب التاجر «مجد للتعريب». وإن تعذّر المسح، انسخ الرقم الرسمي وحوّل يدويًا.</p>
+                </div>
+                <span class="free-badge">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  التعريب مجاني دائمًا والدعم اختياري
+                </span>
+              </div>
+
+              <div class="pay-grid" style="grid-template-columns:1fr">
+                <div class="pay-card featured">
+                  <div class="pay-name"><span class="dotpay" aria-hidden="true"></span>SuperQi — كي <span class="superqi-badge">الطريقة الرسمية للدعم</span></div>
+                  <p>هذا هو رمز QR التاجر الرسمي لحساب «مجد للتعريب» عند كي — نفسه الذي يصدره تطبيق SuperQi، معروضًا كما هو بلا أي تعديل. امسحه وادفع بالكي، وستصل الفلوس مباشرة إلى حساب الفريق:</p>
+                  <figure class="qr-figure">
+                    <a href="assets/superqi-merchant-qr.jpg" target="_blank" rel="noopener"><img src="assets/superqi-merchant-qr.jpg" alt="رمز QR التاجر الرسمي لفريق مجد للتعريب عند SuperQi — كي: امسح الرمز وادفع بالكي" width="888" height="1260" loading="lazy" /></a>
+                    <figcaption>رمز QR التاجر الرسمي — حساب «مجد للتعريب» عند كي / SuperQi. اضغط الصورة لفتحها بحجمها الكامل.</figcaption>
+                  </figure>
+                  <div class="qr-actions">
+                    <a class="qr-dl" href="assets/superqi-merchant-qr.jpg" download="majd-superqi-qr.jpg">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+                      تنزيل رمز QR
+                    </a>
+                  </div>
+                  <ol class="scan-steps">
+                    <li><span class="n" aria-hidden="true">1</span><span>افتح تطبيق <b>كي / SuperQi</b> على هاتفك واختر مسح رمز QR.</span></li>
+                    <li><span class="n" aria-hidden="true">2</span><span><b>امسح الرمز وادفع بالكي</b> — وجّه الكاميرا إلى الرمز بالأعلى، أو افتح الصورة المنزّلة من هاتف آخر وامسحها.</span></li>
+                    <li><span class="n" aria-hidden="true">3</span><span>تأكد أن اسم التاجر الظاهر قبل الدفع هو <b>«مجد للتعريب»</b>، ثم أدخل المبلغ الذي يناسبك وأكّد — الدعم يصل مباشرة إلى حساب الفريق.</span></li>
+                  </ol>
+                  <div class="acct-box">
+                    <div class="acct-label">أو احتياطًا — رقم حساب كي الرسمي للتحويل اليدوي</div>
+                    <div class="acct-num" id="qiNumber" dir="ltr">910180514754</div>
+                    <div class="acct-name">إن تعذّر مسح الرمز: انسخ الرقم كما هو تمامًا (12 رقمًا) والصقه في تطبيق كي قبل التحويل</div>
+                    <div class="copy-row">
+                      <button class="copy-btn" type="button" id="copyQiBtn" aria-label="نسخ رقم حساب كي 910180514754">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        <span id="copyQiLabel">نسخ الرقم</span>
+                      </button>
+                    </div>
+                    <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
+                  </div>
+                  <p style="margin-top:14px"><b style="color:var(--gold-2)">التعريب مجاني دائمًا والدعم اختياري</b> — لا أحد يطلب منك الدفع مقابل التنزيل أبدًا، وأي مبلغ تدعمنا به، صغيرًا كان أو كبيرًا، يصل مباشرة إلى حساب تاجر الفريق عند كي.</p>
+                </div>
+              </div>
+
+              <div class="impersonator" role="alert">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4m0 3.5h.01"/></svg>
+                <span><b>احذروا المنتحلين:</b> التعريب مجاني دائمًا والدعم اختياري — من يطلب منك مالًا مقابل تنزيله فهو محتال. رمز QR الرسمي الوحيد هو المعروض في هذه البطاقة، وعند مسحه يجب أن يظهر اسم التاجر <b>«مجد للتعريب»</b> قبل تأكيد الدفع؛ ورقم الدعم الرسمي الوحيد عبر كي / SuperQi هو <b dir="ltr" style="letter-spacing:.06em">910180514754</b> كما يظهر في هذه الصفحة وفي قناة الفريق الرسمية فقط. أي رمز أو رقم أو حساب آخر يصلك في رسالة خاصة أو من صفحة مشابهة ليس من فريق مجد للتعريب — عند الشك، قارن الرمز والرقم بهذه الصفحة قبل أي تحويل.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== حزمة إطلاق Chains v2.7 ===== -->
+      <section id="launch-kit">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">حزمة الإطلاق — للمراجعة قبل النشر</span>
+            <h2>إطلاق تطبيق تركيب Chains v2.7</h2>
+            <p>كل ما يلزم للإطلاق في مكان واحد: منشور قناة تيليغرام جاهز للنسخ والإرسال، وزر تنزيل يتفعّل بملء رابط الرفع، وقائمة إطلاق مرتبة خطوة بخطوة.</p>
+          </div>
+
+          <div class="launch-shell reveal">
+            <div class="launch-status" role="note">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+              <span><b>لا رفع ولا نشر فعلي بعد:</b> هذه الحزمة تجهيز فقط. لا يُرفع التطبيق ولا يُرسل المنشور ولا يُفعَّل رابط التنزيل نهائيًا إلا بكلمة حسن على أمرين: <b>القناة</b> التي سيُنشر عليها، و<b>رابط الرفع</b> الرسمي.</span>
+            </div>
+
+            <div class="launch-grid">
+              <div class="launch-block">
+                <h3>منشور قناة تيليغرام — جاهز للإرسال</h3>
+                <p>انسخ النص كما هو وأرسله إلى القناة المعتمدة، وأرفق معه صورة رمز QR للدعم الاختياري (موجودة في قسم الدعم بالأعلى وقابلة للتنزيل من هناك). رابط التنزيل داخل النص يُملأ تلقائيًا عند إدخاله في الحقل المجاور.</p>
+                <div class="post-box" id="telegramPost" dir="rtl">إطلاق تعريب God of War: Chains of Olympus — تطبيق التركيب v2.7
+
+من فريق مجد للتعريب: تعريب «سلاسل أوليمبوس» على PSP صار جاهزًا بتطبيق تركيب يركّب التعريب على نسختك الأصلية ويتحقق منه بنفسه — والأصل لا يُكتب عليه أبدًا.
+
+شنو الجديد في v2.7؟
+• صور اللعبة معرّبة ومركّبة داخلها، منها شاشة العنوان «مجد للتعريب / اله الحرب / سلاسل أوليمبس».
+• خط جديد وورقة حروف معاد بناؤها من الصفر: هالة متدرجة حول الحروف ونواة بلون دافئ من ألوان اللعبة، حتى يبدو النص العربي وكأنه مولود داخل اللعبة لا مرقّعًا عليها.
+• اتساق المصطلحات في القوائم، وبند «حسن&amp;احمد» في القائمة الرئيسية.
+• تعريب القوائم والخيارات وشاشات الصعوبة والحفظ بحروف عربية متصلة واتجاه صحيح.
+
+طريقة التركيب:
+1) نزّل تطبيق التركيب v2.7 من الرابط الرسمي بالأسفل وثبّته. إن حظره Play Protect، أوقف «فحص التطبيقات» من إعدادات Play Protect داخل متجر Play ثم ثبّت، وأعد تشغيل الفحص بعدها.
+2) افتح التطبيق واختر ملف لعبتك الأصلي — التطبيق يركّب التعريب ويتحقق منه، وملفك الأصلي يبقى كما هو دون أي كتابة عليه.
+3) شغّل النسخة المعرّبة الناتجة بمحاكي PPSSPP والعب بالعربية.
+
+رابط تنزيل تطبيق التركيب v2.7:
+[رابط التنزيل — يُملأ عند الرفع]
+
+التعريب مجاني دائمًا، والدعم اختياري تمامًا: إن أحببت دعمنا، امسح رمز QR المرفق بهذا المنشور من داخل تطبيق كي / SuperQi وادفع بالمبلغ الذي يناسبك، وتأكد قبل التأكيد أن اسم التاجر الظاهر هو «مجد للتعريب». وإن تعذّر المسح، رقم حساب كي الرسمي للتحويل اليدوي هو 910180514754.
+
+احذروا المنتحلين: لا أحد من الفريق يطلب مالًا مقابل التنزيل أبدًا — من يطلب فهو محتال. الرابط الرسمي الوحيد هو المنشور هنا وفي موقع مجد للتعريب، ورمز QR الرسمي الوحيد هو المرفق بهذا المنشور والمعروض في الموقع، وعند مسحه يجب أن يظهر اسم التاجر «مجد للتعريب». أي رابط أو رمز أو رقم يصلك من رسالة خاصة أو صفحة مشابهة ليس منا.
+
+حقوق التعريب: مجد للتعريب — أحمد وحسن. اللعبة وعلاماتها ملك لأصحابها؛ ننشر تطبيق تركيب التعريب فقط، لا اللعبة نفسها.</div>
+                <div class="featured-actions">
+                  <button class="btn btn-gold" type="button" id="copyPostBtn">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    <span id="copyPostLabel">نسخ المنشور جاهزًا للإرسال</span>
+                  </button>
+                  <a class="btn btn-outline" href="assets/superqi-merchant-qr.jpg" download="majd-superqi-qr.jpg">تنزيل صورة QR للإرفاق</a>
+                </div>
+                <p class="launch-feedback" id="copyPostFeedback" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="launch-block">
+                <h3>تفعيل زر التنزيل بالرابط</h3>
+                <p>عند رفع التطبيق والحصول على رابطه الرسمي، الصقه هنا: يتفعّل زر التنزيل في قسم Chains بالأعلى فورًا، ويُملأ الرابط داخل نص المنشور في مكانه. وللتثبيت النهائي في الصفحة المنشورة يُكتب الرابط نفسه في إعداد <b dir="ltr">CHAINS_DOWNLOAD_URL</b> أعلى سكربت الصفحة عند الرفع.</p>
+                <div class="launch-field">
+                  <label for="downloadUrlInput">رابط رفع تطبيق التركيب v2.7</label>
+                  <input id="downloadUrlInput" type="url" dir="ltr" placeholder="https://…" autocomplete="off" spellcheck="false" />
+                  <small>يُملأ عند الرفع فقط، وبعد كلمة حسن على الرابط. إدخاله هنا معاينة وتفعيل داخل هذه الجلسة، ولا يُنشر شيء تلقائيًا.</small>
+                </div>
+                <div class="launch-field">
+                  <label for="channelInput">قناة تيليغرام المعتمدة للنشر</label>
+                  <input id="channelInput" type="text" dir="ltr" placeholder="@channel" autocomplete="off" spellcheck="false" />
+                  <small>تُملأ بكلمة حسن على القناة. تُذكر في قائمة الإطلاق بالأسفل لتأكيد وجهة الإرسال قبل النشر.</small>
+                </div>
+                <p class="launch-feedback" id="launchFeedback" role="status" aria-live="polite"></p>
+
+                <h3 style="margin-top:26px">قائمة الإطلاق المرتبة</h3>
+                <p>بالترتيب، ولا خطوة قبل التي قبلها:</p>
+                <ol class="checklist">
+                  <li><span class="n" aria-hidden="true">1</span><span><b>اعتماد القناة والرابط بكلمة حسن</b><span class="tag stop">بوابة النشر</span><br />لا رفع ولا إرسال قبل حسمه: أي قناة تيليغرام، وأي رابط رفع رسمي. <span id="channelEcho"></span></span></li>
+                  <li><span class="n" aria-hidden="true">2</span><span><b>رفع تطبيق التركيب v2.7</b><span class="tag wait">بانتظار الخطوة 1</span><br />رفع ملف التطبيق النهائي المعتمد والحصول على رابطه الرسمي.</span></li>
+                  <li><span class="n" aria-hidden="true">3</span><span><b>اختبار الرابط تنزيلًا مجهولًا كاملًا</b><span class="tag wait">بعد الرفع</span><br />تنزيل الملف من الرابط بلا تسجيل دخول والتأكد أنه يصل كاملًا، لا صفحة دخول ولا خطأ.</span></li>
+                  <li><span class="n" aria-hidden="true">4</span><span><b>ملء الرابط وتفعيل زر التنزيل</b><span class="tag ready">الآلية جاهزة</span><br />لصق الرابط في الحقل بالأعلى للمعاينة، وكتابته في <span dir="ltr">CHAINS_DOWNLOAD_URL</span> للتثبيت النهائي، فيتفعّل زر قسم Chains ويُملأ رابط المنشور.</span></li>
+                  <li><span class="n" aria-hidden="true">5</span><span><b>تجهيز مرفقات المنشور</b><span class="tag ready">QR جاهز</span><br />صورة رمز QR التاجر «مجد للتعريب» للإرفاق مع المنشور، ولقطات قبل/بعد إن اعتمدها حسن.</span></li>
+                  <li><span class="n" aria-hidden="true">6</span><span><b>نسخ المنشور وإرساله للقناة المعتمدة</b><span class="tag wait">بانتظار كلمة حسن</span><br />زر «نسخ المنشور» بالأعلى، ثم الإرسال مع صورة QR إلى القناة المعتمدة فقط.</span></li>
+                  <li><span class="n" aria-hidden="true">7</span><span><b>التحقق بعد النشر مباشرة</b><span class="tag wait">بعد الإرسال</span><br />فتح رابط التنزيل من المنشور نفسه، ومسح QR والتأكد أن اسم التاجر «مجد للتعريب»، ومراجعة نص المنشور كما ظهر.</span></li>
+                  <li><span class="n" aria-hidden="true">8</span><span><b>تثبيت المنشور وتحديث الموقع</b><span class="tag wait">ختام الإطلاق</span><br />تثبيت منشور الإطلاق في القناة، وتحديث خبر الموقع بأن v2.7 متاح رسميًا برابطه.</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== طريقة التثبيت ===== -->
+      <section id="guide">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">صفحة التحميل الذكية</span>
+            <h2>التثبيت كاملًا… في أربع خطوات</h2>
+            <p>صمّمنا مثبّتاتنا لتعمل وحدها: تكتشف اللعبة على جهازك، تجهّز الملفات، وتركّب التعريب. دورك أنت أربع خطوات فقط:</p>
+          </div>
+          <div class="guide-grid">
+            <ol class="steps reveal">
+              <li class="step">
+                <span class="step-num" aria-hidden="true">1</span>
+                <div>
+                  <h4>ثبّت اللعبة الأصلية أولًا</h4>
+                  <p>نزّل اللعبة من متجر Google Play وافتحها مرة واحدة على الأقل. التعريب يُركَّب <b>فوق</b> اللعبة الأصلية — نحن ننشر ملفات التعريب والمثبّتات فقط، لا اللعبة نفسها.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num" aria-hidden="true">2</span>
+                <div>
+                  <h4>حمّل المثبّت من صفحة المشروع</h4>
+                  <p>من قسم المشاريع بالأعلى اضغط زر التحميل الخاص باللعبة. الملف صغير، والباقي يتكفّل به المثبّت نفسه.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num" aria-hidden="true">3</span>
+                <div>
+                  <h4>افتح المثبّت واضغط زرًا واحدًا</h4>
+                  <p>لا اختيار ملفات ولا مجلدات يدويًا: المثبّت <b>يكتشف اللعبة بنفسه</b>، ينزّل ما يحتاجه إن نقص، يتحقق من سلامة الملفات، ثم يركّب التعريب ويعيد توقيع اللعبة تلقائيًا.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num" aria-hidden="true">4</span>
+                <div>
+                  <h4>العب… بالعربية</h4>
+                  <p>عند اكتمال التثبيت افتح اللعبة من أيقونتها المعتادة. ستجد القوائم والحوارات والترجمة المرئية كلها بالعربية من أول شاشة.</p>
+                </div>
+              </li>
+            </ol>
+
+            <aside class="protect-card reveal" aria-labelledby="protect-title">
+              <span class="shield" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8.5v4m0 3h.01"/></svg>
+              </span>
+              <h3 id="protect-title">ظهرت لك رسالة «حماية Google Play»؟ لا تقلق</h3>
+              <p>عند تثبيت أي تطبيق من خارج متجر Play، يعرض أندرويد تحذيرًا افتراضيًا مثل «قد يكون هذا التطبيق ضارًا» أو يطلب فحصًا إضافيًا. هذا التحذير يظهر مع <b>كل</b> مثبّت خارجي — حتى الموثوق منه — لأن حماية Play لا تعرف توقيعنا، ولأن التعريب يعيد توقيع اللعبة بمفتاحنا لتعمل الملفات المعدّلة. الأمر متوقّع ومفهوم، وإليك كيف تتجاوزه بأمان:</p>
+              <ol>
+                <li>عند ظهور نافذة الفحص اختر <b>«التثبيت على أي حال»</b> إن توفّرت.</li>
+                <li>إن مُنع التثبيت تمامًا: افتح <b>متجر Play ← صورتك ← Play Protect ← الإعدادات</b> وأوقف «فحص التطبيقات» مؤقتًا، ثبّت المثبّت، ثم أعد تشغيل الفحص.</li>
+                <li>تأكد دائمًا أنك حمّلت المثبّت من <b>هذا الموقع أو قنوات الفريق الرسمية</b> فقط — النسخ من مصادر مجهولة هي الخطر الحقيقي.</li>
+              </ol>
+              <p class="protect-note">مثبّتاتنا لا تطلب صلاحيات غريبة، ولا تجمع أي بيانات عنك، ويمكنك حذفها فور انتهاء التثبيت — التعريب يبقى داخل اللعبة.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== الأخبار ===== -->
+      <section id="news">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">آخر المستجدات</span>
+            <h2>أخبار الفريق</h2>
+          </div>
+          <div class="news-list reveal">
+            <article class="news-item">
+              <div class="news-date"><b>11</b>ديسمبر 2026</div>
+              <div>
+                <h3>صفحة تنزيل ودعم تعريب Chains of Olympus — الدعم عبر كي مفعّل</h3>
+                <p>صفحة التنزيل والدعم الرسمية لتعريب God of War: Chains of Olympus أصبحت جاهزة، والدعم عبر SuperQi (كي) مفعّل الآن برمز QR التاجر الرسمي القابل للمسح والتنزيل، مع الرقم الرسمي وزر النسخ احتياطًا — والتعريب مجاني دائمًا والدعم اختياري.</p>
+              </div>
+              <span class="news-tag">Chains of Olympus</span>
+            </article>
+            <article class="news-item">
+              <div class="news-date"><b>27</b>نوفمبر 2026</div>
+              <div>
+                <h3>تعريب Hitman يدخل مرحلة التجهيز النهائي</h3>
+                <p>المثبّت الذكي اكتمل: تنزيل خلفي يستمر حتى خارج التطبيق، تحقق تلقائي من سلامة الملفات، وتجهيز ذاتي عند أول تشغيل. تبقّى اختبار أخير كمستخدم عادي من الصفر، ثم الإطلاق.</p>
+              </div>
+              <span class="news-tag">Hitman</span>
+            </article>
+            <article class="news-item">
+              <div class="news-date"><b>27</b>نوفمبر 2026</div>
+              <div>
+                <h3>إطلاق الموقع الرسمي لفريق مجد للتعريب</h3>
+                <p>من اليوم، كل مشاريعنا وأخبارنا وروابط التحميل الموثوقة في مكان واحد — بدل الروابط المتفرقة. أهلًا بكم في بيت الفريق الجديد.</p>
+              </div>
+              <span class="news-tag">الموقع</span>
+            </article>
+            <article class="news-item">
+              <div class="news-date"><b>20</b>نوفمبر 2026</div>
+              <div>
+                <h3>اكتمال الملفات النهائية لتعريب Red Dead Redemption</h3>
+                <p>تسليم الملفات الأربعة النهائية من قيادة الفريق وإغلاق فصل RDR بنجاح — التعريب متاح الآن عبر المثبّت الرسمي في قسم المشاريع.</p>
+              </div>
+              <span class="news-tag">RDR</span>
+            </article>
+            <article class="news-item">
+              <div class="news-date"><b>17</b>نوفمبر 2026</div>
+              <div>
+                <h3>دراسة جدوى: Liberty City Stories مرشّحنا التالي</h3>
+                  <p>أنجزنا دراسة تقنية كاملة لنسخة الأندرويد من GTA: Liberty City Stories — آخر أجزاء سلسلة Stories بلا تعريب عربي. القرار النهائي لجمهورنا في التصويت.</p>
+              </div>
+              <span class="news-tag">مشاريع قادمة</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== التصويت ===== -->
+      <section id="vote">
+        <div class="wrap">
+          <div class="sec-head center reveal">
+            <span class="kicker">صوت الجمهور</span>
+            <h2>شنو اللعبة الجاية؟</h2>
+            <p>مشروعنا التالي نختاره معكم. هذا استطلاع رأي سريع داخل هذه الصفحة: اختر اللعبة التي تتمناها بالعربية وشاركنا حماسك — واختيارك يبقى هنا في الصفحة، أما صوتك الرسمي فيصلنا دائمًا عبر قنوات الفريق.</p>
+          </div>
+          <div class="vote-shell reveal">
+            <div class="vote-intro">
+              <h3>أربعة مرشّحين… ومقعد واحد</h3>
+              <p>الأقرب إلى قلوب اللاعبين بينها هو مرشّحنا الأقوى للمشروع التالي بعد إطلاق Hitman، ولا يبدأ أي مشروع قبل دراسة جدوى تقنية كاملة — مثل الدراسة التي أنجزناها لـ Liberty City Stories ووجدته جاهزًا للبدء.</p>
+              <div class="vote-art">
+                <img src="assets/lcs.jpg" alt="غلاف لعبة GTA: Liberty City Stories — المرشّح الأبرز للمشروع القادم" loading="lazy" />
+              </div>
+            </div>
+            <div>
+              <div class="vote-options" role="radiogroup" aria-label="اختر اللعبة القادمة">
+                <button class="vote-opt" type="button" role="radio" aria-checked="false" data-game="GTA: Liberty City Stories">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span><span class="opt-name">GTA: Liberty City Stories</span><span class="opt-sub">آخر جزء من سلسلة Stories بلا تعريب — دراسته منجزة وجاهز للبدء</span></span>
+                  <svg class="check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                </button>
+                <button class="vote-opt" type="button" role="radio" aria-checked="false" data-game="GTA: Vice City Stories">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span><span class="opt-name">GTA: Vice City Stories</span><span class="opt-sub">شقيق Liberty City الأصغر — شمس Vice City وقصتها قبل أحداث اللعبة الشهيرة</span></span>
+                  <svg class="check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                </button>
+                <button class="vote-opt" type="button" role="radio" aria-checked="false" data-game="Bully: Anniversary Edition">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span><span class="opt-name">Bully: Anniversary Edition</span><span class="opt-sub">مغامرة المدرسة الداخلية من Rockstar — حواراتها الكثيرة وليدة للتعريب</span></span>
+                  <svg class="check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                </button>
+                <button class="vote-opt" type="button" role="radio" aria-checked="false" data-game="Max Payne Mobile">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span><span class="opt-name">Max Payne Mobile</span><span class="opt-sub">تحفة النوار المظلمة — قصة تُروى بلوحات مصوّرة تحتاج عربية تليق بها</span></span>
+                  <svg class="check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                </button>
+              </div>
+              <div class="vote-done" id="voteDone" role="status">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 11-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg>
+                <span id="voteDoneText">شكرًا لمشاركتك في الاستطلاع!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-slot" role="complementary" aria-label="مساحة إعلانية">
+            <b>مساحة إعلانية</b>
+            <span>متاجر الألعاب والقنوات: جمهورنا لاعبون عرب على الأندرويد — مكانك بينهم هنا</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIP والدعم ===== -->
+      <section id="vip">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">ادعم الفريق</span>
+            <h2>التعريب مجاني… وسيبقى</h2>
+            <p>كل تعريباتنا تصل إلى الجميع بلا مقابل، دائمًا. الدعم اختياري تمامًا، وهو ما يبقينا مستقلين ومستمرين.</p>
+          </div>
+          <div class="vip-shell reveal">
+            <div>
+              <h3>عضوية <span>VIP</span> — تُطلق قريبًا</h3>
+              <p>لمن يريد تجربة أرقى ويدعم الفريق في الوقت نفسه. العضوية لا تفتح أي تعريب محجوب — التعريب نفسه مجاني للجميع — بل تمنح مزايا راحة وسرعة:</p>
+              <ul class="vip-perks">
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>تحميل مباشر سريع بلا صفحات انتظار وبلا إعلانات</li>
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>وصول مبكر إلى المشاريع الجديدة قبل الإطلاق العام</li>
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>صوت مضاعف في استطلاعات «اللعبة الجاية» الرسمية على قنوات الفريق</li>
+                <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>اسمك في قائمة الداعمين داخل صفحة كل مشروع</li>
+              </ul>
+            </div>
+            <div class="vip-side">
+              <span class="vip-price">$2–3 <small>/ شهريًا فقط</small></span>
+              <p>اشتراك رمزي يغطي تكاليف الرفع والخدمات، ويدفع عبر وسائل متاحة في العراق والوطن العربي.</p>
+              <button class="btn btn-gold" type="button" disabled aria-disabled="true" style="margin-top:14px">التسجيل يفتح قريبًا</button>
+            </div>
+          </div>
+          <div class="free-note reveal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+            <span>من أين يعيش الموقع نفسه؟ من الإعلانات الخفيفة وروابط التحميل الرسمية وعضويات VIP — بهذا يبقى كل شيء <b>مجانيًا عليك أنت</b>، وتبقى تعريباتنا بلا أي ثمن.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== الأسئلة الشائعة ===== -->
+      <section id="faq">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <span class="kicker">قبل أن تسأل</span>
+            <h2>أسئلة تتكرر علينا</h2>
+          </div>
+          <div class="faq reveal">
+            <details>
+              <summary>هل التعريب مجاني فعلًا؟<span class="pm" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <p class="faq-body">نعم، بالكامل ودائمًا. كل مشاريع الفريق تُنشر مجانًا، وعضوية VIP اختيارية لمن يريد دعمًا ومزايا سرعة — لا تحجب أي تعريب عن أحد.</p>
+            </details>
+            <details>
+              <summary>هل أحتاج شراء اللعبة الأصلية؟<span class="pm" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <p class="faq-body">نعم. التعريب يُركَّب فوق نسختك الأصلية من اللعبة (من متجر Play غالبًا)، ونحن لا نوزّع الألعاب نفسها أبدًا — نوزّع ملفات التعريب والمثبّتات فقط.</p>
+            </details>
+            <details>
+              <summary>هل أحتاج روت أو حاسوبًا للتثبيت؟<span class="pm" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <p class="faq-body">لا هذا ولا ذاك. هاتفك أو تابلتك يكفي: مثبّتاتنا صُممت لمن لا يملك إلا جهازه، وتتكفل بكل الخطوات التقنية بنفسها.</p>
+            </details>
+            <details>
+              <summary>لماذا يعيد المثبّت توقيع اللعبة؟ وهل هذا آمن؟<span class="pm" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <p class="faq-body">أندرويد يرفض تشغيل ملفات معدّلة بتوقيع مختلف عن الأصلي، لذا يعيد المثبّت توقيع اللعبة بمفتاح ثابت خاص بالفريق بعد زرع التعريب — هذا ما يسمح للعبة أن تعمل. تبعاته العملية: تحديثات المتجر التلقائية تتوقف عن تلك اللعبة، وأي إصدار جديد منا يصلك عبر مثبّتنا. حمّل دائمًا من هذا الموقع أو قنواتنا الرسمية فقط.</p>
+            </details>
+            <details>
+              <summary>أقترح لعبة للتعريب — كيف أوصل اقتراحي؟<span class="pm" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <p class="faq-body">جرّب استطلاع «اللعبة الجاية» في هذه الصفحة لتتعرّف على المرشّحين المدروسين تقنيًا، ولإيصال اقتراحك إلى الفريق فعليًا — لأي لعبة داخل القائمة أو خارجها — قنوات الفريق على تيليغرام مفتوحة دائمًا لرسائلكم.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="#home" style="margin-bottom:16px">
+              <span class="brand-mark" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.6L20.5 9.7l-4.4 4 1.2 6L12 16.7l-5.3 3 1.2-6-4.4-4 6-1.1z"/></svg>
+              </span>
+              <span class="brand-name">مجد للتعريب<small>MAJD ARABIZATION TEAM</small></span>
+            </a>
+            <p style="margin-top:14px">فريق عربي مستقل لتعريب ألعاب الأندرويد باحترافية. نترجم، ندقّق، ونزرع العربية داخل اللعبة نفسها — وننشر كل شيء مجانًا.</p>
+          </div>
+          <div>
+            <h4>أقسام الموقع</h4>
+            <ul class="foot-links">
+              <li><a href="#about">من نحن</a></li>
+              <li><a href="#projects">المشاريع</a></li>
+              <li><a href="#guide">طريقة التثبيت</a></li>
+              <li><a href="#news">الأخبار</a></li>
+              <li><a href="#vote">صوّت للعبة الجاية</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>مشاريعنا</h4>
+            <ul class="foot-links">
+              <li><a href="#chains">God of War: Chains of Olympus — تنزيل ودعم</a></li>
+              <li><a href="#projects">Hitman Absolution</a></li>
+              <li><a href="#projects">Red Dead Redemption</a></li>
+              <li><a href="#vote">GTA: Liberty City Stories — صوّت</a></li>
+              <li><a href="#vip">عضوية VIP — قريبًا</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 فريق مجد للتعريب — جميع حقوق التعريب محفوظة للفريق.</span>
+          <span>الألعاب وعلاماتها التجارية ملك لأصحابها؛ هذا الموقع ينشر ملفات التعريب والمثبّتات فقط.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        /* رابط رفع تطبيق تركيب Chains v2.7 — يُملأ هنا عند الرفع وبعد اعتماد حسن للرابط،
+           فيتفعّل زر التنزيل في قسم Chains ويُملأ الرابط داخل منشور تيليغرام تلقائيًا.
+           اتركه فارغًا ما دام النشر غير معتمد. */
+        var CHAINS_DOWNLOAD_URL = '';
+
+        var topbar = document.getElementById('topbar');
+        var onScroll = function () {
+          topbar.classList.toggle('scrolled', window.scrollY > 24);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        var copyBtn = document.getElementById('copyQiBtn');
+        var copyLabel = document.getElementById('copyQiLabel');
+        var copyFeedback = document.getElementById('copyFeedback');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            var num = '910180514754';
+            var done = function () {
+              copyLabel.textContent = 'تم النسخ ✓';
+              copyFeedback.textContent = 'تم نسخ الرقم 910180514754 — الصقه الآن في تطبيق كي / SuperQi.';
+              setTimeout(function () {
+                copyLabel.textContent = 'نسخ الرقم';
+              }, 2600);
+            };
+            var fallback = function () {
+              var ta = document.createElement('textarea');
+              ta.value = num;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); done(); }
+              catch (e) { copyFeedback.textContent = 'انسخ الرقم يدويًا: 910180514754'; }
+              document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(num).then(done).catch(fallback);
+            } else {
+              fallback();
+            }
+          });
+        }
+
+        /* ---------- حزمة إطلاق Chains v2.7 ---------- */
+        var downloadBtn = document.getElementById('chainsDownloadBtn');
+        var downloadLabel = document.getElementById('chainsDownloadLabel');
+        var downloadNote = document.getElementById('chainsDownloadNote');
+        var postBox = document.getElementById('telegramPost');
+        var urlInput = document.getElementById('downloadUrlInput');
+        var channelInput = document.getElementById('channelInput');
+        var channelEcho = document.getElementById('channelEcho');
+        var launchFeedback = document.getElementById('launchFeedback');
+        var POST_PLACEHOLDER = '[رابط التنزيل — يُملأ عند الرفع]';
+        var postTemplate = postBox ? postBox.textContent : '';
+
+        function applyDownloadUrl(raw, fromInput) {
+          var url = (raw || '').trim();
+          var valid = /^https:\/\/[^\s]+$/.test(url);
+          if (postBox) {
+            postBox.textContent = postTemplate.replace(POST_PLACEHOLDER, valid ? url : POST_PLACEHOLDER);
+          }
+          if (!downloadBtn) return;
+          if (valid) {
+            downloadBtn.href = url;
+            downloadBtn.target = '_blank';
+            downloadBtn.rel = 'noopener';
+            downloadBtn.classList.remove('is-disabled');
+            downloadBtn.removeAttribute('aria-disabled');
+            if (downloadLabel) downloadLabel.textContent = 'تنزيل تطبيق التركيب v2.7';
+            if (downloadNote) downloadNote.textContent = 'رابط التنزيل الرسمي لتطبيق تركيب تعريب Chains v2.7 مفعّل الآن في الزر بالأسفل. حمّل من هنا أو من قناة الفريق المعتمدة فقط — أي رابط آخر ليس منا.';
+            if (launchFeedback) launchFeedback.textContent = fromInput
+              ? 'تم تفعيل زر التنزيل وملء الرابط داخل المنشور في هذه الجلسة. للتثبيت النهائي اكتب الرابط نفسه في CHAINS_DOWNLOAD_URL عند الرفع.'
+              : 'زر التنزيل مفعّل بالرابط الرسمي، والرابط مملوء داخل المنشور.';
+          } else {
+            downloadBtn.href = '#launch-kit';
+            downloadBtn.removeAttribute('target');
+            downloadBtn.removeAttribute('rel');
+            downloadBtn.classList.add('is-disabled');
+            downloadBtn.setAttribute('aria-disabled', 'true');
+            if (downloadLabel) downloadLabel.textContent = 'التنزيل v2.7 — يُفعَّل عند ملء رابط الرفع';
+            if (launchFeedback) {
+              launchFeedback.textContent = url
+                ? 'الرابط غير صالح بعد — الصق رابطًا كاملًا يبدأ بـ https:// ليُفعَّل الزر ويُملأ المنشور.'
+                : '';
+            }
+          }
+        }
+        if (urlInput) {
+          if (CHAINS_DOWNLOAD_URL) urlInput.value = CHAINS_DOWNLOAD_URL;
+          urlInput.addEventListener('input', function () { applyDownloadUrl(urlInput.value, true); });
+        }
+        applyDownloadUrl(CHAINS_DOWNLOAD_URL, false);
+
+        if (channelInput && channelEcho) {
+          channelInput.addEventListener('input', function () {
+            var ch = channelInput.value.trim();
+            channelEcho.textContent = ch ? 'القناة المدخلة للمعاينة: ' + ch + ' — لا إرسال إلا بكلمة حسن.' : '';
+          });
+        }
+
+        var copyPostBtn = document.getElementById('copyPostBtn');
+        var copyPostLabel = document.getElementById('copyPostLabel');
+        var copyPostFeedback = document.getElementById('copyPostFeedback');
+        if (copyPostBtn && postBox) {
+          copyPostBtn.addEventListener('click', function () {
+            var text = postBox.textContent.trim();
+            var hasPlaceholder = text.indexOf(POST_PLACEHOLDER) !== -1;
+            var done = function () {
+              copyPostLabel.textContent = 'تم نسخ المنشور ✓';
+              copyPostFeedback.textContent = hasPlaceholder
+                ? 'تم النسخ، لكن رابط التنزيل ما زال موضعًا يُملأ عند الرفع — املأه قبل الإرسال، ولا إرسال إلا بكلمة حسن على القناة والرابط.'
+                : 'تم نسخ المنشور كاملًا برابطه — أرفق صورة QR وأرسله إلى القناة المعتمدة فقط.';
+              setTimeout(function () { copyPostLabel.textContent = 'نسخ المنشور جاهزًا للإرسال'; }, 3000);
+            };
+            var fallback = function () {
+              var ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); done(); }
+              catch (e) { copyPostFeedback.textContent = 'تعذّر النسخ التلقائي — حدّد نص المنشور وانسخه يدويًا.'; }
+              document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done).catch(fallback);
+            } else {
+              fallback();
+            }
+          });
+        }
+
+        var opts = document.querySelectorAll('.vote-opt');
+        var done = document.getElementById('voteDone');
+        var doneText = document.getElementById('voteDoneText');
+        opts.forEach(function (opt) {
+          opt.addEventListener('click', function () {
+            opts.forEach(function (o) {
+              o.classList.remove('sel');
+              o.setAttribute('aria-checked', 'false');
+            });
+            opt.classList.add('sel');
+            opt.setAttribute('aria-checked', 'true');
+            doneText.textContent = 'اخترت «' + opt.getAttribute('data-game') + '» — هذا رأيك في استطلاع هذه الصفحة فقط، ويمكنك تغيير اختيارك بالضغط على لعبة أخرى. ولإيصال صوتك إلى الفريق رسميًا، تابع استطلاعاتنا على قنوات الفريق.';
+            done.classList.add('show');
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
