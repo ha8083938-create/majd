@@ -1,1 +1,15 @@
-{"codes":[]}
+{
+  "codes": [
+    {
+      "id": "c1797278793297",
+      "person": "أحمد",
+      "role": "محرّر محتوى",
+      "salt": "3791kec7",
+      "hash": "118b67ce666a0ce8cc0a22e58fadf1c0d7ea00d2516a45ee0cd7ab534ff3dc46",
+      "expires": 1797280593297,
+      "used": false,
+      "device": "",
+      "revoked": false
+    }
+  ]
+}
