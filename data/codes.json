@@ -40,8 +40,8 @@
       "salt": "koymbtl6",
       "hash": "f357bd8b288cd2f55ef552f7f0b09f245c69d360ae6c6b7a8c5ba64f20bfd020",
       "expires": 1797281079094,
-      "used": false,
-      "device": "",
+      "used": true,
+      "device": "ZZZZZZ",
       "revoked": false
     },
     {
