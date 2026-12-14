@@ -84,8 +84,8 @@
       "salt": "egc2gg1o",
       "hash": "e7af007921bef3a1a5f7abc4cc47bc6e251c755400fe62373b64cb6e6a6a15ae",
       "expires": 1797282057293,
-      "used": false,
-      "device": "",
+      "used": true,
+      "device": "ZZZZZZ",
       "revoked": false
     },
     {
