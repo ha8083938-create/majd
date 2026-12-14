@@ -97,7 +97,7 @@
       "expires": 1797282062666,
       "used": false,
       "device": "",
-      "revoked": false
+      "revoked": true
     }
   ]
 }
