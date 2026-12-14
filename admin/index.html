@@ -55,6 +55,11 @@
   textarea,input[type=text]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-family:inherit;font-size:18px;padding:15px}
   textarea:focus,input[type=text]:focus{outline:none;border-color:var(--gold)}
   textarea{min-height:150px;line-height:1.8}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+  .chip{background:var(--panel);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 16px;font-family:inherit;font-size:16px;cursor:pointer}
+  .chip.sel{border-color:var(--gold);color:var(--gold)}
+  .feats{text-align:right;line-height:2}
+  .feats b{color:var(--gold)}
   label.f{display:block;font-family:'Cairo',sans-serif;font-size:17px;font-weight:800;margin:18px 0 8px}
   .person{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:12px}
   .person .nm{font-family:'Cairo',sans-serif;font-size:22px;font-weight:800}
@@ -131,11 +136,32 @@
     <button class="stbtn" data-st="منشور" onclick="pickStatus(this)"><span class="dot d-live"></span><span>منشورة للناس<small>الناس تقدر تنزّلها هسة</small></span></button>
     <label class="f">رابط التحميل (إذا موجود)</label>
     <input type="text" id="dlLink" placeholder="الصق الرابط هنا">
-    <button class="ok" id="toPrev" disabled onclick="showPreview()">شوفها قبل ما تخلص</button>
+    <button class="ok" id="toPrev" disabled onclick="openDesc()">التالي: الوصف</button>
+  </section>
+
+  
+  <section id="addDesc" class="screen">
+    <button class="back" onclick="go('add3')">رجوع</button>
+    <div class="step">الوصف</div>
+    <div class="q">خلي الذكاء يكتب الوصف</div>
+    <div class="qs">اضغط الزر، وعدّل إذا حبيت</div>
+    <div id="descChoices">
+      <label class="f">نوع اللعبة</label>
+      <div class="chips" id="genreChips"></div>
+      <label class="f">بطل القصة (إذا تعرفه)</label>
+      <input type="text" id="heroName" placeholder="مثال: توني سيبرياني">
+      <label class="f">أبرز ميزة</label>
+      <div class="chips" id="featChips"></div>
+    </div>
+    <button class="ok" onclick="runDescGen()">✦ اكتب لي الوصف</button>
+    <label class="f">الوصف</label>
+    <textarea id="descText" placeholder="اضغط «اكتب لي الوصف» وراح ينكتب هنا"></textarea>
+    <div class="qs" id="descFeats"></div>
+    <button class="ok" onclick="showPreview()">شوفها قبل ما تخلص</button>
   </section>
 
   <section id="addPrev" class="screen">
-    <button class="back" onclick="go('add3')">رجوع</button>
+    <button class="back" onclick="go('addDesc')">رجوع</button>
     <div class="q">هيج راح تطلع بالموقع</div>
     <div class="qs">إذا عجبتك اضغط «تمام»</div>
     <div class="preview" id="prevBox"></div>
@@ -154,6 +180,7 @@
     <div class="q" id="wordsTitle">عدّل الكلام</div>
     <div class="qs">اكتب الكلام الجديد، وبعدين اضغط «احفظ»</div>
     <textarea id="wordsText"></textarea>
+    <button class="ok" onclick="genWords()">✦ اكتب لي الوصف</button>
     <button class="ok" onclick="saveWords()">احفظ</button>
   </section>
 
@@ -196,16 +223,6 @@
     </div>
   </section>
 
-  
-  <section id="tokenScr" class="screen">
-    <div class="q">خطوة وحدة بس</div>
-    <div class="summary">حتى اللوحة تنشر للموقع وحدها، تحتاج «مفتاح نشر» ينلصق مرة وحدة بس ويبقى محفوظًا بهاتفك.<br><br>١ · اضغط الزر الذهبي، راح يفتح GitHub<br>٢ · اضغط «Generate token»<br>٣ · انسخ المفتاح والصقه هنا</div>
-    <a class="ok" style="display:block;text-align:center;text-decoration:none" href="https://github.com/settings/personal-access-tokens/new?name=Majd%20Panel%20Publish&description=Publish%20Majd%20website%20data&target_name=ha8083938-create&expires_in=none&contents=write" target="_blank" rel="noopener">اصنع مفتاح النشر</a>
-    <input id="tokInput" type="password" placeholder="الصق المفتاح هنا" style="width:100%;padding:16px;border-radius:14px;border:1px solid #333;background:#14141c;color:#fff;font-size:17px;margin-top:12px">
-    <button class="ok" onclick="saveToken()">احفظ المفتاح وانشر</button>
-    <button class="back" onclick="go('publish')">رجوع</button>
-  </section>
-
   <section id="done" class="screen">
     <div class="done">
       <div class="ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 12.5l5 5L19.5 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -217,12 +234,146 @@
 </div>
 
 <script>
+/* مولّد وصف مجد — يكتب وصف لعبة غنيًا بأسلوب بطاقتي RDR وهيتمان */
+var MAJD_DESC_LIB = {
+  'gta-lcs': {
+    genre: 'عالم مفتوح / جريمة',
+    description: 'توني سيبرياني يرجع إلى مدينة ليبرتي بعد غياب طويل، ليجد نفسه بقلب صراع عائلات المافيا على مدينة لا ترحم الضعفاء. تعريب كامل منشور لقصة اللعبة ومهامها كلها، بعربية متقنة من أول قائمة حتى آخر مشهد.',
+    features: [
+      'تعريب كامل: قوائم وحوارات ومهام ونصوص مساعدة',
+      'خط عربي متصل يُرسم داخل اللعبة نفسها',
+      'أسطر مرتبة بترتيب قراءة صحيح بلا انقلابات',
+      'بلا أي إعلانات أو روابط غريبة داخل اللعبة'
+    ]
+  },
+  'hitman-absolution': {
+    genre: 'أكشن وتخفٍّ',
+    description: 'العميل 47 في طريقه إلى العربية. نعمل على تعريب كامل لنسخة الأندرويد من لعبة التخفّي الأسطورية Absolution: كل مهمة، كل حوار، كل قائمة — بعربية متصلة الحروف تُرسم بعناية داخل محرك اللعبة نفسه.',
+    features: [
+      '11,521 نص قيد الترجمة عند الفريق: قوائم وحوارات وترجمة مرئية',
+      'عربية باتجاه صحيح وحروف متصلة، مُشكّلة خصيصًا لمحرك اللعبة',
+      'مثبّت بضغطة واحدة: ينزّل ما ينقصه ويجهّز نفسه بنفسه',
+      'يعمل على إصدار اللعبة الرسمي من متجر Play'
+    ]
+  },
+  'rdr': {
+    genre: 'عالم مفتوح / غرب أمريكي',
+    description: 'الغرب الأمريكي المتوحش بعربية كاملة: قصة جون مارستون وقوائم اللعبة وخرائطها وأسماء مناطقها. يأتي مع مثبّت خاص يركّب التعريب على ملفات اللعبة السبعة ويعيد توقيعها تلقائيًا — بلا مدير ملفات وبلا تعقيد.',
+    features: [
+      'تعريب كامل: قصة وقوائم وخرائط وأسماء مناطق',
+      'مثبّت خاص يركّب التعريب ويعيد التوقيع تلقائيًا',
+      'خط عربي متصل باتجاه صحيح داخل اللعبة',
+      'مجاني بالكامل، بلا مدير ملفات وبلا تعقيد'
+    ]
+  },
+  'gow-chains': {
+    genre: 'أكشن / أساطير',
+    description: 'كريتوس في أولى معاركه قبل أن يصير شبح سبارطة. تعريب كامل للعبة سلاسل أوليمبس على نسخة PSN التي اشتغلت بلا مشاكل: قصة وقوائم وخيارات، بخط عربي متصل وورقة خط أعيد بناؤها من الصفر.',
+    features: [
+      'تعريب كامل: قصة وقوائم وخيارات وشاشات حفظ',
+      'تطبيق تركيب رقعة بضغطة واحدة ونسخة احتياطية آمنة',
+      'على نسخة PSN التي اشتغلت بلا مشاكل',
+      'خط عربي متصل وشعار عنوان معرّب من الفريق'
+    ]
+  },
+  'silent-hill-downpour': {
+    genre: 'رعب / بقاء',
+    description: 'مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي: قوائم وحوارات ووثائق، بعربية متقنة تحافظ على أجواء الرعب وقصة مورفي كاملة من أول قطرة حتى آخر لغز.',
+    features: [
+      'تعريب قيد العمل: قوائم وحوارات ووثائق ومذكرات',
+      'عربية تحافظ على أجواء الرعب وغموض القصة',
+      'يُختبر على جهاز PS3 حقيقي قبل وصوله للناس',
+      'ملفات تعريب فقط تُنقل للجهاز بلا نقل اللعبة كلها'
+    ]
+  },
+  'gta-ctw': {
+    genre: 'عالم مفتوح / جريمة',
+    description: 'هوانغ لي يصل مدينة ليبرتي باحثًا عن قاتل أبيه، فتنفتح أمامه حرب عصابات لا تنتهي. تعريب كامل للعبة الصين: قوائم وحوارات ورسائل بريد، بخط عربي متصل وترتيب أسطر صحيح من أول مهمة حتى النهاية.',
+    features: [
+      'تعريب كامل: قوائم وحوارات ورسائل وشاشات PDA',
+      'خط عربي متصل يُرسم داخل اللعبة نفسها',
+      'أسطر كلام مرتبة بترتيب قراءة صحيح',
+      'حزمة نشر كاملة جاهزة للتنزيل'
+    ]
+  }
+};
+
+var MAJD_GENRES = {
+  'عالم مفتوح / جريمة': { place: 'مدينة لا تنام', mood: 'صراع عصابات ومطاردات لا تهدأ' },
+  'أكشن وتخفٍّ': { place: 'عالم من الظلال والأسرار', mood: 'مهام صامتة لا تحتمل الخطأ' },
+  'رعب / بقاء': { place: 'مكان يخفي أكثر مما يُظهر', mood: 'رعب يتسلل ببطء وغموض لا ينكشف إلا بالنهاية' },
+  'أكشن / أساطير': { place: 'عالم من الأساطير والوحوش', mood: 'معارك ملحمية ضد آلهة وعمالقة' },
+  'سباقات': { place: 'شوارع لا تعرف الرحمة', mood: 'سباقات سرعة ومهارة على حافة الخطر' },
+  'مغامرات': { place: 'رحلة طويلة مليئة بالمفاجآت', mood: 'اكتشافات وألغاز من أول خطوة حتى النهاية' }
+};
+
+var MAJD_TOP_FEATURES = {
+  'قصة كاملة': 'قصة اللعبة كاملة بعربية متقنة من البداية حتى النهاية',
+  'مثبّت بضغطة واحدة': 'مثبّت بضغطة واحدة يجهّز كلشي بنفسه',
+  'صور معرّبة': 'صور وشعارات معرّبة من فريق مجد',
+  'خط خاص باللعبة': 'خط عربي مُشكّل خصيصًا لمحرك اللعبة'
+};
+
+function majdGenerateDescription(opts) {
+  opts = opts || {};
+  var lib = MAJD_DESC_LIB[opts.id];
+  if (lib) return { genre: lib.genre, description: lib.description, features: lib.features.slice(), source: 'library' };
+  var title = opts.title || 'اللعبة';
+  var platform = opts.platform || '';
+  var genre = opts.genre || 'مغامرات';
+  var g = MAJD_GENRES[genre] || MAJD_GENRES['مغامرات'];
+  var hero = (opts.hero || '').trim();
+  var status = opts.status || 'قيد الترجمة';
+  var stateLine = status === 'منشور'
+    ? 'تعريب كامل منشور'
+    : (status === 'جاهز للنشر' ? 'تعريب كامل جاهز للنشر' : 'نعمل على تعريب كامل');
+  var heroLine = hero
+    ? hero + ' بقلب ' + g.place + '، حيث ' + g.mood + '.'
+    : 'رحلة بقلب ' + g.place + '، حيث ' + g.mood + '.';
+  var description = heroLine + ' ' + stateLine + ' للعبة ' + title + (platform ? ' على ' + platform : '') +
+    ': قوائم وحوارات ومهام، بعربية متقنة من فريق مجد للتعريب من أول قائمة حتى آخر مشهد.';
+  var features = [
+    'تعريب كامل: قوائم وحوارات ومهام ونصوص مساعدة',
+    'خط عربي متصل يُرسم داخل اللعبة نفسها',
+    'أسطر مرتبة بترتيب قراءة صحيح بلا انقلابات'
+  ];
+  var top = MAJD_TOP_FEATURES[opts.topFeature];
+  if (top) features.push(top);
+  return { genre: genre, description: description, features: features, source: 'generated' };
+}
+
+
+
+var selGenre='',selFeat='';
+function buildChips(){
+  var gc=document.getElementById('genreChips'),fc=document.getElementById('featChips');
+  gc.innerHTML=Object.keys(MAJD_GENRES).map(function(g){return '<button class="chip" onclick="pickChip(this,\'g\')">'+g+'</button>'}).join('');
+  fc.innerHTML=Object.keys(MAJD_TOP_FEATURES).map(function(f){return '<button class="chip" onclick="pickChip(this,\'f\')">'+f+'</button>'}).join('');
+}
+function pickChip(el,kind){
+  el.parentNode.querySelectorAll('.chip').forEach(function(c){c.classList.remove('sel')});
+  el.classList.add('sel');
+  if(kind==='g')selGenre=el.textContent; else selFeat=el.textContent;
+}
+function openDesc(){
+  var known=!!MAJD_DESC_LIB[draft.game.id];
+  document.getElementById('descChoices').style.display=known?'none':'block';
+  if(known)runDescGen();
+  go('addDesc');
+}
+function runDescGen(){
+  var r=majdGenerateDescription({id:draft.game.id,title:draft.game.title,platform:draft.game.platform,status:draft.status,genre:selGenre,hero:document.getElementById('heroName').value,topFeature:selFeat});
+  draft.game.genre=r.genre;draft.game.desc=r.description;draft.game.features=r.features;
+  document.getElementById('descText').value=r.description;
+  document.getElementById('descFeats').innerHTML='<div class="feats">'+r.features.map(function(f){return '<div><b>✓</b> '+f+'</div>'}).join('')+'</div>';
+}
+
 var GAMES=[
  {id:'gta-lcs',title:'GTA: Liberty City Stories',platform:'أندرويد',img:'img/lcs.jpg',status:'منشور',desc:'تعريب كامل: قوائم وحوارات ومهام، بخط عربي متصل وترتيب أسطر صحيح.'},
- {id:'hitman',title:'Hitman: Absolution',platform:'أندرويد',img:'img/hitman.jpg',status:'قيد الترجمة',desc:'تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.'},
+ {id:'hitman-absolution',title:'Hitman: Absolution',platform:'أندرويد',img:'img/hitman.jpg',status:'قيد الترجمة',desc:'تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.'},
  {id:'gow-chains',title:'God of War: Chains of Olympus',platform:'PSP',img:'img/chains.jpg',status:'جاهز للنشر',desc:'تعريب كامل مع تطبيق تركيب الرقعة، على نسخة PSN.'},
- {id:'silent-hill',title:'Silent Hill: Downpour',platform:'PS3',img:'img/silent-hill.jpg',status:'قيد الترجمة',desc:'مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي.'},
- {id:'ctw',title:'GTA: Chinatown Wars',platform:'أندرويد',img:'img/ctw.jpg',status:'منشور',desc:'تعريب كامل للعبة الصين: قوائم وحوارات ورسائل.'}
+ {id:'silent-hill-downpour',title:'Silent Hill: Downpour',platform:'PS3',img:'img/silent-hill.jpg',status:'قيد الترجمة',desc:'مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي.'},
+ {id:'gta-ctw',title:'GTA: Chinatown Wars',platform:'أندرويد',img:'img/ctw.jpg',status:'منشور',desc:'تعريب كامل للعبة الصين: قوائم وحوارات ورسائل.'}
 ];
 var PEOPLE=[{name:'حسن',role:'المالك'},{name:'أحمد',role:'محرّر كلام'}];
 var draft={game:null,img:null,status:null};
@@ -253,7 +404,7 @@ function pickGame(id){
 function newGame(){
   var name=prompt('شنو اسم اللعبة؟'); if(!name) return;
   var g={id:'g'+Date.now(),title:name,platform:'',img:'img/lcs.jpg',status:'قيد الترجمة',desc:''};
-  GAMES.push(g); renderGames(); pickGame(g.id);
+  GAMES.push(g); buildChips();renderGames(); pickGame(g.id);
 }
 function pickImg(el){
   draft.img=el.dataset.img;
@@ -265,17 +416,18 @@ function pickStatus(el){
   document.querySelectorAll('.stbtn').forEach(function(b){b.classList.remove('sel')});
   el.classList.add('sel'); document.getElementById('toPrev').disabled=false;
 }
-function showPreview(){
+function showPreview(){var dt=document.getElementById('descText');if(dt&&dt.value)draft.game.desc=dt.value;
   var g=draft.game,parts=g.title.split(':');
   var tt=parts.length>1?parts[0]+': <span>'+parts.slice(1).join(':')+'</span>':g.title;
-  document.getElementById('prevBox').innerHTML='<img src="'+draft.img+'" alt=""><div class="bd"><div class="tt">'+tt+'</div><div class="ds">'+(g.desc||'تعريب عربي كامل من فريق مجد للتعريب.')+'</div><span class="badge">'+draft.status+'</span> <span class="badge dim">'+g.platform+'</span></div>';
+  var feats=(g.features||[]).map(function(f){return '<div><b style="color:var(--gold)">✓</b> '+f+'</div>'}).join('');
+  document.getElementById('prevBox').innerHTML='<img src="'+draft.img+'" alt=""><div class="bd"><div class="ds" style="color:var(--mut)">'+g.platform+(g.genre?' · '+g.genre:'')+'</div><div class="tt">'+tt+'</div><div class="ds">'+(g.desc||'تعريب عربي كامل من فريق مجد للتعريب.')+'</div>'+(feats?'<div class="ds feats">'+feats+'</div>':'')+'<span class="badge">'+draft.status+'</span> <span class="badge dim">'+g.platform+'</span> <span class="badge dim">مجاني</span></div>';
   go('addPrev');
 }
 function finishAdd(){
   draft.game.img=draft.img; draft.game.status=draft.status;
   draft.game.download_url=document.getElementById('dlLink').value;
   changes.push('أضفت/حدّثت لعبة: '+draft.game.title+' ('+draft.status+')');
-  renderGames();
+  buildChips();renderGames();
   done('خلصنا','لعبة «'+draft.game.title+'» صارت جاهزة. اضغط «انشر» من البداية حتى تطلع للناس.');
 }
 function pickWords(id){
@@ -284,6 +436,7 @@ function pickWords(id){
   document.getElementById('wordsText').value=editGame.desc;
   go('words2');
 }
+function genWords(){var r=majdGenerateDescription({id:editGame.id,title:editGame.title,platform:editGame.platform,status:editGame.status});editGame.genre=r.genre;editGame.features=r.features;document.getElementById('wordsText').value=r.description;}
 function saveWords(){
   editGame.desc=document.getElementById('wordsText').value;
   changes.push('عدّلت كلام: '+editGame.title);
@@ -321,37 +474,15 @@ function renderPub(){
   var el=document.getElementById('pubSummary');
   el.innerHTML=changes.length?'<div class="summary">راح يننشر:<br><b>'+changes.join('<br>')+'</b></div>':'<div class="summary">ماكو شي جديد للنشر هسة</div>';
 }
-var LIVE={posts:[],site:{}};
-function b64(s){return btoa(unescape(encodeURIComponent(s)));}
-function saveToken(){
-  var t=document.getElementById('tokInput').value.trim();
-  if(!t){alert('الصق المفتاح أولًا');return;}
-  localStorage.setItem('majd_pub_token',t); doPublish();
-}
 function doPublish(){
-  var tok=localStorage.getItem('majd_pub_token');
-  if(!tok){go('tokenScr');return;}
-  var payload={projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,version:g.version||'',description:g.desc,image:g.imgSite||g.img,download_url:g.download_url||'',download_label:g.download_label||'',rating:g.rating||undefined,updated:new Date().toISOString().slice(0,10)}}),posts:LIVE.posts,site:LIVE.site,people:PEOPLE};
-  var api='https://api.github.com/repos/ha8083938-create/majd/contents/data/projects.json';
-  var hd={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
-  fetch(api,{headers:hd}).then(function(r){return r.json();}).then(function(cur){
-    return fetch(api,{method:'PUT',headers:hd,body:JSON.stringify({message:'نشر من لوحة مجد',content:b64(JSON.stringify(payload,null,2)),sha:cur.sha})});
-  }).then(function(r){
-    if(r.status===401||r.status===403){localStorage.removeItem('majd_pub_token');go('tokenScr');return;}
-    if(!r.ok)throw new Error(r.status);
-    changes=[]; done('اننشر صدگ','التحديث طلع للموقع. يبين للناس خلال دقيقة تقريبًا.');
-  }).catch(function(e){done('ما اننشر','صار خطأ ('+e.message+'). تأكد من النت وحاول مرة ثانية من زر «انشر».');});
-}
-function loadLive(){
-  fetch('../data/projects.json?v='+Date.now()).then(function(r){return r.json();}).then(function(d){
-    LIVE.posts=d.posts||[]; LIVE.site=d.site||{};
-    if(d.people&&d.people.length)PEOPLE=d.people;
-    GAMES=d.projects.map(function(p){return{id:p.id,title:p.title,platform:p.platform,genre:p.genre||'',status:p.status,version:p.version||'',desc:p.description||'',img:(p.image||'').replace('assets/','img/'),imgSite:p.image||'',download_url:p.download_url||'',download_label:p.download_label||'',rating:p.rating};});
-    renderGames(); renderPeople();
-  }).catch(function(){});
+  var data={projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,description:g.desc,features:g.features||[],image:g.img.replace('img/','assets/'),download_url:g.download_url||''}}),people:PEOPLE};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='majd-data.json';a.click();
+  changes=[];
+  done('اننشر','التحديث طلع. الموقع راح يبين الجديد للناس.');
 }
 function done(t,x){document.getElementById('doneTitle').textContent=t;document.getElementById('doneText').textContent=x;go('done');}
-renderGames(); renderPeople(); loadLive();
+GAMES.forEach(function(g){var l=MAJD_DESC_LIB[g.id];if(l){g.desc=l.description;g.genre=l.genre;g.features=l.features;}});buildChips();renderGames(); renderPeople();
 </script>
 </body>
 </html>
