@@ -43,6 +43,17 @@
       "used": false,
       "device": "",
       "revoked": false
+    },
+    {
+      "id": "c1797279284658",
+      "person": "أحمد",
+      "role": "محرّر محتوى",
+      "salt": "9dvf4khh",
+      "hash": "a4d6944fb914727f8a5fc40d6e3b56811d63749755633832c9747d4de6d02218",
+      "expires": 1797281084658,
+      "used": false,
+      "device": "",
+      "revoked": false
     }
   ]
 }
