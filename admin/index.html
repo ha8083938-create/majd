@@ -164,6 +164,11 @@
     <div class="qs">هذوله يشتغلون ويانا. تقدر تضيف أو تشيل</div>
     <div id="peopleList"></div>
     <button class="ok" onclick="go('addPerson')">أضف شخصًا</button>
+    <div class="q" style="margin-top:26px;font-size:24px">أكواد الدخول</div>
+    <div class="qs">كود جديد لكل شخص، يشتغل مرة وحدة وينتهي بعد ١٠ دقائق</div>
+    <div id="codePeople"></div>
+    <div id="codeOut"></div>
+    <div id="codesList"></div>
   </section>
 
   <section id="addPerson" class="screen">
@@ -290,7 +295,7 @@ function saveWords(){
   changes.push('عدّلت كلام: '+editGame.title);
   done('انحفظ','كلام «'+editGame.title+'» تغيّر. اضغط «انشر» من البداية حتى يطلع للناس.');
 }
-function renderPeople(){
+function renderPeople(){ if(IS_OWNER) loadCodes();
   document.getElementById('peopleList').innerHTML=PEOPLE.map(function(p,i){
     var roles=['مطوّر كامل','محرّر محتوى','مشاهد'];
     var btns=p.role==='المالك'?'':'<div class="row">'+roles.map(function(r){
@@ -363,6 +368,54 @@ function ghPut(path,content,msg){
     var body={message:msg,content:b64(content)}; if(cur.sha)body.sha=cur.sha;
     return fetch(api,{method:'PUT',headers:hd,body:JSON.stringify(body)});
   }).then(function(r){ if(!r.ok)throw new Error(r.status); return r; });
+}
+
+// ===== أكواد الدخول =====
+var CODES=[];
+function sha256hex(t){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(h){ return Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,'0');}).join(''); }); }
+function loadCodes(){
+  return fetch('../data/codes.json?v='+Date.now()).then(function(r){return r.ok?r.json():{codes:[]};}).then(function(d){ CODES=d.codes||[]; renderCodes(); }).catch(function(){ CODES=[]; renderCodes(); });
+}
+function saveCodes(msg){ return ghPut('data/codes.json',JSON.stringify({codes:CODES},null,2),msg); }
+function codeStatus(c){
+  if(c.revoked) return 'ملغي';
+  if(c.used) return 'مستعمل — جهاز '+ (c.device||'');
+  if(Date.now()>c.expires) return 'منتهي';
+  return 'صالح — باقي '+Math.max(0,Math.ceil((c.expires-Date.now())/60000))+' دقائق';
+}
+function renderCodes(){
+  var cp=document.getElementById('codePeople'); if(!cp) return;
+  cp.innerHTML=PEOPLE.map(function(p,i){ return '<button class="stbtn" onclick="genCode('+i+')"><span class="dot d-ready"></span><span>كود دخول جديد لـ '+p.name+'<small>'+normRole(p.role)+' · ٦ أرقام · مرة وحدة</small></span></button>'; }).join('');
+  var cl=document.getElementById('codesList'); if(!cl) return;
+  cl.innerHTML=CODES.slice().reverse().map(function(c){
+    var i=CODES.indexOf(c);
+    var btns='';
+    if(!c.used&&!c.revoked&&Date.now()<=c.expires) btns+='<button onclick="confirmBind('+i+')">ثبّت الربط</button>';
+    if(!c.revoked) btns+='<button class="r-del" onclick="revokeCode('+i+')">'+(c.used?'إلغاء الجهاز':'إلغاء الكود')+'</button>';
+    return '<div class="person"><div class="nm">'+c.person+'</div><div class="rl">'+normRole(c.role)+' · '+codeStatus(c)+'</div>'+(btns?'<div class="row">'+btns+'</div>':'')+'</div>';
+  }).join('')||'<div class="summary">ماكو أكواد بعد</div>';
+}
+function genCode(i){
+  var p=PEOPLE[i]; if(!p) return;
+  var code=String(Math.floor(100000+Math.random()*900000));
+  var salt=Math.random().toString(36).slice(2,10);
+  sha256hex(salt+code).then(function(hash){
+    CODES.push({id:'c'+Date.now(),person:p.name,role:normRole(p.role),salt:salt,hash:hash,expires:Date.now()+10*60000,used:false,device:'',revoked:false});
+    return saveCodes('كود دخول جديد لـ '+p.name);
+  }).then(function(){
+    document.getElementById('codeOut').innerHTML='<div class="summary" style="text-align:center">كود دخول '+p.name+':<br><b style="font-size:40px;letter-spacing:6px">'+code+'</b><br>ادّيه للشخص بأي وسيلة. يشتغل مرة وحدة وينتهي بعد ١٠ دقائق.<br>من يدخل، راح يطلع عنده «رمز الجهاز» — ادخله هنا بزر «ثبّت الربط».</div>';
+    renderCodes();
+  }).catch(function(e){ alert('ما تولّد الكود: '+e.message); });
+}
+function confirmBind(i){
+  var dev=prompt('ادخل «رمز الجهاز» اللي طلع عند الشخص بالتطبيق (٦ رموز):'); if(!dev) return;
+  CODES[i].used=true; CODES[i].device=dev.trim().toUpperCase();
+  saveCodes('تثبيت ربط جهاز '+CODES[i].person).then(function(){ renderCodes(); done('تثبّت','جهاز '+CODES[i].person+' صار مربوطًا برتبته.'); }).catch(function(e){ alert('ما تثبّت: '+e.message); });
+}
+function revokeCode(i){
+  if(!confirm('متأكد تلغي '+(CODES[i].used?'جهاز ':'كود ')+CODES[i].person+'؟')) return;
+  CODES[i].revoked=true;
+  saveCodes('إلغاء '+(CODES[i].used?'جهاز ':'كود ')+CODES[i].person).then(function(){ renderCodes(); done('انلغى','ما راح يشتغل بعد.'); }).catch(function(e){ alert('ما انلغى: '+e.message); });
 }
 // ===== الرتب والصلاحيات (تطبيق مجد للإدارة) =====
 var QS=new URLSearchParams(location.search);
