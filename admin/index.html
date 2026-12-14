@@ -55,11 +55,6 @@
   textarea,input[type=text]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-family:inherit;font-size:18px;padding:15px}
   textarea:focus,input[type=text]:focus{outline:none;border-color:var(--gold)}
   textarea{min-height:150px;line-height:1.8}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-  .chip{background:var(--panel);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 16px;font-family:inherit;font-size:16px;cursor:pointer}
-  .chip.sel{border-color:var(--gold);color:var(--gold)}
-  .feats{text-align:right;line-height:2}
-  .feats b{color:var(--gold)}
   label.f{display:block;font-family:'Cairo',sans-serif;font-size:17px;font-weight:800;margin:18px 0 8px}
   .person{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:12px}
   .person .nm{font-family:'Cairo',sans-serif;font-size:22px;font-weight:800}
@@ -86,24 +81,6 @@
   .yesno button{flex:1;border-radius:16px;padding:20px;font-family:'Cairo',sans-serif;font-size:23px;font-weight:900;cursor:pointer}
   .yn-yes{border:none;background:linear-gradient(160deg,#f0bc55,var(--gold));color:#1a1408}
   .yn-no{border:1px solid var(--line);background:transparent;color:var(--ink)}
-
-  .upbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1.5px dashed var(--gold);border-radius:16px;padding:20px;font-family:'Cairo',sans-serif;font-size:21px;font-weight:800;background:#1e1a11;color:var(--gold);cursor:pointer;margin-bottom:12px}
-  .upbtn:active{transform:scale(.98)}
-  .libgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-  .libgrid .card{margin-bottom:0}
-  .libgrid .card img{height:96px}
-  .libgrid .card .t{font-size:15px;padding:9px 11px 10px}
-  .shots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 12px}
-  .shots .sh{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-  .shots .sh img{width:100%;height:74px;object-fit:cover;display:block}
-  .shots .sh button{position:absolute;top:4px;inset-inline-end:4px;width:26px;height:26px;border-radius:50%;border:none;background:#000a;color:#fff;font-size:15px;cursor:pointer}
-  .coverprev{border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--gold);margin-bottom:14px}
-  .coverprev img{width:100%;height:190px;object-fit:cover;display:block}
-  .coverprev .bd{padding:14px 16px}
-  .coverprev .tt{font-family:'Cairo',sans-serif;font-size:22px;font-weight:900}
-  .coverprev .tt span{color:var(--gold)}
-  .secttl{font-family:'Cairo',sans-serif;font-size:19px;font-weight:800;margin:20px 0 6px;color:var(--gold)}
-  .sectsub{font-size:14.5px;color:var(--muted);margin-bottom:12px}
   .foot{text-align:center;color:#5c574a;font-size:13px;margin-top:30px}
 </style>
 </head>
@@ -123,6 +100,7 @@
       <button class="big" onclick="go('people')"><span class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 15.2c2 .2 3.4 1.6 4 4.3" stroke-linecap="round"/></svg></span><span class="wd">الأشخاص</span><span class="sub">منو يشتغل ويانا</span></button>
       <button class="big" onclick="go('publish')"><span class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c3 2.5 4.5 6 4.5 9.5L12 17l-4.5-4.5C7.5 9 9 5.5 12 3z" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="1.8"/><path d="M7.5 14.5L5 19c1.8-.3 3.3-1 4.5-2M16.5 14.5L19 19c-1.8-.3-3.3-1-4.5-2M12 17v4" stroke-linecap="round"/></svg></span><span class="wd">انشر</span><span class="sub">طلّع التحديث للناس</span></button>
     </div>
+    <div id="roleBanner"></div><div id="pendingBanner"></div>
     <div class="foot">الملكية عند حسن وحده · كل تغيير ينسجّل</div>
   </section>
 
@@ -138,19 +116,9 @@
   <section id="add2" class="screen">
     <button class="back" onclick="go('add1')">رجوع</button>
     <div class="step">خطوة ٢ من ٣</div>
-    <div class="q">غلاف اللعبة</div>
-    <div class="qs">الصورة الكبيرة اللي تطلع ببطاقة اللعبة</div>
-    <div class="coverprev" id="coverPrev"></div>
-    <label class="upbtn" for="coverFile">⬆ ارفع غلافًا من هاتفك</label>
-    <input type="file" id="coverFile" accept="image/*" style="display:none" onchange="onCoverFile(this)">
-    <div class="secttl">أو اختر من المكتبة</div>
-    <div class="sectsub">صور جاهزة من فن الألعاب الحقيقي</div>
-    <div class="libgrid" id="imgCards"></div>
-    <div class="secttl">صور من داخل اللعبة</div>
-    <div class="sectsub">لقطات لعب تطلع بقسم «من داخل التعريب» — اختياري</div>
-    <div class="shots" id="draftShots"></div>
-    <label class="upbtn" for="shotFile">＋ أضف لقطة من اللعبة</label>
-    <input type="file" id="shotFile" accept="image/*" multiple style="display:none" onchange="onShotFiles(this,'draft')">
+    <div class="q">أي صورة؟</div>
+    <div class="qs">اضغط الصورة اللي تعجبك</div>
+    <div id="imgCards"></div>
     <button class="ok" id="toAdd3" disabled onclick="go('add3')">التالي</button>
   </section>
 
@@ -164,32 +132,11 @@
     <button class="stbtn" data-st="منشور" onclick="pickStatus(this)"><span class="dot d-live"></span><span>منشورة للناس<small>الناس تقدر تنزّلها هسة</small></span></button>
     <label class="f">رابط التحميل (إذا موجود)</label>
     <input type="text" id="dlLink" placeholder="الصق الرابط هنا">
-    <button class="ok" id="toPrev" disabled onclick="openDesc()">التالي: الوصف</button>
-  </section>
-
-  
-  <section id="addDesc" class="screen">
-    <button class="back" onclick="go('add3')">رجوع</button>
-    <div class="step">الوصف</div>
-    <div class="q">خلي الذكاء يكتب الوصف</div>
-    <div class="qs">اضغط الزر، وعدّل إذا حبيت</div>
-    <div id="descChoices">
-      <label class="f">نوع اللعبة</label>
-      <div class="chips" id="genreChips"></div>
-      <label class="f">بطل القصة (إذا تعرفه)</label>
-      <input type="text" id="heroName" placeholder="مثال: توني سيبرياني">
-      <label class="f">أبرز ميزة</label>
-      <div class="chips" id="featChips"></div>
-    </div>
-    <button class="ok" onclick="runDescGen()">✦ اكتب لي الوصف</button>
-    <label class="f">الوصف</label>
-    <textarea id="descText" placeholder="اضغط «اكتب لي الوصف» وراح ينكتب هنا"></textarea>
-    <div class="qs" id="descFeats"></div>
-    <button class="ok" onclick="showPreview()">شوفها قبل ما تخلص</button>
+    <button class="ok" id="toPrev" disabled onclick="showPreview()">شوفها قبل ما تخلص</button>
   </section>
 
   <section id="addPrev" class="screen">
-    <button class="back" onclick="go('addDesc')">رجوع</button>
+    <button class="back" onclick="go('add3')">رجوع</button>
     <div class="q">هيج راح تطلع بالموقع</div>
     <div class="qs">إذا عجبتك اضغط «تمام»</div>
     <div class="preview" id="prevBox"></div>
@@ -208,15 +155,6 @@
     <div class="q" id="wordsTitle">عدّل الكلام</div>
     <div class="qs">اكتب الكلام الجديد، وبعدين اضغط «احفظ»</div>
     <textarea id="wordsText"></textarea>
-    <button class="ok" onclick="genWords()">✦ اكتب لي الوصف</button>
-    <div class="secttl">غلاف اللعبة</div>
-    <div class="coverprev" id="editCoverPrev"></div>
-    <label class="upbtn" for="editCoverFile">⬆ غيّر الغلاف من هاتفك</label>
-    <input type="file" id="editCoverFile" accept="image/*" style="display:none" onchange="onEditCoverFile(this)">
-    <div class="secttl">صور من داخل اللعبة</div>
-    <div class="shots" id="editShots"></div>
-    <label class="upbtn" for="editShotFile">＋ أضف لقطة من اللعبة</label>
-    <input type="file" id="editShotFile" accept="image/*" multiple style="display:none" onchange="onShotFiles(this,'edit')">
     <button class="ok" onclick="saveWords()">احفظ</button>
   </section>
 
@@ -259,6 +197,16 @@
     </div>
   </section>
 
+  
+  <section id="tokenScr" class="screen">
+    <div class="q">خطوة وحدة بس</div>
+    <div class="summary">حتى اللوحة تنشر للموقع وحدها، تحتاج «مفتاح نشر» ينلصق مرة وحدة بس ويبقى محفوظًا بهاتفك.<br><br>١ · اضغط الزر الذهبي، راح يفتح GitHub<br>٢ · اضغط «Generate token»<br>٣ · انسخ المفتاح والصقه هنا</div>
+    <a class="ok" style="display:block;text-align:center;text-decoration:none" href="https://github.com/settings/personal-access-tokens/new?name=Majd%20Panel%20Publish&description=Publish%20Majd%20website%20data&target_name=ha8083938-create&expires_in=none&contents=write" target="_blank" rel="noopener">اصنع مفتاح النشر</a>
+    <input id="tokInput" type="password" placeholder="الصق المفتاح هنا" style="width:100%;padding:16px;border-radius:14px;border:1px solid #333;background:#14141c;color:#fff;font-size:17px;margin-top:12px">
+    <button class="ok" onclick="saveToken()">احفظ المفتاح وانشر</button>
+    <button class="back" onclick="go('publish')">رجوع</button>
+  </section>
+
   <section id="done" class="screen">
     <div class="done">
       <div class="ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 12.5l5 5L19.5 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -270,149 +218,15 @@
 </div>
 
 <script>
-/* مولّد وصف مجد — يكتب وصف لعبة غنيًا بأسلوب بطاقتي RDR وهيتمان */
-var MAJD_DESC_LIB = {
-  'gta-lcs': {
-    genre: 'عالم مفتوح / جريمة',
-    description: 'توني سيبرياني يرجع إلى مدينة ليبرتي بعد غياب طويل، ليجد نفسه بقلب صراع عائلات المافيا على مدينة لا ترحم الضعفاء. تعريب كامل منشور لقصة اللعبة ومهامها كلها، بعربية متقنة من أول قائمة حتى آخر مشهد.',
-    features: [
-      'تعريب كامل: قوائم وحوارات ومهام ونصوص مساعدة',
-      'خط عربي متصل يُرسم داخل اللعبة نفسها',
-      'أسطر مرتبة بترتيب قراءة صحيح بلا انقلابات',
-      'بلا أي إعلانات أو روابط غريبة داخل اللعبة'
-    ]
-  },
-  'hitman-absolution': {
-    genre: 'أكشن وتخفٍّ',
-    description: 'العميل 47 في طريقه إلى العربية. نعمل على تعريب كامل لنسخة الأندرويد من لعبة التخفّي الأسطورية Absolution: كل مهمة، كل حوار، كل قائمة — بعربية متصلة الحروف تُرسم بعناية داخل محرك اللعبة نفسه.',
-    features: [
-      '11,521 نص قيد الترجمة عند الفريق: قوائم وحوارات وترجمة مرئية',
-      'عربية باتجاه صحيح وحروف متصلة، مُشكّلة خصيصًا لمحرك اللعبة',
-      'مثبّت بضغطة واحدة: ينزّل ما ينقصه ويجهّز نفسه بنفسه',
-      'يعمل على إصدار اللعبة الرسمي من متجر Play'
-    ]
-  },
-  'rdr': {
-    genre: 'عالم مفتوح / غرب أمريكي',
-    description: 'الغرب الأمريكي المتوحش بعربية كاملة: قصة جون مارستون وقوائم اللعبة وخرائطها وأسماء مناطقها. يأتي مع مثبّت خاص يركّب التعريب على ملفات اللعبة السبعة ويعيد توقيعها تلقائيًا — بلا مدير ملفات وبلا تعقيد.',
-    features: [
-      'تعريب كامل: قصة وقوائم وخرائط وأسماء مناطق',
-      'مثبّت خاص يركّب التعريب ويعيد التوقيع تلقائيًا',
-      'خط عربي متصل باتجاه صحيح داخل اللعبة',
-      'مجاني بالكامل، بلا مدير ملفات وبلا تعقيد'
-    ]
-  },
-  'gow-chains': {
-    genre: 'أكشن / أساطير',
-    description: 'كريتوس في أولى معاركه قبل أن يصير شبح سبارطة. تعريب كامل للعبة سلاسل أوليمبس على نسخة PSN التي اشتغلت بلا مشاكل: قصة وقوائم وخيارات، بخط عربي متصل وورقة خط أعيد بناؤها من الصفر.',
-    features: [
-      'تعريب كامل: قصة وقوائم وخيارات وشاشات حفظ',
-      'تطبيق تركيب رقعة بضغطة واحدة ونسخة احتياطية آمنة',
-      'على نسخة PSN التي اشتغلت بلا مشاكل',
-      'خط عربي متصل وشعار عنوان معرّب من الفريق'
-    ]
-  },
-  'silent-hill-downpour': {
-    genre: 'رعب / بقاء',
-    description: 'مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي: قوائم وحوارات ووثائق، بعربية متقنة تحافظ على أجواء الرعب وقصة مورفي كاملة من أول قطرة حتى آخر لغز.',
-    features: [
-      'تعريب قيد العمل: قوائم وحوارات ووثائق ومذكرات',
-      'عربية تحافظ على أجواء الرعب وغموض القصة',
-      'يُختبر على جهاز PS3 حقيقي قبل وصوله للناس',
-      'ملفات تعريب فقط تُنقل للجهاز بلا نقل اللعبة كلها'
-    ]
-  },
-  'gta-ctw': {
-    genre: 'عالم مفتوح / جريمة',
-    description: 'هوانغ لي يصل مدينة ليبرتي باحثًا عن قاتل أبيه، فتنفتح أمامه حرب عصابات لا تنتهي. تعريب كامل للعبة الصين: قوائم وحوارات ورسائل بريد، بخط عربي متصل وترتيب أسطر صحيح من أول مهمة حتى النهاية.',
-    features: [
-      'تعريب كامل: قوائم وحوارات ورسائل وشاشات PDA',
-      'خط عربي متصل يُرسم داخل اللعبة نفسها',
-      'أسطر كلام مرتبة بترتيب قراءة صحيح',
-      'حزمة نشر كاملة جاهزة للتنزيل'
-    ]
-  }
-};
-
-var MAJD_GENRES = {
-  'عالم مفتوح / جريمة': { place: 'مدينة لا تنام', mood: 'صراع عصابات ومطاردات لا تهدأ' },
-  'أكشن وتخفٍّ': { place: 'عالم من الظلال والأسرار', mood: 'مهام صامتة لا تحتمل الخطأ' },
-  'رعب / بقاء': { place: 'مكان يخفي أكثر مما يُظهر', mood: 'رعب يتسلل ببطء وغموض لا ينكشف إلا بالنهاية' },
-  'أكشن / أساطير': { place: 'عالم من الأساطير والوحوش', mood: 'معارك ملحمية ضد آلهة وعمالقة' },
-  'سباقات': { place: 'شوارع لا تعرف الرحمة', mood: 'سباقات سرعة ومهارة على حافة الخطر' },
-  'مغامرات': { place: 'رحلة طويلة مليئة بالمفاجآت', mood: 'اكتشافات وألغاز من أول خطوة حتى النهاية' }
-};
-
-var MAJD_TOP_FEATURES = {
-  'قصة كاملة': 'قصة اللعبة كاملة بعربية متقنة من البداية حتى النهاية',
-  'مثبّت بضغطة واحدة': 'مثبّت بضغطة واحدة يجهّز كلشي بنفسه',
-  'صور معرّبة': 'صور وشعارات معرّبة من فريق مجد',
-  'خط خاص باللعبة': 'خط عربي مُشكّل خصيصًا لمحرك اللعبة'
-};
-
-function majdGenerateDescription(opts) {
-  opts = opts || {};
-  var lib = MAJD_DESC_LIB[opts.id];
-  if (lib) return { genre: lib.genre, description: lib.description, features: lib.features.slice(), source: 'library' };
-  var title = opts.title || 'اللعبة';
-  var platform = opts.platform || '';
-  var genre = opts.genre || 'مغامرات';
-  var g = MAJD_GENRES[genre] || MAJD_GENRES['مغامرات'];
-  var hero = (opts.hero || '').trim();
-  var status = opts.status || 'قيد الترجمة';
-  var stateLine = status === 'منشور'
-    ? 'تعريب كامل منشور'
-    : (status === 'جاهز للنشر' ? 'تعريب كامل جاهز للنشر' : 'نعمل على تعريب كامل');
-  var heroLine = hero
-    ? hero + ' بقلب ' + g.place + '، حيث ' + g.mood + '.'
-    : 'رحلة بقلب ' + g.place + '، حيث ' + g.mood + '.';
-  var description = heroLine + ' ' + stateLine + ' للعبة ' + title + (platform ? ' على ' + platform : '') +
-    ': قوائم وحوارات ومهام، بعربية متقنة من فريق مجد للتعريب من أول قائمة حتى آخر مشهد.';
-  var features = [
-    'تعريب كامل: قوائم وحوارات ومهام ونصوص مساعدة',
-    'خط عربي متصل يُرسم داخل اللعبة نفسها',
-    'أسطر مرتبة بترتيب قراءة صحيح بلا انقلابات'
-  ];
-  var top = MAJD_TOP_FEATURES[opts.topFeature];
-  if (top) features.push(top);
-  return { genre: genre, description: description, features: features, source: 'generated' };
-}
-
-
-
-var selGenre='',selFeat='';
-function buildChips(){
-  var gc=document.getElementById('genreChips'),fc=document.getElementById('featChips');
-  gc.innerHTML=Object.keys(MAJD_GENRES).map(function(g){return '<button class="chip" onclick="pickChip(this,\'g\')">'+g+'</button>'}).join('');
-  fc.innerHTML=Object.keys(MAJD_TOP_FEATURES).map(function(f){return '<button class="chip" onclick="pickChip(this,\'f\')">'+f+'</button>'}).join('');
-}
-function pickChip(el,kind){
-  el.parentNode.querySelectorAll('.chip').forEach(function(c){c.classList.remove('sel')});
-  el.classList.add('sel');
-  if(kind==='g')selGenre=el.textContent; else selFeat=el.textContent;
-}
-function openDesc(){
-  var known=!!MAJD_DESC_LIB[draft.game.id];
-  document.getElementById('descChoices').style.display=known?'none':'block';
-  if(known)runDescGen();
-  go('addDesc');
-}
-function runDescGen(){
-  var r=majdGenerateDescription({id:draft.game.id,title:draft.game.title,platform:draft.game.platform,status:draft.status,genre:selGenre,hero:document.getElementById('heroName').value,topFeature:selFeat});
-  draft.game.genre=r.genre;draft.game.desc=r.description;draft.game.features=r.features;
-  document.getElementById('descText').value=r.description;
-  document.getElementById('descFeats').innerHTML='<div class="feats">'+r.features.map(function(f){return '<div><b>✓</b> '+f+'</div>'}).join('')+'</div>';
-}
-
 var GAMES=[
  {id:'gta-lcs',title:'GTA: Liberty City Stories',platform:'أندرويد',img:'img/lcs.jpg',status:'منشور',desc:'تعريب كامل: قوائم وحوارات ومهام، بخط عربي متصل وترتيب أسطر صحيح.'},
- {id:'hitman-absolution',title:'Hitman: Absolution',platform:'أندرويد',img:'img/hitman.jpg',status:'قيد الترجمة',desc:'تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.'},
+ {id:'hitman',title:'Hitman: Absolution',platform:'أندرويد',img:'img/hitman.jpg',status:'قيد الترجمة',desc:'تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.'},
  {id:'gow-chains',title:'God of War: Chains of Olympus',platform:'PSP',img:'img/chains.jpg',status:'جاهز للنشر',desc:'تعريب كامل مع تطبيق تركيب الرقعة، على نسخة PSN.'},
- {id:'silent-hill-downpour',title:'Silent Hill: Downpour',platform:'PS3',img:'img/silent-hill.jpg',status:'قيد الترجمة',desc:'مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي.'},
- {id:'gta-ctw',title:'GTA: Chinatown Wars',platform:'أندرويد',img:'img/ctw.jpg',status:'منشور',desc:'تعريب كامل للعبة الصين: قوائم وحوارات ورسائل.'}
+ {id:'silent-hill',title:'Silent Hill: Downpour',platform:'PS3',img:'img/silent-hill.jpg',status:'قيد الترجمة',desc:'مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي.'},
+ {id:'ctw',title:'GTA: Chinatown Wars',platform:'أندرويد',img:'img/ctw.jpg',status:'منشور',desc:'تعريب كامل للعبة الصين: قوائم وحوارات ورسائل.'}
 ];
-var PEOPLE=[{name:'حسن',role:'المالك'},{name:'أحمد',role:'محرّر كلام'}];
-var draft={game:null,img:null,status:null,shots:[],coverData:null};
+var PEOPLE=[{name:'حسن',role:'المالك'},{name:'أحمد',role:'محرّر محتوى'}];
+var draft={game:null,img:null,status:null};
 var editGame=null,newRole=null,changes=[];
 function go(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
@@ -432,9 +246,7 @@ function renderGames(){
 }
 function pickGame(id){
   draft.game=GAMES.filter(function(g){return g.id===id})[0];
-  draft.img=draft.game.img; draft.coverData=draft.game.coverData||null;
-  draft.shots=(draft.game.shots||[]).slice();
-  renderCoverPrev(); renderShots('draft');
+  draft.img=draft.game.img;
   go('add2');
   document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.toggle('sel',c.dataset.img===draft.img)});
   document.getElementById('toAdd3').disabled=false;
@@ -442,10 +254,10 @@ function pickGame(id){
 function newGame(){
   var name=prompt('شنو اسم اللعبة؟'); if(!name) return;
   var g={id:'g'+Date.now(),title:name,platform:'',img:'img/lcs.jpg',status:'قيد الترجمة',desc:''};
-  GAMES.push(g); buildChips();renderGames(); pickGame(g.id);
+  GAMES.push(g); renderGames(); pickGame(g.id);
 }
 function pickImg(el){
-  draft.img=el.dataset.img; draft.coverData=null; renderCoverPrev();
+  draft.img=el.dataset.img;
   document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.remove('sel')});
   el.classList.add('sel'); document.getElementById('toAdd3').disabled=false;
 }
@@ -454,43 +266,35 @@ function pickStatus(el){
   document.querySelectorAll('.stbtn').forEach(function(b){b.classList.remove('sel')});
   el.classList.add('sel'); document.getElementById('toPrev').disabled=false;
 }
-function showPreview(){var dt=document.getElementById('descText');if(dt&&dt.value)draft.game.desc=dt.value;
+function showPreview(){
   var g=draft.game,parts=g.title.split(':');
   var tt=parts.length>1?parts[0]+': <span>'+parts.slice(1).join(':')+'</span>':g.title;
-  var feats=(g.features||[]).map(function(f){return '<div><b style="color:var(--gold)">✓</b> '+f+'</div>'}).join('');
-  var shotsHTML=(draft.shots&&draft.shots.length)?'<div class="secttl">من داخل التعريب</div><div class="shots">'+draft.shots.map(function(s){return '<div class="sh"><img src="'+s.src+'" alt=""></div>';}).join('')+'</div>':'';
-  document.getElementById('prevBox').innerHTML='<img src="'+draft.img+'" alt=""><div class="bd"><div class="ds" style="color:var(--mut)">'+g.platform+(g.genre?' · '+g.genre:'')+'</div><div class="tt">'+tt+'</div><div class="ds">'+(g.desc||'تعريب عربي كامل من فريق مجد للتعريب.')+'</div>'+(feats?'<div class="ds feats">'+feats+'</div>':'')+'<span class="badge">'+draft.status+'</span> <span class="badge dim">'+g.platform+'</span> <span class="badge dim">مجاني</span>'+shotsHTML+'</div>';
+  document.getElementById('prevBox').innerHTML='<img src="'+draft.img+'" alt=""><div class="bd"><div class="tt">'+tt+'</div><div class="ds">'+(g.desc||'تعريب عربي كامل من فريق مجد للتعريب.')+'</div><span class="badge">'+draft.status+'</span> <span class="badge dim">'+g.platform+'</span></div>';
   go('addPrev');
 }
 function finishAdd(){
-  draft.game.img=draft.img; draft.game.coverData=draft.coverData; draft.game.shots=draft.shots;
-  draft.game.status=draft.status;
+  draft.game.img=draft.img; draft.game.status=draft.status;
   draft.game.download_url=document.getElementById('dlLink').value;
   changes.push('أضفت/حدّثت لعبة: '+draft.game.title+' ('+draft.status+')');
-  buildChips();renderGames();
+  renderGames();
   done('خلصنا','لعبة «'+draft.game.title+'» صارت جاهزة. اضغط «انشر» من البداية حتى تطلع للناس.');
 }
 function pickWords(id){
   editGame=GAMES.filter(function(g){return g.id===id})[0];
   document.getElementById('wordsTitle').textContent=editGame.title;
   document.getElementById('wordsText').value=editGame.desc;
-  document.getElementById('editCoverPrev').innerHTML=coverPreviewHTML(editGame,editGame.img);
-  renderShots('edit');
   go('words2');
 }
-function genWords(){var r=majdGenerateDescription({id:editGame.id,title:editGame.title,platform:editGame.platform,status:editGame.status});editGame.genre=r.genre;editGame.features=r.features;document.getElementById('wordsText').value=r.description;}
 function saveWords(){
   editGame.desc=document.getElementById('wordsText').value;
   changes.push('عدّلت كلام: '+editGame.title);
-  if(editGame.coverData)changes.push('غيّرت غلاف: '+editGame.title);
-  renderGames();
   done('انحفظ','كلام «'+editGame.title+'» تغيّر. اضغط «انشر» من البداية حتى يطلع للناس.');
 }
 function renderPeople(){
   document.getElementById('peopleList').innerHTML=PEOPLE.map(function(p,i){
-    var roles=['مطوّر كامل','محرّر كلام','مشاهد'];
+    var roles=['مطوّر كامل','محرّر محتوى','مشاهد'];
     var btns=p.role==='المالك'?'':'<div class="row">'+roles.map(function(r){
-      return '<button class="'+(p.role===r?'sel':'')+'" onclick="setRole('+i+',\''+r+'\')">'+(r==='مطوّر كامل'?'كلشي':r==='محرّر كلام'?'كلام بس':'يشوف بس')+'</button>';
+      return '<button class="'+(p.role===r?'sel':'')+'" onclick="setRole('+i+',\''+r+'\')">'+(r==='مطوّر كامل'?'كلشي':r==='محرّر محتوى'?'كلام بس':'يشوف بس')+'</button>';
     }).join('')+'<button class="r-del" onclick="delPerson('+i+')">شيله</button></div>';
     return '<div class="person"><div class="nm">'+p.name+'</div><div class="rl">'+p.role+'</div>'+btns+'</div>';
   }).join('');
@@ -518,116 +322,99 @@ function renderPub(){
   var el=document.getElementById('pubSummary');
   el.innerHTML=changes.length?'<div class="summary">راح يننشر:<br><b>'+changes.join('<br>')+'</b></div>':'<div class="summary">ماكو شي جديد للنشر هسة</div>';
 }
-
-/* ===== غلاف اللعبة ولقطاتها: قصّ تلقائي بمقاس البطاقة 1280×720 ===== */
-function processImage(file, cb){
-  var url = URL.createObjectURL(file);
-  var im = new Image();
-  im.onload = function(){
-    var W=1280,H=720, target=W/H, src=im.width/im.height, sw,sh,sx,sy;
-    if(src>target){ sh=im.height; sw=sh*target; sx=(im.width-sw)/2; sy=0; }
-    else { sw=im.width; sh=sw/target; sx=0; sy=(im.height-sh)/2; }
-    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
-    cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,W,H);
-    URL.revokeObjectURL(url);
-    cb(cv.toDataURL('image/jpeg',0.88));
-  };
-  im.src=url;
+var LIVE={posts:[],site:{}};
+function b64(s){return btoa(unescape(encodeURIComponent(s)));}
+function saveToken(){
+  var t=document.getElementById('tokInput').value.trim();
+  if(!t){alert('الصق المفتاح أولًا');return;}
+  localStorage.setItem('majd_pub_token',t); doPublish();
 }
-function coverPreviewHTML(g,imgSrc){
-  var parts=g.title.split(':');
-  var tt=parts.length>1?parts[0]+': <span>'+parts.slice(1).join(':')+'</span>':g.title;
-  return '<img src="'+imgSrc+'" alt=""><div class="bd"><div class="tt">'+tt+'</div><div class="ds" style="color:var(--muted);font-size:14.5px">'+g.platform+' · هيج راح تطلع البطاقة بالموقع</div></div>';
+function doPublish(){ if(IS_ED){ requestPublish(); return; } if(IS_VIEW){ alert('رتبتك مشاهد'); return; }
+  var tok=localStorage.getItem('majd_pub_token');
+  if(!tok){go('tokenScr');return;}
+  var payload={projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,version:g.version||'',description:g.desc,image:g.imgSite||g.img,download_url:g.download_url||'',download_label:g.download_label||'',rating:g.rating||undefined,updated:new Date().toISOString().slice(0,10)}}),posts:LIVE.posts,site:LIVE.site,people:PEOPLE};
+  var api='https://api.github.com/repos/ha8083938-create/majd/contents/data/projects.json';
+  var hd={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  fetch(api,{headers:hd}).then(function(r){return r.json();}).then(function(cur){
+    return fetch(api,{method:'PUT',headers:hd,body:JSON.stringify({message:'نشر من لوحة مجد',content:b64(JSON.stringify(payload,null,2)),sha:cur.sha})});
+  }).then(function(r){
+    if(r.status===401||r.status===403){localStorage.removeItem('majd_pub_token');go('tokenScr');return;}
+    if(!r.ok)throw new Error(r.status);
+    changes=[]; done('اننشر صدگ','التحديث طلع للموقع. يبين للناس خلال دقيقة تقريبًا.');
+  }).catch(function(e){done('ما اننشر','صار خطأ ('+e.message+'). تأكد من النت وحاول مرة ثانية من زر «انشر».');});
 }
-function renderCoverPrev(){
-  document.getElementById('coverPrev').innerHTML = coverPreviewHTML(draft.game, draft.img);
-  document.getElementById('toAdd3').disabled = !draft.img;
-}
-function onCoverFile(inp){
-  if(!inp.files||!inp.files[0])return;
-  processImage(inp.files[0], function(dataUrl){
-    draft.img=dataUrl; draft.coverData=dataUrl;
-    document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.remove('sel')});
-    renderCoverPrev();
-  });
-  inp.value='';
-}
-function renderShots(which){
-  var list = which==='draft'?draft.shots:editGame.shots;
-  var el = document.getElementById(which==='draft'?'draftShots':'editShots');
-  el.innerHTML=(list||[]).map(function(s,i){
-    return '<div class="sh"><img src="'+s.src+'" alt=""><button onclick="delShot(\''+which+'\','+i+')">×</button></div>';
-  }).join('');
-}
-function onShotFiles(inp,which){
-  var files=[].slice.call(inp.files||[]); if(!files.length)return;
-  var list = which==='draft'?(draft.shots=draft.shots||[]):(editGame.shots=editGame.shots||[]);
-  files.forEach(function(f){
-    processImage(f,function(dataUrl){ list.push({src:dataUrl,data:dataUrl}); renderShots(which); });
-  });
-  inp.value='';
-}
-function delShot(which,i){
-  (which==='draft'?draft.shots:editGame.shots).splice(i,1); renderShots(which);
-}
-function onEditCoverFile(inp){
-  if(!inp.files||!inp.files[0])return;
-  processImage(inp.files[0], function(dataUrl){
-    editGame.img=dataUrl; editGame.coverData=dataUrl;
-    document.getElementById('editCoverPrev').innerHTML=coverPreviewHTML(editGame,dataUrl);
-  });
-  inp.value='';
-}
-
-/* ===== نشر حقيقي: يرفع الصور والبيانات لمستودع الموقع ===== */
-var GH_REPO='ha8083938-create/majd';
-function ghToken(){
-  var t=localStorage.getItem('majd_pub_key');
-  if(!t){ t=prompt('أول مرة بس: الصق مفتاح النشر هنا، وراح يبقى محفوظًا بهاتفك'); if(t)localStorage.setItem('majd_pub_key',t.trim()); }
-  return t;
-}
-function ghPut(path, base64, msg){
-  var t=ghToken(); if(!t) return Promise.reject(new Error('لا مفتاح'));
-  var api='https://api.github.com/repos/'+GH_REPO+'/contents/'+path;
-  return fetch(api,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}})
-    .then(function(r){return r.ok?r.json():null;})
-    .then(function(cur){
-      var body={message:msg,content:base64}; if(cur&&cur.sha)body.sha=cur.sha;
-      return fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:JSON.stringify(body)});
-    })
-    .then(function(r){ if(!r.ok) throw new Error('فشل الرفع '+r.status); return r.json(); });
-}
-function b64Of(dataUrl){ return dataUrl.split(',')[1]; }
-function publishAll(){
-  var jobs=[];
-  GAMES.forEach(function(g){
-    if(g.coverData){ jobs.push(ghPut('assets/'+g.id+'-cover.jpg', b64Of(g.coverData), 'غلاف '+g.title).then(function(){ g.img='assets/'+g.id+'-cover.jpg'; delete g.coverData; })); }
-    (g.shots||[]).forEach(function(s,i){
-      if(s.data){ jobs.push(ghPut('assets/'+g.id+'-shot'+(i+1)+'.jpg', b64Of(s.data), 'لقطة '+g.title).then(function(){ s.src='assets/'+g.id+'-shot'+(i+1)+'.jpg'; delete s.data; })); }
-    });
-  });
-  return Promise.all(jobs).then(function(){
-    var data={projects:GAMES.map(function(g){
-      var img=g.img.indexOf('img/')===0?g.img.replace('img/','assets/'):g.img;
-      return {id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,version:g.version||'',description:g.desc,features:g.features||[],image:img,screenshots:(g.shots||[]).map(function(s){return s.src.indexOf('img/')===0?s.src.replace('img/','assets/'):s.src;}),download_url:g.download_url||'',download_label:g.download_label||'',rating:g.rating||undefined,updated:new Date().toISOString().slice(0,10)};
-    }),people:PEOPLE};
-    var json=JSON.stringify(data,null,2);
-    var b64=btoa(unescape(encodeURIComponent(json)));
-    return ghPut('data/projects.json', b64, 'نشر من اللوحة');
-  });
-}
-
-function doPublish(){
-  done('جاي يننشر…','انتظر لحظة، التحديث يطلع للموقع هسة.');
-  publishAll().then(function(){
-    changes=[]; renderGames();
-    done('اننشر','التحديث طلع للموقع صدگ. يبين للناس خلال دقيقة تقريبًا.');
-  }).catch(function(e){
-    done('ما اننشر','صار خطأ: '+e.message+'. تأكد من مفتاح النشر وحاول مرة ثانية.');
-  });
+function loadLive(){
+  fetch('../data/projects.json?v='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    LIVE.posts=d.posts||[]; LIVE.site=d.site||{};
+    if(d.people&&d.people.length)PEOPLE=d.people;
+    GAMES=d.projects.map(function(p){return{id:p.id,title:p.title,platform:p.platform,genre:p.genre||'',status:p.status,version:p.version||'',desc:p.description||'',img:(p.image||'').replace('assets/','img/'),imgSite:p.image||'',download_url:p.download_url||'',download_label:p.download_label||'',rating:p.rating};});
+    renderGames(); renderPeople(); var mine=PEOPLE.filter(function(x){return x.name===ME.name;})[0]; if(mine){ME.role=normRole(mine.role); IS_OWNER=ME.role==='المالك'; IS_DEV=ME.role==='مطوّر كامل'; IS_ED=ME.role==='محرّر محتوى'; IS_VIEW=ME.role==='مشاهد'; document.querySelectorAll('.big').forEach(function(b){b.style.display='';}); applyRole();}
+  }).catch(function(){});
 }
 function done(t,x){document.getElementById('doneTitle').textContent=t;document.getElementById('doneText').textContent=x;go('done');}
-GAMES.forEach(function(g){var l=MAJD_DESC_LIB[g.id];if(l){g.desc=l.description;g.genre=l.genre;g.features=l.features;}});buildChips();renderGames(); renderPeople();
+
+
+function ghPut(path,content,msg){
+  var tok=localStorage.getItem('majd_pub_token');
+  if(!tok){ go('tokenScr'); return Promise.reject(new Error('الصق مفتاح النشر أولًا')); }
+  var api='https://api.github.com/repos/ha8083938-create/majd/contents/'+path;
+  var hd={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  return fetch(api,{headers:hd}).then(function(r){return r.ok?r.json():{};}).then(function(cur){
+    var body={message:msg,content:b64(content)}; if(cur.sha)body.sha=cur.sha;
+    return fetch(api,{method:'PUT',headers:hd,body:JSON.stringify(body)});
+  }).then(function(r){ if(!r.ok)throw new Error(r.status); return r; });
+}
+// ===== الرتب والصلاحيات (تطبيق مجد للإدارة) =====
+var QS=new URLSearchParams(location.search);
+var ME={name:QS.get('person')||'حسن', role:QS.get('role')||'المالك'};
+function normRole(r){ return r==='محرّر كلام'?'محرّر محتوى':r; }
+ME.role=normRole(ME.role);
+var IS_OWNER=ME.role==='المالك', IS_DEV=ME.role==='مطوّر كامل', IS_ED=ME.role==='محرّر محتوى', IS_VIEW=ME.role==='مشاهد';
+function hideBtn(screen){ document.querySelectorAll('.big').forEach(function(b){ if((b.getAttribute('onclick')||'').indexOf("'"+screen+"'")>=0) b.style.display='none'; }); }
+function applyRole(){
+  var rb=document.getElementById('roleBanner');
+  if(rb) rb.innerHTML='<div class="summary" style="text-align:center;margin-top:16px">أنت: <b>'+ME.name+'</b> · رتبتك: <b>'+ME.role+'</b></div>';
+  var sub=document.querySelector('.top small'); if(sub) sub.textContent='لوحة مجد — أهلًا '+ME.name+' ('+ME.role+')';
+  if(!IS_OWNER) hideBtn('people');
+  if(IS_VIEW){
+    hideBtn('add1'); hideBtn('words1'); hideBtn('publish');
+    var g=document.querySelector('#home .grid');
+    if(g) g.insertAdjacentHTML('afterend','<div class="summary" style="text-align:center">رتبتك <b>مشاهد</b>: تشوف بس، بلا تعديل.<br><a href="../" style="color:var(--gold);font-weight:800">افتح الموقع وشوف المشاريع</a></div>');
+    document.querySelectorAll('input,textarea').forEach(function(i){i.disabled=true;});
+  }
+  if(IS_ED){
+    document.querySelectorAll('.big').forEach(function(b){ if((b.getAttribute('onclick')||'').indexOf("'publish'")>=0){ var w=b.querySelector('.wd'); if(w)w.textContent='اطلب النشر'; var sb=b.querySelector('.sub'); if(sb)sb.textContent='يوافق عليه المالك'; }});
+    var ok=document.querySelector('#publish .ok'); if(ok) ok.textContent='اطلب النشر هسة';
+  }
+  if(IS_OWNER||IS_DEV) checkPending();
+}
+var _go=go;
+go=function(id){
+  if(id==='people'&&!IS_OWNER){ alert('الأشخاص والرتب بيد المالك بس'); return; }
+  if(IS_VIEW&&id!=='home'&&id!=='done'){ alert('رتبتك مشاهد: تشوف بس'); return; }
+  _go(id);
+};
+function buildPayload(){ return {projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,version:g.version||'',description:g.desc,image:g.imgSite||g.img,download_url:g.download_url||'',download_label:g.download_label||'',rating:g.rating||undefined,updated:new Date().toISOString().slice(0,10)}}),posts:LIVE.posts,site:LIVE.site,people:PEOPLE}; }
+function requestPublish(){
+  var pend={requested_by:ME.name,role:ME.role,at:new Date().toISOString(),changes:changes.slice(),payload:buildPayload()};
+  ghPut('data/pending.json',JSON.stringify(pend,null,2),'طلب نشر من '+ME.name).then(function(){ changes=[]; done('انرسل طلبك','طلب النشر وصل. المالك أو المطوّر راح يوافق وينشره للناس.'); }).catch(function(e){ done('ما انرسل','صار خطأ: '+e.message); });
+}
+function checkPending(){
+  fetch('../data/pending.json?v='+Date.now()).then(function(r){return r.ok?r.json():null;}).then(function(p){
+    if(!p||!p.payload) return;
+    var pb=document.getElementById('pendingBanner'); if(!pb) return;
+    pb.innerHTML='<div class="summary" style="text-align:center">طلب نشر من <b>'+p.requested_by+'</b>:<br>'+(p.changes||[]).join('<br>')+'<button class="ok" onclick="approvePending()">وافق وانشر</button></div>';
+    window._pending=p;
+  }).catch(function(){});
+}
+function approvePending(){
+  var p=window._pending; if(!p) return;
+  ghPut('data/projects.json',JSON.stringify(p.payload,null,2),'نشر بموافقة '+ME.name).then(function(){
+    return ghPut('data/pending.json','{}','مسح طلب النشر');
+  }).then(function(){ done('اننشر','طلب '+p.requested_by+' اننشر للناس.'); var pb=document.getElementById('pendingBanner'); if(pb)pb.innerHTML=''; }).catch(function(e){ done('ما اننشر','صار خطأ: '+e.message); });
+}
+
+renderGames(); renderPeople(); loadLive(); applyRole();
 </script>
 </body>
 </html>
