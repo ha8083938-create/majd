@@ -86,6 +86,24 @@
   .yesno button{flex:1;border-radius:16px;padding:20px;font-family:'Cairo',sans-serif;font-size:23px;font-weight:900;cursor:pointer}
   .yn-yes{border:none;background:linear-gradient(160deg,#f0bc55,var(--gold));color:#1a1408}
   .yn-no{border:1px solid var(--line);background:transparent;color:var(--ink)}
+
+  .upbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1.5px dashed var(--gold);border-radius:16px;padding:20px;font-family:'Cairo',sans-serif;font-size:21px;font-weight:800;background:#1e1a11;color:var(--gold);cursor:pointer;margin-bottom:12px}
+  .upbtn:active{transform:scale(.98)}
+  .libgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .libgrid .card{margin-bottom:0}
+  .libgrid .card img{height:96px}
+  .libgrid .card .t{font-size:15px;padding:9px 11px 10px}
+  .shots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 12px}
+  .shots .sh{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .shots .sh img{width:100%;height:74px;object-fit:cover;display:block}
+  .shots .sh button{position:absolute;top:4px;inset-inline-end:4px;width:26px;height:26px;border-radius:50%;border:none;background:#000a;color:#fff;font-size:15px;cursor:pointer}
+  .coverprev{border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--gold);margin-bottom:14px}
+  .coverprev img{width:100%;height:190px;object-fit:cover;display:block}
+  .coverprev .bd{padding:14px 16px}
+  .coverprev .tt{font-family:'Cairo',sans-serif;font-size:22px;font-weight:900}
+  .coverprev .tt span{color:var(--gold)}
+  .secttl{font-family:'Cairo',sans-serif;font-size:19px;font-weight:800;margin:20px 0 6px;color:var(--gold)}
+  .sectsub{font-size:14.5px;color:var(--muted);margin-bottom:12px}
   .foot{text-align:center;color:#5c574a;font-size:13px;margin-top:30px}
 </style>
 </head>
@@ -120,9 +138,19 @@
   <section id="add2" class="screen">
     <button class="back" onclick="go('add1')">رجوع</button>
     <div class="step">خطوة ٢ من ٣</div>
-    <div class="q">أي صورة؟</div>
-    <div class="qs">اضغط الصورة اللي تعجبك</div>
-    <div id="imgCards"></div>
+    <div class="q">غلاف اللعبة</div>
+    <div class="qs">الصورة الكبيرة اللي تطلع ببطاقة اللعبة</div>
+    <div class="coverprev" id="coverPrev"></div>
+    <label class="upbtn" for="coverFile">⬆ ارفع غلافًا من هاتفك</label>
+    <input type="file" id="coverFile" accept="image/*" style="display:none" onchange="onCoverFile(this)">
+    <div class="secttl">أو اختر من المكتبة</div>
+    <div class="sectsub">صور جاهزة من فن الألعاب الحقيقي</div>
+    <div class="libgrid" id="imgCards"></div>
+    <div class="secttl">صور من داخل اللعبة</div>
+    <div class="sectsub">لقطات لعب تطلع بقسم «من داخل التعريب» — اختياري</div>
+    <div class="shots" id="draftShots"></div>
+    <label class="upbtn" for="shotFile">＋ أضف لقطة من اللعبة</label>
+    <input type="file" id="shotFile" accept="image/*" multiple style="display:none" onchange="onShotFiles(this,'draft')">
     <button class="ok" id="toAdd3" disabled onclick="go('add3')">التالي</button>
   </section>
 
@@ -181,6 +209,14 @@
     <div class="qs">اكتب الكلام الجديد، وبعدين اضغط «احفظ»</div>
     <textarea id="wordsText"></textarea>
     <button class="ok" onclick="genWords()">✦ اكتب لي الوصف</button>
+    <div class="secttl">غلاف اللعبة</div>
+    <div class="coverprev" id="editCoverPrev"></div>
+    <label class="upbtn" for="editCoverFile">⬆ غيّر الغلاف من هاتفك</label>
+    <input type="file" id="editCoverFile" accept="image/*" style="display:none" onchange="onEditCoverFile(this)">
+    <div class="secttl">صور من داخل اللعبة</div>
+    <div class="shots" id="editShots"></div>
+    <label class="upbtn" for="editShotFile">＋ أضف لقطة من اللعبة</label>
+    <input type="file" id="editShotFile" accept="image/*" multiple style="display:none" onchange="onShotFiles(this,'edit')">
     <button class="ok" onclick="saveWords()">احفظ</button>
   </section>
 
@@ -376,7 +412,7 @@ var GAMES=[
  {id:'gta-ctw',title:'GTA: Chinatown Wars',platform:'أندرويد',img:'img/ctw.jpg',status:'منشور',desc:'تعريب كامل للعبة الصين: قوائم وحوارات ورسائل.'}
 ];
 var PEOPLE=[{name:'حسن',role:'المالك'},{name:'أحمد',role:'محرّر كلام'}];
-var draft={game:null,img:null,status:null};
+var draft={game:null,img:null,status:null,shots:[],coverData:null};
 var editGame=null,newRole=null,changes=[];
 function go(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
@@ -396,7 +432,9 @@ function renderGames(){
 }
 function pickGame(id){
   draft.game=GAMES.filter(function(g){return g.id===id})[0];
-  draft.img=draft.game.img;
+  draft.img=draft.game.img; draft.coverData=draft.game.coverData||null;
+  draft.shots=(draft.game.shots||[]).slice();
+  renderCoverPrev(); renderShots('draft');
   go('add2');
   document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.toggle('sel',c.dataset.img===draft.img)});
   document.getElementById('toAdd3').disabled=false;
@@ -407,7 +445,7 @@ function newGame(){
   GAMES.push(g); buildChips();renderGames(); pickGame(g.id);
 }
 function pickImg(el){
-  draft.img=el.dataset.img;
+  draft.img=el.dataset.img; draft.coverData=null; renderCoverPrev();
   document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.remove('sel')});
   el.classList.add('sel'); document.getElementById('toAdd3').disabled=false;
 }
@@ -420,11 +458,13 @@ function showPreview(){var dt=document.getElementById('descText');if(dt&&dt.valu
   var g=draft.game,parts=g.title.split(':');
   var tt=parts.length>1?parts[0]+': <span>'+parts.slice(1).join(':')+'</span>':g.title;
   var feats=(g.features||[]).map(function(f){return '<div><b style="color:var(--gold)">✓</b> '+f+'</div>'}).join('');
-  document.getElementById('prevBox').innerHTML='<img src="'+draft.img+'" alt=""><div class="bd"><div class="ds" style="color:var(--mut)">'+g.platform+(g.genre?' · '+g.genre:'')+'</div><div class="tt">'+tt+'</div><div class="ds">'+(g.desc||'تعريب عربي كامل من فريق مجد للتعريب.')+'</div>'+(feats?'<div class="ds feats">'+feats+'</div>':'')+'<span class="badge">'+draft.status+'</span> <span class="badge dim">'+g.platform+'</span> <span class="badge dim">مجاني</span></div>';
+  var shotsHTML=(draft.shots&&draft.shots.length)?'<div class="secttl">من داخل التعريب</div><div class="shots">'+draft.shots.map(function(s){return '<div class="sh"><img src="'+s.src+'" alt=""></div>';}).join('')+'</div>':'';
+  document.getElementById('prevBox').innerHTML='<img src="'+draft.img+'" alt=""><div class="bd"><div class="ds" style="color:var(--mut)">'+g.platform+(g.genre?' · '+g.genre:'')+'</div><div class="tt">'+tt+'</div><div class="ds">'+(g.desc||'تعريب عربي كامل من فريق مجد للتعريب.')+'</div>'+(feats?'<div class="ds feats">'+feats+'</div>':'')+'<span class="badge">'+draft.status+'</span> <span class="badge dim">'+g.platform+'</span> <span class="badge dim">مجاني</span>'+shotsHTML+'</div>';
   go('addPrev');
 }
 function finishAdd(){
-  draft.game.img=draft.img; draft.game.status=draft.status;
+  draft.game.img=draft.img; draft.game.coverData=draft.coverData; draft.game.shots=draft.shots;
+  draft.game.status=draft.status;
   draft.game.download_url=document.getElementById('dlLink').value;
   changes.push('أضفت/حدّثت لعبة: '+draft.game.title+' ('+draft.status+')');
   buildChips();renderGames();
@@ -434,12 +474,16 @@ function pickWords(id){
   editGame=GAMES.filter(function(g){return g.id===id})[0];
   document.getElementById('wordsTitle').textContent=editGame.title;
   document.getElementById('wordsText').value=editGame.desc;
+  document.getElementById('editCoverPrev').innerHTML=coverPreviewHTML(editGame,editGame.img);
+  renderShots('edit');
   go('words2');
 }
 function genWords(){var r=majdGenerateDescription({id:editGame.id,title:editGame.title,platform:editGame.platform,status:editGame.status});editGame.genre=r.genre;editGame.features=r.features;document.getElementById('wordsText').value=r.description;}
 function saveWords(){
   editGame.desc=document.getElementById('wordsText').value;
   changes.push('عدّلت كلام: '+editGame.title);
+  if(editGame.coverData)changes.push('غيّرت غلاف: '+editGame.title);
+  renderGames();
   done('انحفظ','كلام «'+editGame.title+'» تغيّر. اضغط «انشر» من البداية حتى يطلع للناس.');
 }
 function renderPeople(){
@@ -474,12 +518,113 @@ function renderPub(){
   var el=document.getElementById('pubSummary');
   el.innerHTML=changes.length?'<div class="summary">راح يننشر:<br><b>'+changes.join('<br>')+'</b></div>':'<div class="summary">ماكو شي جديد للنشر هسة</div>';
 }
+
+/* ===== غلاف اللعبة ولقطاتها: قصّ تلقائي بمقاس البطاقة 1280×720 ===== */
+function processImage(file, cb){
+  var url = URL.createObjectURL(file);
+  var im = new Image();
+  im.onload = function(){
+    var W=1280,H=720, target=W/H, src=im.width/im.height, sw,sh,sx,sy;
+    if(src>target){ sh=im.height; sw=sh*target; sx=(im.width-sw)/2; sy=0; }
+    else { sw=im.width; sh=sw/target; sx=0; sy=(im.height-sh)/2; }
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,W,H);
+    URL.revokeObjectURL(url);
+    cb(cv.toDataURL('image/jpeg',0.88));
+  };
+  im.src=url;
+}
+function coverPreviewHTML(g,imgSrc){
+  var parts=g.title.split(':');
+  var tt=parts.length>1?parts[0]+': <span>'+parts.slice(1).join(':')+'</span>':g.title;
+  return '<img src="'+imgSrc+'" alt=""><div class="bd"><div class="tt">'+tt+'</div><div class="ds" style="color:var(--muted);font-size:14.5px">'+g.platform+' · هيج راح تطلع البطاقة بالموقع</div></div>';
+}
+function renderCoverPrev(){
+  document.getElementById('coverPrev').innerHTML = coverPreviewHTML(draft.game, draft.img);
+  document.getElementById('toAdd3').disabled = !draft.img;
+}
+function onCoverFile(inp){
+  if(!inp.files||!inp.files[0])return;
+  processImage(inp.files[0], function(dataUrl){
+    draft.img=dataUrl; draft.coverData=dataUrl;
+    document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.remove('sel')});
+    renderCoverPrev();
+  });
+  inp.value='';
+}
+function renderShots(which){
+  var list = which==='draft'?draft.shots:editGame.shots;
+  var el = document.getElementById(which==='draft'?'draftShots':'editShots');
+  el.innerHTML=(list||[]).map(function(s,i){
+    return '<div class="sh"><img src="'+s.src+'" alt=""><button onclick="delShot(\''+which+'\','+i+')">×</button></div>';
+  }).join('');
+}
+function onShotFiles(inp,which){
+  var files=[].slice.call(inp.files||[]); if(!files.length)return;
+  var list = which==='draft'?(draft.shots=draft.shots||[]):(editGame.shots=editGame.shots||[]);
+  files.forEach(function(f){
+    processImage(f,function(dataUrl){ list.push({src:dataUrl,data:dataUrl}); renderShots(which); });
+  });
+  inp.value='';
+}
+function delShot(which,i){
+  (which==='draft'?draft.shots:editGame.shots).splice(i,1); renderShots(which);
+}
+function onEditCoverFile(inp){
+  if(!inp.files||!inp.files[0])return;
+  processImage(inp.files[0], function(dataUrl){
+    editGame.img=dataUrl; editGame.coverData=dataUrl;
+    document.getElementById('editCoverPrev').innerHTML=coverPreviewHTML(editGame,dataUrl);
+  });
+  inp.value='';
+}
+
+/* ===== نشر حقيقي: يرفع الصور والبيانات لمستودع الموقع ===== */
+var GH_REPO='ha8083938-create/majd';
+function ghToken(){
+  var t=localStorage.getItem('majd_pub_key');
+  if(!t){ t=prompt('أول مرة بس: الصق مفتاح النشر هنا، وراح يبقى محفوظًا بهاتفك'); if(t)localStorage.setItem('majd_pub_key',t.trim()); }
+  return t;
+}
+function ghPut(path, base64, msg){
+  var t=ghToken(); if(!t) return Promise.reject(new Error('لا مفتاح'));
+  var api='https://api.github.com/repos/'+GH_REPO+'/contents/'+path;
+  return fetch(api,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(cur){
+      var body={message:msg,content:base64}; if(cur&&cur.sha)body.sha=cur.sha;
+      return fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:JSON.stringify(body)});
+    })
+    .then(function(r){ if(!r.ok) throw new Error('فشل الرفع '+r.status); return r.json(); });
+}
+function b64Of(dataUrl){ return dataUrl.split(',')[1]; }
+function publishAll(){
+  var jobs=[];
+  GAMES.forEach(function(g){
+    if(g.coverData){ jobs.push(ghPut('assets/'+g.id+'-cover.jpg', b64Of(g.coverData), 'غلاف '+g.title).then(function(){ g.img='assets/'+g.id+'-cover.jpg'; delete g.coverData; })); }
+    (g.shots||[]).forEach(function(s,i){
+      if(s.data){ jobs.push(ghPut('assets/'+g.id+'-shot'+(i+1)+'.jpg', b64Of(s.data), 'لقطة '+g.title).then(function(){ s.src='assets/'+g.id+'-shot'+(i+1)+'.jpg'; delete s.data; })); }
+    });
+  });
+  return Promise.all(jobs).then(function(){
+    var data={projects:GAMES.map(function(g){
+      var img=g.img.indexOf('img/')===0?g.img.replace('img/','assets/'):g.img;
+      return {id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,version:g.version||'',description:g.desc,features:g.features||[],image:img,screenshots:(g.shots||[]).map(function(s){return s.src.indexOf('img/')===0?s.src.replace('img/','assets/'):s.src;}),download_url:g.download_url||'',download_label:g.download_label||'',rating:g.rating||undefined,updated:new Date().toISOString().slice(0,10)};
+    }),people:PEOPLE};
+    var json=JSON.stringify(data,null,2);
+    var b64=btoa(unescape(encodeURIComponent(json)));
+    return ghPut('data/projects.json', b64, 'نشر من اللوحة');
+  });
+}
+
 function doPublish(){
-  var data={projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,description:g.desc,features:g.features||[],image:g.img.replace('img/','assets/'),download_url:g.download_url||''}}),people:PEOPLE};
-  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='majd-data.json';a.click();
-  changes=[];
-  done('اننشر','التحديث طلع. الموقع راح يبين الجديد للناس.');
+  done('جاي يننشر…','انتظر لحظة، التحديث يطلع للموقع هسة.');
+  publishAll().then(function(){
+    changes=[]; renderGames();
+    done('اننشر','التحديث طلع للموقع صدگ. يبين للناس خلال دقيقة تقريبًا.');
+  }).catch(function(e){
+    done('ما اننشر','صار خطأ: '+e.message+'. تأكد من مفتاح النشر وحاول مرة ثانية.');
+  });
 }
 function done(t,x){document.getElementById('doneTitle').textContent=t;document.getElementById('doneText').textContent=x;go('done');}
 GAMES.forEach(function(g){var l=MAJD_DESC_LIB[g.id];if(l){g.desc=l.description;g.genre=l.genre;g.features=l.features;}});buildChips();renderGames(); renderPeople();
