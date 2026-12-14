@@ -42,6 +42,17 @@
       "expires": 1797284500792,
       "used": false,
       "device": "",
+      "revoked": true
+    },
+    {
+      "id": "c1797283184894",
+      "person": "حسن",
+      "role": "المالك",
+      "salt": "j36k2x9t",
+      "hash": "7d79af526b66e2cfcad0ff4c0528fb5e87727fd6453541da59cb0e7a45bf3ae4",
+      "expires": 1797284984894,
+      "used": false,
+      "device": "",
       "revoked": false
     }
   ]
