@@ -62,8 +62,8 @@
       "salt": "5xqofo8o",
       "hash": "c5b66acc9e35643c30aa993a79e375b888f8546b8bfa13f92464e164bfbce05e",
       "expires": 1797281546686,
-      "used": false,
-      "device": "",
+      "used": true,
+      "device": "ZZZZZZ",
       "revoked": false
     },
     {
