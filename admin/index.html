@@ -277,7 +277,7 @@ function pickImg(el){
   draft.img=el.dataset.img; draft.imgSite=el.dataset.site||''; draft.imgUpload=null;
   var up=document.getElementById('upPrev'); if(up) up.style.display='none';
   document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.remove('sel')});
-  el.classList.add('sel'); document.getElementById('toAdd3').disabled=false;
+  el.classList.add('sel'); document.getElementById('toAdd3').disabled=false; setTimeout(function(){document.getElementById('toAdd3').scrollIntoView({behavior:'smooth',block:'center'});},250);
 }
 document.getElementById('upFile').addEventListener('change',function(ev){
   var f=ev.target.files&&ev.target.files[0]; if(!f) return;
@@ -295,6 +295,7 @@ document.getElementById('upFile').addEventListener('change',function(ev){
     document.getElementById('upPrev').style.display='block';
     document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.remove('sel')});
     document.getElementById('toAdd3').disabled=false;
+    setTimeout(function(){document.getElementById('toAdd3').scrollIntoView({behavior:'smooth',block:'center'});},350);
     URL.revokeObjectURL(url);
   };
   im.onerror=function(){ alert('ما قدرت أقرأ هاي الصورة، جرّب صورة ثانية'); };
