@@ -1,62 +1,123 @@
 {
   "projects": [
     {
-      "description": "تعريب كامل: قوائم وحوارات ومهام، بخط عربي متصل وترتيب أسطر صحيح.",
-      "download_url": "",
-      "id": "gta-lcs",
-      "image": "assets/lcs.jpg",
-      "platform": "أندرويد",
-      "status": "منشور",
-      "title": "GTA: Liberty City Stories",
-      "updated": "2026-12-14",
-      "version": "v4"
-    },
-    {
-      "description": "تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.",
-      "download_url": "",
       "id": "hitman-absolution",
-      "image": "assets/hitman.jpg",
-      "platform": "أندرويد",
-      "status": "قيد التطوير",
       "title": "Hitman: Absolution",
-      "updated": "2026-12-14",
-      "version": ""
+      "platform": "أندرويد",
+      "genre": "أكشن وتخفٍّ",
+      "status": "قيد التطوير",
+      "version": "",
+      "description": "تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.",
+      "image": "assets/hitman.jpg",
+      "download_url": "",
+      "download_label": "",
+      "updated": "2026-12-14"
     },
     {
-      "description": "تعريب كامل مع تطبيق تركيب الرقعة، على نسخة PSN.",
-      "download_url": "",
+      "id": "rdr",
+      "title": "Red Dead Redemption",
+      "platform": "أندرويد",
+      "genre": "عالم مفتوح / غرب أمريكي",
+      "status": "منشور",
+      "version": "1.58",
+      "description": "الغرب الأمريكي المتوحش بعربية كاملة: قصة جون مارستون وقوائم اللعبة وخرائطها وأسماء مناطقها. يأتي مع مثبّت خاص يركّب التعريب على ملفات اللعبة السبعة ويعيد توقيعها تلقائيًا — بلا مدير ملفات وبلا تعقيد.",
+      "image": "assets/rdr.jpg",
+      "download_url": "https://www.up-4ever.net/2m0oj6utzno7",
+      "download_label": "تحميل المثبّت",
+      "rating": {
+        "score": "4.5",
+        "bars": [
+          [
+            "اكتمال التعريب",
+            100
+          ],
+          [
+            "جودة الترجمة",
+            90
+          ],
+          [
+            "الخط والعرض",
+            85
+          ]
+        ]
+      },
+      "updated": "2026-12-14"
+    },
+    {
+      "id": "gta-lcs",
+      "title": "GTA: Liberty City Stories",
+      "platform": "أندرويد",
+      "genre": "عالم مفتوح / جريمة",
+      "status": "منشور",
+      "version": "v4",
+      "description": "تعريب كامل منشور: قوائم وحوارات ومهام، بخط عربي متصل وترتيب أسطر صحيح، وبلا أي إعلانات أو روابط غريبة داخل اللعبة.",
+      "image": "assets/lcs.jpg",
+      "download_url": "https://t.me/RDR_Ar",
+      "download_label": "حمّل من قناة الفريق",
+      "updated": "2026-12-14"
+    },
+    {
       "id": "gow-chains",
-      "image": "",
-      "platform": "PSP",
-      "status": "جاهز للنشر",
       "title": "God of War: Chains of Olympus",
-      "updated": "2026-12-14",
-      "version": "PSN"
+      "platform": "PSP",
+      "genre": "أكشن / أساطير",
+      "status": "جاهز للنشر",
+      "version": "PSN",
+      "description": "تعريب كامل مع تطبيق تركيب الرقعة، على نسخة PSN التي اشتغلت بلا مشاكل.",
+      "image": "assets/chains.jpg",
+      "download_url": "",
+      "download_label": "",
+      "updated": "2026-12-14"
     },
     {
-      "description": "مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي: قوائم وحوارات ووثائق، بعربية متقنة تحافظ على أجواء الرعب وقصة مورفي كاملة.",
-      "download_url": "",
+      "id": "gta-ctw",
+      "title": "GTA: Chinatown Wars",
+      "platform": "أندرويد",
+      "genre": "عالم مفتوح / جريمة",
+      "status": "منشور",
+      "version": "v14",
+      "description": "تعريب كامل للعبة الصين: قوائم وحوارات ورسائل، بخط عربي متصل.",
+      "image": "assets/ctw.jpg",
+      "download_url": "https://t.me/RDR_Ar",
+      "download_label": "حمّل من قناة الفريق",
+      "updated": "2026-12-14"
+    },
+    {
       "id": "silent-hill-downpour",
-      "image": "assets/silent-hill.jpg",
-      "platform": "PS3",
-      "status": "قيد الترجمة",
       "title": "Silent Hill: Downpour",
-      "updated": "2026-12-14",
-      "version": ""
+      "platform": "PS3",
+      "genre": "رعب / بقاء",
+      "status": "قيد الترجمة",
+      "version": "",
+      "description": "مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي: قوائم وحوارات ووثائق، بعربية متقنة تحافظ على أجواء الرعب وقصة مورفي كاملة.",
+      "image": "assets/silent-hill.jpg",
+      "download_url": "",
+      "download_label": "",
+      "updated": "2026-12-14"
     }
   ],
   "posts": [
     {
-      "body": "تعريب كامل للعبة بنسخة الهواتف، ترجمة واضحة تحافظ على أسلوب اللعبة وشخصياتها.",
-      "date": "2026-12-14",
       "id": "post-lcs-launch",
       "project_id": "gta-lcs",
-      "title": "تعريب GTA: Liberty City Stories صار متاحًا"
+      "title": "تعريب GTA: Liberty City Stories صار متاحًا",
+      "body": "تعريب كامل للعبة بنسخة الهواتف، ترجمة واضحة تحافظ على أسلوب اللعبة وشخصياتها.",
+      "date": "2026-12-14"
     }
   ],
   "site": {
     "name": "مجد للتعريب",
     "tagline": "ألعاب عالمية… بروح عربية",
     "telegram": "https://t.me/RDR_Ar"
-  }
+  },
+  "people": [
+    {
+      "name": "حسن",
+      "role": "المالك"
+    },
+    {
+      "name": "أحمد",
+      "role": "محرّر كلام"
+    }
+  ]
 }

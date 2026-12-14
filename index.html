@@ -777,68 +777,7 @@
             </div>
           </article>
 
-          <div class="proj-grid">
-            <article class="proj-card reveal">
-              <div class="proj-media">
-                <img src="assets/rdr.jpg" alt="جون مارستون من لعبة Red Dead Redemption مصوّبًا بندقيته على خلفية حمراء" loading="lazy" />
-                <span class="status live">متاح الآن</span>
-              </div>
-              <div class="proj-body">
-                <span class="plat">أندرويد • عالم مفتوح / غرب أمريكي</span>
-                <h3>Red Dead Redemption</h3>
-                <p class="gdesc">الغرب الأمريكي المتوحش بعربية كاملة: قصة جون مارستون وقوائم اللعبة وخرائطها وأسماء مناطقها. يأتي مع مثبّت خاص يركّب التعريب على ملفات اللعبة السبعة ويعيد توقيعها تلقائيًا — بلا مدير ملفات وبلا تعقيد.</p>
-                <div class="feat-meta">
-                  <span class="chip">يتطلب: <b>&nbsp;إصدار اللعبة 1.58</b></span>
-                  <span class="chip">السعر: <b>&nbsp;مجاني</b></span>
-                </div>
-                <div class="rating">
-                  <div class="rating-head">
-                    <span class="rt"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 3l2.5 5.6 6 1.1-4.4 4 1.2 6L12 16.7l-5.3 3 1.2-6-4.4-4 6-1.1z"/></svg>تقييم التعريب</span>
-                    <span class="rating-score">4.5 <small>/ 5</small></span>
-                  </div>
-                  <div class="rating-bars">
-                    <div class="rbar"><span>اكتمال التعريب</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="val">100%</span></div>
-                    <div class="rbar"><span>جودة الترجمة</span><span class="track"><span class="fill" style="display:block;width:90%"></span></span><span class="val">90%</span></div>
-                    <div class="rbar"><span>الخط والعرض</span><span class="track"><span class="fill" style="display:block;width:85%"></span></span><span class="val">85%</span></div>
-                  </div>
-                  <p class="rating-note">تقييم داخلي من فريق مجد لجودة هذا التعريب — لا يستند إلى تقييمات مستخدمين خارجية.</p>
-                </div>
-                <div class="featured-actions">
-                  <a class="btn btn-gold" href="https://www.up-4ever.net/2m0oj6utzno7" target="_blank" rel="noopener">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
-                    تحميل المثبّت
-                  </a>
-                  <a class="btn btn-outline" href="#guide">طريقة التثبيت</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="proj-card reveal">
-              <div class="proj-media">
-                <img src="assets/lcs.jpg" alt="الغلاف الرسمي للعبة Grand Theft Auto: Liberty City Stories بأسلوب القصص المصورة" loading="lazy" />
-                <span class="status study">قيد الدراسة</span>
-              </div>
-              <div class="proj-body">
-                <span class="plat">أندرويد • عالم مفتوح / جريمة</span>
-                <h3>GTA: Liberty City Stories</h3>
-                <p class="gdesc">الجزء الوحيد من سلسلة Stories الذي لم يصل إلى اللاعب العربي بعد — ومرشّحنا الأول ليكون مشروع الفريق التالي. درسنا ملفاته وجدواه، والقرار الأخير عندكم أنتم في التصويت بالأسفل.</p>
-                <div class="feat-meta">
-                  <span class="chip">الحالة: <b>&nbsp;دراسة جدوى منجزة</b></span>
-                  <span class="chip">السعر: <b>&nbsp;مجاني</b></span>
-                </div>
-                <div class="rating pending" role="note">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-                  <span><b>تقييم التعريب:</b> لا يوجد بعد — المشروع قيد الدراسة ولم يبدأ التعريب، فيُقيَّم عند إطلاقه.</span>
-                </div>
-                <div class="featured-actions">
-                  <a class="btn btn-gold" href="#vote">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10m0 0a2 2 0 012 2v7a2 2 0 01-2 2zm0-11l4.2-6.3A2 2 0 0111.7 5L11 10h7.6a2 2 0 012 2.4l-1.2 6A2 2 0 0117.4 20H6"/></svg>
-                    صوّت لهذا المشروع
-                  </a>
-                </div>
-              </div>
-            </article>
-          </div>
+          <div class="proj-grid" id="projGrid"></div>
 
           <div class="ad-slot" role="complementary" aria-label="مساحة إعلانية">
             <b>مساحة إعلانية</b>
@@ -1462,5 +1401,25 @@
         });
       })();
     </script>
-  </body>
+  
+      <script>
+      (function(){
+        var DL='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>';
+        var CLOCK='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+        var STAR='<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 3l2.5 5.6 6 1.1-4.4 4 1.2 6L12 16.7l-5.3 3 1.2-6-4.4-4 6-1.1z"/></svg>';
+        function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+        function stClass(s){if(s==='منشور')return['live','متاح الآن'];if(s==='قيد الدراسة')return['study','قيد الدراسة'];return['soon',s];}
+        function card(p){
+          var st=stClass(p.status);
+          var rating='';
+          if(p.rating){rating='<div class="rating"><div class="rating-head"><span class="rt">'+STAR+'تقييم التعريب</span><span class="rating-score">'+esc(p.rating.score)+' <small>/ 5</small></span></div><div class="rating-bars">'+p.rating.bars.map(function(b){return '<div class="rbar"><span>'+esc(b[0])+'</span><span class="track"><span class="fill" style="display:block;width:'+b[1]+'%"></span></span><span class="val">'+b[1]+'%</span></div>';}).join('')+'</div><p class="rating-note">تقييم داخلي من فريق مجد لجودة هذا التعريب — لا يستند إلى تقييمات مستخدمين خارجية.</p></div>';}
+          var btn=p.download_url?'<a class="btn btn-gold" href="'+esc(p.download_url)+'" target="_blank" rel="noopener">'+DL+esc(p.download_label||'تحميل التعريب')+'</a>':'<button class="btn btn-gold" type="button" disabled aria-disabled="true">'+CLOCK+'التحميل عند الإطلاق</button>';
+          return '<article class="proj-card reveal on"><div class="proj-media"><img src="'+esc(p.image)+'" alt="غلاف لعبة '+esc(p.title)+'" loading="lazy" /><span class="status '+st[0]+'">'+esc(st[1])+'</span></div><div class="proj-body"><span class="plat">'+esc(p.platform)+(p.genre?' • '+esc(p.genre):'')+'</span><h3>'+esc(p.title)+'</h3><p class="gdesc">'+esc(p.description)+'</p><div class="feat-meta"><span class="chip">الحالة: <b>&nbsp;'+esc(p.status)+'</b></span>'+(p.version?'<span class="chip">الإصدار: <b>&nbsp;'+esc(p.version)+'</b></span>':'')+'<span class="chip">السعر: <b>&nbsp;مجاني</b></span></div>'+rating+'<div class="featured-actions">'+btn+'</div></div></article>';
+        }
+        fetch('data/projects.json?v='+Date.now()).then(function(r){return r.json();}).then(function(d){
+          document.getElementById('projGrid').innerHTML=d.projects.filter(function(p){return p.id!=='hitman-absolution';}).map(card).join('');
+        }).catch(function(){document.getElementById('projGrid').innerHTML='<p class="gdesc">تعذّر تحميل المشاريع الآن، حدّث الصفحة.</p>';});
+      })();
+      </script>
+</body>
 </html>

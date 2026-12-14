@@ -196,6 +196,16 @@
     </div>
   </section>
 
+  
+  <section id="tokenScr" class="screen">
+    <div class="q">خطوة وحدة بس</div>
+    <div class="summary">حتى اللوحة تنشر للموقع وحدها، تحتاج «مفتاح نشر» ينلصق مرة وحدة بس ويبقى محفوظًا بهاتفك.<br><br>١ · اضغط الزر الذهبي، راح يفتح GitHub<br>٢ · اضغط «Generate token»<br>٣ · انسخ المفتاح والصقه هنا</div>
+    <a class="ok" style="display:block;text-align:center;text-decoration:none" href="https://github.com/settings/personal-access-tokens/new?name=Majd%20Panel%20Publish&description=Publish%20Majd%20website%20data&target_name=ha8083938-create&expires_in=none&contents=write" target="_blank" rel="noopener">اصنع مفتاح النشر</a>
+    <input id="tokInput" type="password" placeholder="الصق المفتاح هنا" style="width:100%;padding:16px;border-radius:14px;border:1px solid #333;background:#14141c;color:#fff;font-size:17px;margin-top:12px">
+    <button class="ok" onclick="saveToken()">احفظ المفتاح وانشر</button>
+    <button class="back" onclick="go('publish')">رجوع</button>
+  </section>
+
   <section id="done" class="screen">
     <div class="done">
       <div class="ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 12.5l5 5L19.5 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -311,15 +321,37 @@ function renderPub(){
   var el=document.getElementById('pubSummary');
   el.innerHTML=changes.length?'<div class="summary">راح يننشر:<br><b>'+changes.join('<br>')+'</b></div>':'<div class="summary">ماكو شي جديد للنشر هسة</div>';
 }
+var LIVE={posts:[],site:{}};
+function b64(s){return btoa(unescape(encodeURIComponent(s)));}
+function saveToken(){
+  var t=document.getElementById('tokInput').value.trim();
+  if(!t){alert('الصق المفتاح أولًا');return;}
+  localStorage.setItem('majd_pub_token',t); doPublish();
+}
 function doPublish(){
-  var data={projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,status:g.status,description:g.desc,image:g.img,download_url:g.download_url||''}}),people:PEOPLE};
-  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='majd-data.json';a.click();
-  changes=[];
-  done('اننشر','التحديث طلع. الموقع راح يبين الجديد للناس.');
+  var tok=localStorage.getItem('majd_pub_token');
+  if(!tok){go('tokenScr');return;}
+  var payload={projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,genre:g.genre||'',status:g.status,version:g.version||'',description:g.desc,image:g.imgSite||g.img,download_url:g.download_url||'',download_label:g.download_label||'',rating:g.rating||undefined,updated:new Date().toISOString().slice(0,10)}}),posts:LIVE.posts,site:LIVE.site,people:PEOPLE};
+  var api='https://api.github.com/repos/ha8083938-create/majd/contents/data/projects.json';
+  var hd={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  fetch(api,{headers:hd}).then(function(r){return r.json();}).then(function(cur){
+    return fetch(api,{method:'PUT',headers:hd,body:JSON.stringify({message:'نشر من لوحة مجد',content:b64(JSON.stringify(payload,null,2)),sha:cur.sha})});
+  }).then(function(r){
+    if(r.status===401||r.status===403){localStorage.removeItem('majd_pub_token');go('tokenScr');return;}
+    if(!r.ok)throw new Error(r.status);
+    changes=[]; done('اننشر صدگ','التحديث طلع للموقع. يبين للناس خلال دقيقة تقريبًا.');
+  }).catch(function(e){done('ما اننشر','صار خطأ ('+e.message+'). تأكد من النت وحاول مرة ثانية من زر «انشر».');});
+}
+function loadLive(){
+  fetch('../data/projects.json?v='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    LIVE.posts=d.posts||[]; LIVE.site=d.site||{};
+    if(d.people&&d.people.length)PEOPLE=d.people;
+    GAMES=d.projects.map(function(p){return{id:p.id,title:p.title,platform:p.platform,genre:p.genre||'',status:p.status,version:p.version||'',desc:p.description||'',img:(p.image||'').replace('assets/','img/'),imgSite:p.image||'',download_url:p.download_url||'',download_label:p.download_label||'',rating:p.rating};});
+    renderGames(); renderPeople();
+  }).catch(function(){});
 }
 function done(t,x){document.getElementById('doneTitle').textContent=t;document.getElementById('doneText').textContent=x;go('done');}
-renderGames(); renderPeople();
+renderGames(); renderPeople(); loadLive();
 </script>
 </body>
 </html>
