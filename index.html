@@ -287,6 +287,11 @@
       .rating.pending b{color:var(--ink-2)}
 
       /* ---------- صور من داخل التعريب ---------- */
+      .inside{margin:14px 0}
+      .inside h4{font-family:'Cairo',sans-serif;font-size:17px;margin-bottom:8px;color:var(--gold,#e3a93d)}
+      .shots-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      .shots-strip img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid #2a2a3d}
+
       .gallery{margin-top:26px}
       .gallery h4{font-size:1.04rem;font-weight:800;margin-bottom:12px;display:flex;gap:9px;align-items:center}
       .gallery h4 svg{color:var(--gold)}
@@ -1479,9 +1484,10 @@
           var dl=p.download_url?'<a class="btn btn-gold" href="'+esc(p.download_url)+'" target="_blank" rel="noopener">تحميل</a>':'<button class="btn btn-gold" type="button" disabled aria-disabled="true">التحميل عند الإطلاق</button>';
           var feats=(p.features&&p.features.length)?'<ul class="feats">'+p.features.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>':'';
           var chips='<div class="chips"><span class="chip">الحالة: <b>'+esc(p.status)+'</b></span>'+(p.version?'<span class="chip">الإصدار: <b>'+esc(p.version)+'</b></span>':'')+'<span class="chip">السعر: <b>مجاني</b></span></div>';
+          var shots=(p.screenshots&&p.screenshots.length)?'<div class="inside"><h4>من داخل التعريب</h4><div class="shots-strip">'+p.screenshots.map(function(s){return '<img src="'+esc(s)+'" alt="لقطة من '+esc(p.title)+'" loading="lazy" />';}).join('')+'</div></div>':'';
           return '<article class="proj-card reveal"><div class="proj-media">'+img+'<span class="status '+statusClass(p.status)+'">'+esc(p.status)+'</span></div>'+
             '<div class="proj-body"><span class="plat">'+esc(p.platform)+(p.genre?' • '+esc(p.genre):'')+'</span>'+
-            '<h3>'+esc(p.title)+'</h3><p class="gdesc">'+esc(p.description)+'</p>'+feats+chips+
+            '<h3>'+esc(p.title)+'</h3><p class="gdesc">'+esc(p.description)+'</p>'+feats+shots+chips+
             '<div class="featured-actions">'+dl+'<a class="btn btn-outline" href="#guide">طريقة التثبيت</a></div></div></article>';
         }
         function apply(data){
