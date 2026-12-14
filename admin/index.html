@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة مجد للتعريب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b10; --panel:#13131c; --panel2:#171724; --line:#2a2a3d;
+    --gold:#e3a93d; --gold-soft:#e3a93d33; --ink:#f5f1e8; --muted:#a79f8d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;background:radial-gradient(120% 60% at 50% -10%,#1d1a12 0%,var(--bg) 55%);color:var(--ink);min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 44px}
+  .top{display:flex;align-items:center;gap:12px;padding:8px 2px 20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(160deg,#221d12,#14110a);border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);flex:none}
+  .top h1{font-family:'Cairo',sans-serif;font-size:25px;font-weight:900;letter-spacing:.2px}
+  .top h1 span{color:var(--gold)}
+  .top small{color:var(--muted);font-size:14px;display:block;margin-top:2px}
+  .hint{font-family:'Cairo',sans-serif;font-size:24px;font-weight:800;text-align:center;margin:6px 0 4px}
+  .hint-sub{color:var(--muted);font-size:16px;text-align:center;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .big{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:28px 10px 24px;cursor:pointer;color:var(--ink);font-family:inherit;text-align:center;transition:border-color .15s,transform .08s}
+  .big:active{transform:scale(.97)}
+  .big:hover{border-color:var(--gold)}
+  .big .ic{display:grid;place-items:center;margin-bottom:14px;color:var(--gold)}
+  .big .wd{font-family:'Cairo',sans-serif;font-size:25px;font-weight:800;display:block}
+  .big .sub{font-size:14.5px;color:var(--muted);display:block;margin-top:6px}
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .back{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 20px;font-size:16px;font-family:inherit;cursor:pointer;margin-bottom:18px}
+  .back:hover{color:var(--gold);border-color:var(--gold)}
+  .step{text-align:center;color:var(--gold);font-size:14px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+  .q{font-family:'Cairo',sans-serif;font-size:28px;font-weight:900;text-align:center;margin:4px 0 6px}
+  .qs{font-size:16px;color:var(--muted);text-align:center;margin-bottom:20px}
+  .card{display:block;width:100%;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit;margin-bottom:14px;text-align:right;padding:0;transition:border-color .15s}
+  .card:hover{border-color:#4a4a63}
+  .card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .card img{width:100%;height:160px;object-fit:cover;display:block}
+  .card .t{font-family:'Cairo',sans-serif;font-size:21px;font-weight:800;padding:13px 16px 3px}
+  .card .p{font-size:15px;color:var(--muted);padding:0 16px 14px}
+  .card .p b{color:var(--gold);font-weight:700}
+  .stbtn{display:flex;align-items:center;gap:12px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 18px;font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:var(--ink);cursor:pointer;margin-bottom:12px;text-align:right}
+  .stbtn .dot{width:13px;height:13px;border-radius:50%;flex:none}
+  .stbtn small{display:block;font-family:'Tajawal',sans-serif;font-size:14.5px;font-weight:400;color:var(--muted);margin-top:3px}
+  .stbtn.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:linear-gradient(165deg,#1e1a11,var(--panel))}
+  .d-work{background:#7d94c4}.d-ready{background:var(--gold)}.d-live{background:#6fae7e}
+  .ok{display:block;width:100%;border:none;border-radius:16px;padding:19px;font-family:'Cairo',sans-serif;font-size:22px;font-weight:900;background:linear-gradient(160deg,#f0bc55,var(--gold));color:#1a1408;cursor:pointer;margin-top:10px}
+  .ok:disabled{opacity:.3}
+  .ghost{display:block;width:100%;border:1px solid var(--line);border-radius:16px;padding:16px;font-size:18px;font-weight:700;background:transparent;color:var(--ink);font-family:inherit;cursor:pointer;margin-top:12px}
+  textarea,input[type=text]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-family:inherit;font-size:18px;padding:15px}
+  textarea:focus,input[type=text]:focus{outline:none;border-color:var(--gold)}
+  textarea{min-height:150px;line-height:1.8}
+  label.f{display:block;font-family:'Cairo',sans-serif;font-size:17px;font-weight:800;margin:18px 0 8px}
+  .person{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:12px}
+  .person .nm{font-family:'Cairo',sans-serif;font-size:22px;font-weight:800}
+  .person .rl{font-size:15px;color:var(--gold);margin-top:2px}
+  .row{display:flex;gap:8px;margin-top:13px}
+  .row button{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink);background:var(--panel2)}
+  .row button.sel{border-color:var(--gold);color:var(--gold);background:#1e1a11}
+  .row button.r-del{color:#e08a8a;border-color:#4a2b2b}
+  .preview{border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line);margin-bottom:16px}
+  .preview img{width:100%;height:200px;object-fit:cover;display:block}
+  .preview .bd{padding:17px}
+  .preview .tt{font-family:'Cairo',sans-serif;font-size:24px;font-weight:900}
+  .preview .tt span{color:var(--gold)}
+  .preview .ds{font-size:16.5px;color:#d8d2c4;line-height:1.8;margin-top:8px}
+  .badge{display:inline-block;background:var(--gold);color:#1a1408;font-weight:800;border-radius:999px;padding:5px 15px;font-size:14.5px;margin-top:13px}
+  .badge.dim{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .done{text-align:center;padding:34px 10px}
+  .done .ring{width:86px;height:86px;margin:0 auto;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);background:#1e1a11}
+  .done h2{font-family:'Cairo',sans-serif;font-size:30px;font-weight:900;margin:16px 0 8px}
+  .done p{font-size:17px;color:var(--muted);line-height:1.8}
+  .summary{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:17px;line-height:2;margin-bottom:16px}
+  .summary b{color:var(--gold)}
+  .yesno{display:flex;gap:12px}
+  .yesno button{flex:1;border-radius:16px;padding:20px;font-family:'Cairo',sans-serif;font-size:23px;font-weight:900;cursor:pointer}
+  .yn-yes{border:none;background:linear-gradient(160deg,#f0bc55,var(--gold));color:#1a1408}
+  .yn-no{border:1px solid var(--line);background:transparent;color:var(--ink)}
+  .foot{text-align:center;color:#5c574a;font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg></div>
+    <div><h1>مجد <span>للتعريب</span></h1><small>لوحة المالك — أهلًا حسن</small></div>
+  </div>
+
+  <section id="home" class="screen on">
+    <div class="hint">شنو تريد تسوي هسة؟</div>
+    <div class="hint-sub">اختر زرًا واحدًا، والباقي علينا</div>
+    <div class="grid">
+      <button class="big" onclick="go('add1')"><span class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4" stroke-linecap="round"/><circle cx="15.8" cy="11.2" r=".9" fill="currentColor" stroke="none"/><circle cx="18.2" cy="13.6" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="wd">أضف لعبة</span><span class="sub">لعبة جديدة للموقع</span></button>
+      <button class="big" onclick="go('words1')"><span class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z" stroke-linejoin="round"/><path d="M14.5 6.5l3 3"/></svg></span><span class="wd">عدّل كلامًا</span><span class="sub">غيّر وصف لعبة</span></button>
+      <button class="big" onclick="go('people')"><span class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 15.2c2 .2 3.4 1.6 4 4.3" stroke-linecap="round"/></svg></span><span class="wd">الأشخاص</span><span class="sub">منو يشتغل ويانا</span></button>
+      <button class="big" onclick="go('publish')"><span class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c3 2.5 4.5 6 4.5 9.5L12 17l-4.5-4.5C7.5 9 9 5.5 12 3z" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="1.8"/><path d="M7.5 14.5L5 19c1.8-.3 3.3-1 4.5-2M16.5 14.5L19 19c-1.8-.3-3.3-1-4.5-2M12 17v4" stroke-linecap="round"/></svg></span><span class="wd">انشر</span><span class="sub">طلّع التحديث للناس</span></button>
+    </div>
+    <div class="foot">الملكية عند حسن وحده · كل تغيير ينسجّل</div>
+  </section>
+
+  <section id="add1" class="screen">
+    <button class="back" onclick="go('home')">رجوع</button>
+    <div class="step">خطوة ١ من ٣</div>
+    <div class="q">أي لعبة؟</div>
+    <div class="qs">اضغط صورة اللعبة</div>
+    <div id="gameCards"></div>
+    <button class="ghost" onclick="newGame()">لعبة ثانية مو بالقائمة</button>
+  </section>
+
+  <section id="add2" class="screen">
+    <button class="back" onclick="go('add1')">رجوع</button>
+    <div class="step">خطوة ٢ من ٣</div>
+    <div class="q">أي صورة؟</div>
+    <div class="qs">اضغط الصورة اللي تعجبك</div>
+    <div id="imgCards"></div>
+    <button class="ok" id="toAdd3" disabled onclick="go('add3')">التالي</button>
+  </section>
+
+  <section id="add3" class="screen">
+    <button class="back" onclick="go('add2')">رجوع</button>
+    <div class="step">خطوة ٣ من ٣</div>
+    <div class="q">اللعبة وين وصلت؟</div>
+    <div class="qs">اختر زرًا واحدًا</div>
+    <button class="stbtn" data-st="قيد الترجمة" onclick="pickStatus(this)"><span class="dot d-work"></span><span>بعدنا نشتغل عليها<small>التعريب ما خلص بعد</small></span></button>
+    <button class="stbtn" data-st="جاهز للنشر" onclick="pickStatus(this)"><span class="dot d-ready"></span><span>خلصت، جاهزة<small>التعريب كامل وينتظر النشر</small></span></button>
+    <button class="stbtn" data-st="منشور" onclick="pickStatus(this)"><span class="dot d-live"></span><span>منشورة للناس<small>الناس تقدر تنزّلها هسة</small></span></button>
+    <label class="f">رابط التحميل (إذا موجود)</label>
+    <input type="text" id="dlLink" placeholder="الصق الرابط هنا">
+    <button class="ok" id="toPrev" disabled onclick="showPreview()">شوفها قبل ما تخلص</button>
+  </section>
+
+  <section id="addPrev" class="screen">
+    <button class="back" onclick="go('add3')">رجوع</button>
+    <div class="q">هيج راح تطلع بالموقع</div>
+    <div class="qs">إذا عجبتك اضغط «تمام»</div>
+    <div class="preview" id="prevBox"></div>
+    <button class="ok" onclick="finishAdd()">تمام</button>
+  </section>
+
+  <section id="words1" class="screen">
+    <button class="back" onclick="go('home')">رجوع</button>
+    <div class="q">أي لعبة تريد تعدّل كلامها؟</div>
+    <div class="qs">اضغط صورتها</div>
+    <div id="wordCards"></div>
+  </section>
+
+  <section id="words2" class="screen">
+    <button class="back" onclick="go('words1')">رجوع</button>
+    <div class="q" id="wordsTitle">عدّل الكلام</div>
+    <div class="qs">اكتب الكلام الجديد، وبعدين اضغط «احفظ»</div>
+    <textarea id="wordsText"></textarea>
+    <button class="ok" onclick="saveWords()">احفظ</button>
+  </section>
+
+  <section id="people" class="screen">
+    <button class="back" onclick="go('home')">رجوع</button>
+    <div class="q">الأشخاص</div>
+    <div class="qs">هذوله يشتغلون ويانا. تقدر تضيف أو تشيل</div>
+    <div id="peopleList"></div>
+    <button class="ok" onclick="go('addPerson')">أضف شخصًا</button>
+  </section>
+
+  <section id="addPerson" class="screen">
+    <button class="back" onclick="go('people')">رجوع</button>
+    <div class="q">اسم الشخص؟</div>
+    <div class="qs">اكتب اسمه، واختر شنو يقدر يسوي</div>
+    <input type="text" id="pName" placeholder="مثال: علي">
+    <label class="f">شنو يقدر يسوي؟</label>
+    <div class="row">
+      <button data-role="مطوّر كامل" onclick="pickRole(this)">كلشي</button>
+      <button data-role="محرّر كلام" onclick="pickRole(this)">كلام بس</button>
+      <button data-role="مشاهد" onclick="pickRole(this)">يشوف بس</button>
+    </div>
+    <button class="ok" id="savePersonBtn" disabled onclick="savePerson()">تمام</button>
+  </section>
+
+  <section id="publish" class="screen">
+    <button class="back" onclick="go('home')">رجوع</button>
+    <div class="q">انشر التحديث؟</div>
+    <div class="qs">راح يطلع كلشي عدّلته بالموقع للناس</div>
+    <div id="pubSummary"></div>
+    <button class="ok" onclick="go('pubConfirm')">انشر هسة</button>
+  </section>
+
+  <section id="pubConfirm" class="screen">
+    <div class="q">متأكد؟</div>
+    <div class="qs">اضغط «إي» حتى يننشر، أو «لا» حتى ترجع</div>
+    <div class="yesno">
+      <button class="yn-yes" onclick="doPublish()">إي</button>
+      <button class="yn-no" onclick="go('publish')">لا</button>
+    </div>
+  </section>
+
+  <section id="done" class="screen">
+    <div class="done">
+      <div class="ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 12.5l5 5L19.5 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2 id="doneTitle">خلصنا</h2>
+      <p id="doneText"></p>
+      <button class="ok" onclick="go('home')">ارجع للبداية</button>
+    </div>
+  </section>
+</div>
+
+<script>
+var GAMES=[
+ {id:'gta-lcs',title:'GTA: Liberty City Stories',platform:'أندرويد',img:'img/lcs.jpg',status:'منشور',desc:'تعريب كامل: قوائم وحوارات ومهام، بخط عربي متصل وترتيب أسطر صحيح.'},
+ {id:'hitman',title:'Hitman: Absolution',platform:'أندرويد',img:'img/hitman.jpg',status:'قيد الترجمة',desc:'تعريب كامل قيد الإنهاء: نصوص وخط وقوائم وإنجازات.'},
+ {id:'gow-chains',title:'God of War: Chains of Olympus',platform:'PSP',img:'img/chains.jpg',status:'جاهز للنشر',desc:'تعريب كامل مع تطبيق تركيب الرقعة، على نسخة PSN.'},
+ {id:'silent-hill',title:'Silent Hill: Downpour',platform:'PS3',img:'img/silent-hill.jpg',status:'قيد الترجمة',desc:'مطر سايلنت هيل يهطل بالعربية. نعمل على تعريب النسخة الأوروبية على جهاز PS3 الحقيقي.'},
+ {id:'ctw',title:'GTA: Chinatown Wars',platform:'أندرويد',img:'img/ctw.jpg',status:'منشور',desc:'تعريب كامل للعبة الصين: قوائم وحوارات ورسائل.'}
+];
+var PEOPLE=[{name:'حسن',role:'المالك'},{name:'أحمد',role:'محرّر كلام'}];
+var draft={game:null,img:null,status:null};
+var editGame=null,newRole=null,changes=[];
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+  if(id==='publish') renderPub();
+}
+function cardHTML(g,onclick){
+  return '<button class="card" onclick="'+onclick+'"><img src="'+g.img+'" alt=""><div class="t">'+g.title+'</div><div class="p">'+g.platform+' · <b>'+g.status+'</b></div></button>';
+}
+function renderGames(){
+  document.getElementById('gameCards').innerHTML=GAMES.map(function(g){return cardHTML(g,"pickGame('"+g.id+"')")}).join('');
+  document.getElementById('wordCards').innerHTML=GAMES.map(function(g){return cardHTML(g,"pickWords('"+g.id+"')")}).join('');
+  document.getElementById('imgCards').innerHTML=GAMES.map(function(g){
+    return '<button class="card" data-img="'+g.img+'" onclick="pickImg(this)"><img src="'+g.img+'" alt=""><div class="t">'+g.title+'</div></button>';
+  }).join('');
+}
+function pickGame(id){
+  draft.game=GAMES.filter(function(g){return g.id===id})[0];
+  draft.img=draft.game.img;
+  go('add2');
+  document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.toggle('sel',c.dataset.img===draft.img)});
+  document.getElementById('toAdd3').disabled=false;
+}
+function newGame(){
+  var name=prompt('شنو اسم اللعبة؟'); if(!name) return;
+  var g={id:'g'+Date.now(),title:name,platform:'',img:'img/lcs.jpg',status:'قيد الترجمة',desc:''};
+  GAMES.push(g); renderGames(); pickGame(g.id);
+}
+function pickImg(el){
+  draft.img=el.dataset.img;
+  document.querySelectorAll('#imgCards .card').forEach(function(c){c.classList.remove('sel')});
+  el.classList.add('sel'); document.getElementById('toAdd3').disabled=false;
+}
+function pickStatus(el){
+  draft.status=el.dataset.st;
+  document.querySelectorAll('.stbtn').forEach(function(b){b.classList.remove('sel')});
+  el.classList.add('sel'); document.getElementById('toPrev').disabled=false;
+}
+function showPreview(){
+  var g=draft.game,parts=g.title.split(':');
+  var tt=parts.length>1?parts[0]+': <span>'+parts.slice(1).join(':')+'</span>':g.title;
+  document.getElementById('prevBox').innerHTML='<img src="'+draft.img+'" alt=""><div class="bd"><div class="tt">'+tt+'</div><div class="ds">'+(g.desc||'تعريب عربي كامل من فريق مجد للتعريب.')+'</div><span class="badge">'+draft.status+'</span> <span class="badge dim">'+g.platform+'</span></div>';
+  go('addPrev');
+}
+function finishAdd(){
+  draft.game.img=draft.img; draft.game.status=draft.status;
+  draft.game.download_url=document.getElementById('dlLink').value;
+  changes.push('أضفت/حدّثت لعبة: '+draft.game.title+' ('+draft.status+')');
+  renderGames();
+  done('خلصنا','لعبة «'+draft.game.title+'» صارت جاهزة. اضغط «انشر» من البداية حتى تطلع للناس.');
+}
+function pickWords(id){
+  editGame=GAMES.filter(function(g){return g.id===id})[0];
+  document.getElementById('wordsTitle').textContent=editGame.title;
+  document.getElementById('wordsText').value=editGame.desc;
+  go('words2');
+}
+function saveWords(){
+  editGame.desc=document.getElementById('wordsText').value;
+  changes.push('عدّلت كلام: '+editGame.title);
+  done('انحفظ','كلام «'+editGame.title+'» تغيّر. اضغط «انشر» من البداية حتى يطلع للناس.');
+}
+function renderPeople(){
+  document.getElementById('peopleList').innerHTML=PEOPLE.map(function(p,i){
+    var roles=['مطوّر كامل','محرّر كلام','مشاهد'];
+    var btns=p.role==='المالك'?'':'<div class="row">'+roles.map(function(r){
+      return '<button class="'+(p.role===r?'sel':'')+'" onclick="setRole('+i+',\''+r+'\')">'+(r==='مطوّر كامل'?'كلشي':r==='محرّر كلام'?'كلام بس':'يشوف بس')+'</button>';
+    }).join('')+'<button class="r-del" onclick="delPerson('+i+')">شيله</button></div>';
+    return '<div class="person"><div class="nm">'+p.name+'</div><div class="rl">'+p.role+'</div>'+btns+'</div>';
+  }).join('');
+}
+function setRole(i,r){PEOPLE[i].role=r;changes.push('غيّرت صلاحية '+PEOPLE[i].name+' إلى: '+r);renderPeople();}
+function delPerson(i){
+  if(!confirm('متأكد تشيل '+PEOPLE[i].name+'؟')) return;
+  changes.push('شلت شخصًا: '+PEOPLE[i].name); PEOPLE.splice(i,1); renderPeople();
+}
+function pickRole(el){
+  newRole=el.dataset.role;
+  document.querySelectorAll('#addPerson .row button').forEach(function(b){b.classList.remove('sel')});
+  el.classList.add('sel'); checkPerson();
+}
+function checkPerson(){document.getElementById('savePersonBtn').disabled=!(document.getElementById('pName').value.trim()&&newRole);}
+document.getElementById('pName').addEventListener('input',checkPerson);
+function savePerson(){
+  var n=document.getElementById('pName').value.trim();
+  PEOPLE.push({name:n,role:newRole});
+  changes.push('أضفت شخصًا: '+n+' ('+newRole+')');
+  document.getElementById('pName').value=''; newRole=null; renderPeople();
+  done('خلصنا','«'+n+'» صار ويانا. اضغط «انشر» من البداية حتى تتثبت الصلاحية.');
+}
+function renderPub(){
+  var el=document.getElementById('pubSummary');
+  el.innerHTML=changes.length?'<div class="summary">راح يننشر:<br><b>'+changes.join('<br>')+'</b></div>':'<div class="summary">ماكو شي جديد للنشر هسة</div>';
+}
+function doPublish(){
+  var data={projects:GAMES.map(function(g){return{id:g.id,title:g.title,platform:g.platform,status:g.status,description:g.desc,image:g.img,download_url:g.download_url||''}}),people:PEOPLE};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='majd-data.json';a.click();
+  changes=[];
+  done('اننشر','التحديث طلع. الموقع راح يبين الجديد للناس.');
+}
+function done(t,x){document.getElementById('doneTitle').textContent=t;document.getElementById('doneText').textContent=x;go('done');}
+renderGames(); renderPeople();
+</script>
+</body>
+</html>
