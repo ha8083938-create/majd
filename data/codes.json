@@ -87,6 +87,17 @@
       "used": false,
       "device": "",
       "revoked": false
+    },
+    {
+      "id": "c1797280262666",
+      "person": "أحمد",
+      "role": "محرّر محتوى",
+      "salt": "16kfssco",
+      "hash": "cd1727f1d844dae4e4fa5d6bf1c1cbb24b8bf2518547f333ad28366f6c960d76",
+      "expires": 1797282062666,
+      "used": false,
+      "device": "",
+      "revoked": false
     }
   ]
 }
