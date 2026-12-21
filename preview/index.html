@@ -6,6 +6,7 @@
 <title>مجد للتعريب — مكتبة التعريبات العربية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{--bg:#FBF9F4;--surface:#FFFFFF;--surface2:#F6F1E7;--ink:#1C2027;--muted:#6E6A5E;--line:#E9E1CF;--accent:#B8912A;--accent2:#8F6F1C;--green:#0E7A5F;--soft:#F3EDDD;--radius:16px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -49,7 +50,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(251,249,244,.94);backdro
 .feat .dots i.on{background:var(--accent)}
 .pchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .pchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
-.pchip svg,.pchip img{width:17px;height:17px}
+.pchip svg,.pchip img{width:17px;height:17px}.pchip i{font-size:17px}
 .pchip:hover{border-color:var(--green);color:var(--green)}
 section.blk{padding:32px 0 6px}
 .shead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -76,7 +77,7 @@ section.blk{padding:32px 0 6px}
 .platcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 14px;text-align:center;cursor:pointer;transition:.15s}
 .platcard:hover{border-color:var(--green);transform:translateY(-2px)}
 .platcard .ic{color:var(--green);display:flex;justify-content:center}
-.platcard .ic svg,.platcard .ic img{width:34px;height:34px}
+.platcard .ic svg,.platcard .ic img{width:34px;height:34px}.platcard .ic i{font-size:34px}
 .platcard b{font-family:'Cairo';display:block;font-size:16px;margin-top:6px}
 .platcard span{color:var(--muted);font-size:12.5px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -265,9 +266,9 @@ ICONS.pc='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v
 ICONS.cube='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7z"/><path d="M15.5 9.5A4.5 4.5 0 1 0 16 15h-3.5"/></svg>';
 ICONS.phone='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 3c-1.2 1.5 1.2 2.3 0 3.8M12.5 3c-1.2 1.5 1.2 2.3 0 3.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M6 9h11v5.5A4.5 4.5 0 0 1 12.5 19h-2A4.5 4.5 0 0 1 6 14.5zM17 10h1.2a2.3 2.3 0 0 1 0 4.6H17zM4 21.5h15v1.5H4z"/></svg>';
 
-var BRAND={ps:'playstation',xbox:'xbox',android:'android',pc:'windows',cube:'nintendogamecube',phone:'openjdk'};
+var BRAND={ps:'fa-playstation',xbox:'fa-xbox',android:'fa-android',pc:'fa-windows',phone:'fa-java'};
 function icon(n){
- if(BRAND[n])return '<img src="https://cdn.simpleicons.org/'+BRAND[n]+'/0E7A5F" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=ICONS.pad">';
+ if(BRAND[n])return '<i class="fa-brands '+BRAND[n]+'"></i>';
  return ICONS[n]||ICONS.pad;
 }
 
