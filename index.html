@@ -1494,7 +1494,7 @@
           var grid=document.getElementById('projGrid');
           if(grid&&data.projects&&data.projects.length){grid.innerHTML=data.projects.map(card).join('');}
           var s=data.site||{};
-          if(s.telegram){document.querySelectorAll('a[href*="t.me/RDR_Ar"]').forEach(function(a){a.href=s.telegram;});}
+          if(s.telegram){document.querySelectorAll('a[href*="t.me/MajdArabization"]').forEach(function(a){a.href=s.telegram;});}
           var gow=(data.projects||[]).find(function(p){return p.id==='gow-chains';});
           if(gow&&gow.download_url){
             var btn=document.getElementById('chainsDownloadBtn'),lbl=document.getElementById('chainsDownloadLabel'),note=document.getElementById('chainsDownloadNote');
