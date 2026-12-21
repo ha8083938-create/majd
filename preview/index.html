@@ -145,6 +145,11 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 .reqcard .rv button.on{background:var(--emerald);color:#fff}
 .reqcard h3{font-size:16.5px;margin:0 0 3px}
 .reqcard p{color:var(--muted);font-size:13px;margin:0}
+@media(max-width:820px){.hnav .btn{display:none}.logo span{font-size:16px!important}}
+.pmenu{background:#FFFFFF!important}
+.reqcard .rv button.on{background:#0E7A5F!important;color:#fff!important;border-color:#0E7A5F}
+@media(max-width:640px){.frow2{grid-template-columns:1fr!important}}
+#viewLibrary .wrap,#viewRequests .wrap{padding-top:26px}
 </style>
 </head>
 <body>
@@ -191,7 +196,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 
 </main>
 
-<main id="viewLibrary" class="hidden"><div class="wrap"><section class="blk" id="library"><div class="shead"><div><h2 id="libTitle">المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
+<main id="viewLibrary" class="hidden"><div class="wrap gpage"><section class="blk" id="library"><div class="shead"><div><h2 id="libTitle">المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
 <div class="filters" id="filters"></div>
 <p class="count" id="libCount"></p>
 <div class="grid" id="libGrid"></div></section>
