@@ -49,7 +49,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(251,249,244,.94);backdro
 .feat .dots i.on{background:var(--accent)}
 .pchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .pchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
-.pchip svg{width:17px;height:17px}
+.pchip svg,.pchip img{width:17px;height:17px}
 .pchip:hover{border-color:var(--green);color:var(--green)}
 section.blk{padding:32px 0 6px}
 .shead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -76,7 +76,7 @@ section.blk{padding:32px 0 6px}
 .platcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 14px;text-align:center;cursor:pointer;transition:.15s}
 .platcard:hover{border-color:var(--green);transform:translateY(-2px)}
 .platcard .ic{color:var(--green);display:flex;justify-content:center}
-.platcard .ic svg{width:34px;height:34px}
+.platcard .ic svg,.platcard .ic img{width:34px;height:34px}
 .platcard b{font-family:'Cairo';display:block;font-size:16px;margin-top:6px}
 .platcard span{color:var(--muted);font-size:12.5px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 <div class="searchbar"><input id="heroQ" type="search" placeholder="هل لعبتك معربة؟ اكتب اسمها…" onkeydown="if(event.key==='Enter')heroSearch()"><button class="btn" onclick="heroSearch()">ابحث</button></div>
 <div class="stats">
 <div class="stat"><b id="stGames">96</b><span>لعبة بالمكتبة</span></div>
-<div class="stat"><b id="stPub">94</b><span>تعريب منشور</span></div>
+<div class="stat"><b id="stPub">93</b><span>تعريب منشور</span></div>
 <div class="stat"><b id="stPlats">9</b><span>منصات</span></div>
 <div class="stat"><b>مجاني</b><span>دائمًا</span></div>
 </div>
@@ -264,7 +264,13 @@ ICONS.android='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 5.5 5.
 ICONS.pc='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>';
 ICONS.cube='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7z"/><path d="M15.5 9.5A4.5 4.5 0 1 0 16 15h-3.5"/></svg>';
 ICONS.phone='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 3c-1.2 1.5 1.2 2.3 0 3.8M12.5 3c-1.2 1.5 1.2 2.3 0 3.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M6 9h11v5.5A4.5 4.5 0 0 1 12.5 19h-2A4.5 4.5 0 0 1 6 14.5zM17 10h1.2a2.3 2.3 0 0 1 0 4.6H17zM4 21.5h15v1.5H4z"/></svg>';
-function icon(n){return ICONS[n]||ICONS.pad}
+
+var BRAND={ps:'playstation',xbox:'xbox',android:'android',pc:'windows',cube:'nintendogamecube',phone:'openjdk'};
+function icon(n){
+ if(BRAND[n])return '<img src="https://cdn.simpleicons.org/'+BRAND[n]+'/0E7A5F" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=ICONS.pad">';
+ return ICONS[n]||ICONS.pad;
+}
+
 
 var PLATS=[['Android','android','أندرويد'],['PC','pc','كمبيوتر'],['PS4','ps','بلايستيشن 4'],['PS3','ps','بلايستيشن 3'],['PS2','ps','بلايستيشن 2'],['PSP','ps','PSP'],['Xbox 360','xbox','إكس بوكس 360'],['GameCube','cube','غيم كيوب'],['J2ME','phone','جوال كلاسيكي']];
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
