@@ -303,7 +303,7 @@ function loadComments(id){
  if(fsOn()){DB.collection('comments').where('gameId','==',id).where('status','==','approved').orderBy('ts','desc').limit(50).get().then(function(snap){
   if(snap.empty){box.innerHTML='<p style="color:var(--muted)">لا تعليقات بعد — كن أول من يعلّق.</p>';return}
   box.innerHTML=snap.docs.map(function(d){var c=d.data();return '<div class="comment"><span class="who">'+esc(c.name)+'</span><p>'+esc(c.text)+'</p></div>'}).join('');
- }).catch(function(){})}
+ }).catch(function(){})}}
 function openGame(id){
  var g=GAMES.filter(function(x){return x.id===id})[0];if(!g)return;
  var src=coverOf(g);
