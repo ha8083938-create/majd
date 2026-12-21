@@ -152,6 +152,7 @@ ol.steps2 li{margin:6px 0}
 <section class="shelf"><div class="shelfhead"><div><h2>أحدث المنشورات</h2><p>آخر ما وصل من قناة الفريق ومدونته</p></div><a href="#library" onclick="setFilter('all')">المكتبة كاملة ←</a></div><div class="row" id="shelfNew"></div></section>
 <section class="shelf"><div class="shelfhead"><div><h2>رف PS4</h2><p>نسخ بلايستيشن 4 المعربة</p></div><a href="#library" onclick="setFilter('PS4')">كل PS4 ←</a></div><div class="row" id="shelfPS4"></div></section>
 <section class="shelf"><div class="shelfhead"><div><h2>رف الموبايل</h2><p>تعريبات أندرويد جاهزة على هاتفك</p></div><a href="#library" onclick="setFilter('Android')">كل الموبايل ←</a></div><div class="row" id="shelfMob"></div></section>
+<section class="shelf"><div class="shelfhead"><div><h2>رف الكلاسيكيات</h2><p>PS2 وPS3 وPSP وXbox 360 وجوال كلاسيكي — ألعاب الزمن الجميل بالعربية</p></div><a href="#library" onclick="setFilter('PS2')">كل الكلاسيكيات ←</a></div><div class="row" id="shelfClassic"></div></section>
 <section class="shelf"><div class="shelfhead"><div><h2>قيد الإطلاق والترجمة</h2><p>مشاريع الفريق الجارية بحالاتها الحقيقية — لا «متاح» قبل فحص الجهاز وحكم الفريق</p></div></div><div class="row" id="shelfSoon"></div></section>
 </div>
 
@@ -245,13 +246,14 @@ function renderShelves(){
  shelf('shelfNew',news);
  shelf('shelfPS4',GAMES.filter(function(g){return g.plats.indexOf('PS4')>-1}));
  shelf('shelfMob',GAMES.filter(function(g){return g.plats.indexOf('Android')>-1}));
+ shelf('shelfClassic',GAMES.filter(function(g){return ['PS2','PS3','PSP','Xbox 360','GameCube','J2ME'].some(function(p){return g.plats.indexOf(p)>-1})}));
  shelf('shelfSoon',GAMES.filter(function(g){return g.status!=='available'}));
 }
 function renderSpot(){
  var g=byId('katawa');
  document.getElementById('spot').innerHTML='<div class="art">'+coverImg(g)+'</div><div class="info"><div class="kicker">وصل من قناة الفريق</div><h2 style="font-size:26px">Katawa Shoujo — تعريب كامل بمنصتين</h2><p style="color:#c7d5e4">تعريب كامل للحوارات والقوائم والنصوص بعربية عبد الرحمن: نسخة كمبيوتر بمثبّت مباشر، وبورت أندرويد بالتعريب مدمجًا. بالمكتبة الجديدة صار له صفحة رسمية واحدة بكل روابطه وحقوقه.</p><div class="tags"><span class="tag green">مكتمل</span><span class="tag">PC + Android</span><span class="tag">المعرّب: عبد الرحمن</span></div><div style="margin-top:14px"><button class="btn" onclick="openGame(\'katawa\')">افتح صفحة اللعبة</button></div></div>';
 }
-var FILTERS=[['all','الكل'],['available','متاح الآن'],['soon','قيد الإطلاق'],['Android','Android'],['PC','PC'],['PSP','PSP'],['PS3','PS3'],['PS4','PS4']];
+var FILTERS=[['all','الكل'],['available','متاح الآن'],['soon','قيد الإطلاق'],['Android','Android'],['PC','PC'],['PS4','PS4'],['PS3','PS3'],['PS2','PS2'],['PSP','PSP'],['Xbox 360','Xbox 360'],['GameCube','GameCube'],['J2ME','J2ME']];
 function renderFilters(){
  document.getElementById('filters').innerHTML=FILTERS.map(function(f){return '<button class="fbtn'+(FILTER===f[0]?' on':'')+'" onclick="setFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join('')+'<input id="libQ" type="search" placeholder="ابحث بالاسم أو المعرّب…" value="'+QUERY+'" oninput="QUERY=this.value;renderLib()">';
 }
