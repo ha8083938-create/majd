@@ -130,6 +130,21 @@ section.blk{padding:38px 0 10px}
 @media(max-width:820px){.bnav{display:block}.hnav a:not(.btn){display:none}body{padding-bottom:70px}}
 footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;color:var(--muted);font-size:14px;text-align:center}
 .hidden{display:none}
+.pmenu{position:fixed;top:66px;inset-inline-end:12px;z-index:120;width:min(320px,92vw);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(20,30,20,.18);padding:10px;display:none}
+.pmenu.open{display:block}
+.pm-h{font-family:Amiri,serif;font-weight:700;font-size:17px;padding:4px 8px 8px;color:var(--ink)}
+.pm-item{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:none;border:0;border-radius:12px;padding:11px 10px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer}
+.pm-item:hover{background:#F3EDDC}
+.pm-item i{font-size:20px;color:var(--emerald);width:24px;text-align:center}
+.pm-item svg{width:20px;height:20px;color:var(--emerald);flex:none}
+.pm-item span{margin-inline-start:auto;color:var(--muted);font-size:13px;font-weight:500}
+.reqcard{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.reqcard .rv{text-align:center;min-width:64px}
+.reqcard .rv b{font-family:Amiri,serif;font-size:22px;color:var(--emerald);display:block}
+.reqcard .rv button{background:#fff;border:1px solid var(--emerald);color:var(--emerald);border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.reqcard .rv button.on{background:var(--emerald);color:#fff}
+.reqcard h3{font-size:16.5px;margin:0 0 3px}
+.reqcard p{color:var(--muted);font-size:13px;margin:0}
 </style>
 </head>
 <body>
@@ -138,9 +153,10 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 <nav class="hnav">
 <a href="#home" onclick="go('home')">الرئيسية</a>
 <a href="#sections" onclick="go('home','sections')">الأقسام</a>
-<a href="#library" onclick="go('home','library')">المكتبة</a>
+<a href="#library" onclick="go('library')">المكتبة</a>
 <a href="#publish" id="hnavPublish" class="hidden" onclick="go('publish')">لوحة النشر</a>
 <a class="btn" href="https://t.me/MajdArabization" target="_blank" rel="noopener">قناة تيليغرام</a>
+<button class="dots" id="dotsBtn" aria-label="قائمة المنصات" onclick="toggleMenu(event)">⋮</button>
 </nav>
 </div></header>
 <div class="pmenu" id="pmenu"><div class="pm-h">اختر المنصة</div><div id="pmenuList"></div></div>
@@ -165,7 +181,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 </div></div>
 
 <div class="wrap">
-<section class="blk"><div class="shead"><div><h2>أحدث المنشورات</h2><p>آخر ما نزل من تعريبات الفريق</p></div><a href="#library" onclick="go('home','library')">كل المكتبة ←</a></div><div class="row" id="shelfNew"></div></section>
+<section class="blk"><div class="shead"><div><h2>أحدث المنشورات</h2><p>آخر ما نزل من تعريبات الفريق</p></div><a href="#library" onclick="go('library')">كل المكتبة ←</a></div><div class="row" id="shelfNew"></div></section>
 
 <section class="blk" id="sections"><div class="shead"><div><h2>أقسام المنصات</h2><p>اختر منصتك وتصفح تعريباتها</p></div></div><div class="platgrid" id="platGrid"></div></section>
 
@@ -173,14 +189,28 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 
 <section class="blk"><div class="shead"><div><h2>قيد العمل</h2><p>مشاريع جارية لم تُنشر بعد</p></div></div><div class="row" id="shelfSoon"></div></section>
 
-<section class="blk" id="library"><div class="shead"><div><h2 id="libTitle">المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
+</main>
+
+<main id="viewLibrary" class="hidden"><div class="wrap"><section class="blk" id="library"><div class="shead"><div><h2 id="libTitle">المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
 <div class="filters" id="filters"></div>
 <p class="count" id="libCount"></p>
 <div class="grid" id="libGrid"></div></section>
 </div>
-</main>
+</div></main>
 
 <main id="viewGame" class="hidden"><div class="wrap gpage" id="gamePage"></div></main>
+
+<main id="viewRequests" class="hidden"><div class="wrap gpage">
+<div class="shead"><div><h2>طلبات التعريب</h2><p>اطلب لعبة تريدها معربة، وصوّت للطلبات اللي تعجبك — الأكثر طلبًا يتصدّر شغل الفريق</p></div></div>
+<div class="formcard">
+<div class="frow"><label>اسم اللعبة *</label><input id="rqGame" placeholder="مثال: The Witcher 3"></div>
+<div class="frow2"><div class="frow"><label>المنصة</label><select id="rqPlat"></select></div><div class="frow"><label>اسمك (اختياري)</label><input id="rqName" placeholder="اسمك أو يوزرك"></div></div>
+<div class="frow"><label>ليش تريدها؟ (اختياري)</label><input id="rqWhy" placeholder="سبب قصير"></div>
+<button class="btn" onclick="sendRequest()">أرسل الطلب</button>
+<p class="note" id="rqMsg"></p>
+</div>
+<div id="reqList" style="margin-top:20px"></div>
+</div></main>
 
 <main id="viewPublish" class="hidden"><div class="wrap gpage">
 <div class="shead"><div><h2>لوحة النشر — للمشرفين</h2><p>انشر التعريب بالموقع أولًا، ثم انسخ منشور القناة الجاهز وانشره بتيليغرام</p></div></div>
@@ -226,7 +256,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 <nav class="bnav"><div class="in">
 <a href="#home" onclick="go('home')" class="on"><span class="ic" data-ic="home"></span>الرئيسية</a>
 <a href="#requests" onclick="go('requests')"><span class="ic" data-ic="req"></span>طلبات التعريب</a>
-<a href="#library" onclick="go('home','library')"><span class="ic" data-ic="book"></span>المكتبة</a>
+<a href="#library" onclick="go('library')"><span class="ic" data-ic="book"></span>المكتبة</a>
 <a href="#publish" id="bnavPublish" class="hidden" onclick="go('publish')"><span class="ic" data-ic="plus"></span>النشر</a>
 <a href="https://t.me/MajdArabization" target="_blank" rel="noopener"><span class="ic" data-ic="plane"></span>القناة</a>
 </div></nav>
@@ -289,8 +319,8 @@ function shelf(id,list){document.getElementById(id).innerHTML=list.map(card).joi
 function byDate(a,b){return (b.date||'').localeCompare(a.date||'')}
 function toggleMenu(e){if(e)e.stopPropagation();var m=document.getElementById('pmenu');m.classList.toggle('open')}
 document.addEventListener('click',function(e){var m=document.getElementById('pmenu');if(m&&m.classList.contains('open')&&!m.contains(e.target))m.classList.remove('open')});
-function goPlatform(pid){document.getElementById('pmenu').classList.remove('open');setFilter(pid);location.hash='library';window.scrollTo(0,0)}
-function renderMenu(){document.getElementById('pmenuList').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1&&g.status==='available'}).length;return '<button class="pm-item" onclick="goPlatform(\''+p[0]+'\')">'+icon(p[1])+p[2]+'<span>'+n+' تعريب</span></button>'}).join('')}
+function goPlatform(pid){document.getElementById('pmenu').classList.remove('open');setFilter(pid);go('library')}
+function renderMenu(){document.getElementById('pmenuList').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1}).length;return '<button class="pm-item" onclick="goPlatform(\''+p[0]+'\')">'+icon(p[1])+p[2]+'<span>'+n+' تعريب</span></button>'}).join('')}
 var REQ_SEED=[{game:'Red Dead Redemption 2',plat:'pc',by:'طلبات الجمهور',why:'أكثر لعبة مطلوبة من المتابعين',votes:0},{game:'The Witcher 3: Wild Hunt',plat:'pc',by:'طلبات الجمهور',why:'قصة طويلة تستاهل عربي كامل',votes:0},{game:'God of War Ragnarök',plat:'ps4',by:'طلبات الجمهور',why:'تكملة سلسلة محبوبة',votes:0}];
 function loadReqs(){try{var r=JSON.parse(localStorage.getItem('majd_reqs')||'null');if(r&&r.length)return r}catch(e){} return JSON.parse(JSON.stringify(REQ_SEED))}
 function saveReqs(r){try{localStorage.setItem('majd_reqs',JSON.stringify(r))}catch(e){}}
@@ -350,6 +380,10 @@ function go(view,anchor){
  document.getElementById('viewHome').classList.toggle('hidden',view!=='home');
  document.getElementById('viewGame').classList.toggle('hidden',view!=='game');
  document.getElementById('viewPublish').classList.toggle('hidden',view!=='publish');
+ document.getElementById('viewRequests').classList.toggle('hidden',view!=='requests');
+ document.getElementById('viewLibrary').classList.toggle('hidden',view!=='library');
+ if(view==='requests')renderReqs();
+ if(view==='library')renderLib();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
 function commentsOf(id){try{return JSON.parse(localStorage.getItem('majd_comments_'+id)||'[]')}catch(e){return []}}
