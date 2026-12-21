@@ -143,6 +143,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 <a class="btn" href="https://t.me/MajdArabization" target="_blank" rel="noopener">قناة تيليغرام</a>
 </nav>
 </div></header>
+<div class="pmenu" id="pmenu"><div class="pm-h">اختر المنصة</div><div id="pmenuList"></div></div>
 
 <main id="viewHome">
 <div class="hero"><div class="pattern"></div>
@@ -168,11 +169,11 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 
 <section class="blk" id="sections"><div class="shead"><div><h2>أقسام المنصات</h2><p>اختر منصتك وتصفح تعريباتها</p></div></div><div class="platgrid" id="platGrid"></div></section>
 
-<div id="platShelves"></div>
+
 
 <section class="blk"><div class="shead"><div><h2>قيد العمل</h2><p>مشاريع جارية لم تُنشر بعد</p></div></div><div class="row" id="shelfSoon"></div></section>
 
-<section class="blk" id="library"><div class="shead"><div><h2>المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
+<section class="blk" id="library"><div class="shead"><div><h2 id="libTitle">المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
 <div class="filters" id="filters"></div>
 <p class="count" id="libCount"></p>
 <div class="grid" id="libGrid"></div></section>
@@ -286,6 +287,10 @@ function card(g){
 }
 function shelf(id,list){document.getElementById(id).innerHTML=list.map(card).join('')}
 function byDate(a,b){return (b.date||'').localeCompare(a.date||'')}
+function toggleMenu(e){if(e)e.stopPropagation();var m=document.getElementById('pmenu');m.classList.toggle('open')}
+document.addEventListener('click',function(e){var m=document.getElementById('pmenu');if(m&&m.classList.contains('open')&&!m.contains(e.target))m.classList.remove('open')});
+function goPlatform(pid){document.getElementById('pmenu').classList.remove('open');setFilter(pid);location.hash='library';window.scrollTo(0,0)}
+function renderMenu(){document.getElementById('pmenuList').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1&&g.status==='available'}).length;return '<button class="pm-item" onclick="goPlatform(\''+p[0]+'\')">'+icon(p[1])+p[2]+'<span>'+n+' تعريب</span></button>'}).join('')}
 function renderHome(){
  var avail=GAMES.filter(function(g){return g.status==='available'});
  document.getElementById('stGames').textContent=GAMES.length;
@@ -295,11 +300,7 @@ function renderHome(){
 
  shelf('shelfNew',avail.slice().sort(byDate).slice(0,14));
  document.getElementById('platGrid').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1}).length;return '<div class="platcard" onclick="setFilter(\''+p[0]+'\')"><div class="ic">'+icon(p[1])+'</div><b>'+p[2]+'</b><span>'+n+' تعريب</span></div>'}).join('');
- document.getElementById('platShelves').innerHTML=PLATS.map(function(p){
-  var list=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1&&g.status==='available'});
-  if(!list.length)return '';
-  return '<section class="blk"><div class="shead"><div><h2>'+p[1]+' قسم '+p[2]+'</h2><p>'+list.length+' تعريب منشور</p></div><a href="#library" onclick="setFilter(\''+p[0]+'\')">كل القسم ←</a></div><div class="row">'+list.map(card).join('')+'</div></section>';
- }).join('');
+ renderMenu();
  shelf('shelfSoon',GAMES.filter(function(g){return g.status!=='available'}));
  renderFilters();renderLib();
 }
@@ -316,6 +317,7 @@ function match(g){
 }
 function renderLib(){
  var list=GAMES.filter(match);
+ var lt=document.getElementById('libTitle');if(lt){var pp=PLATS.filter(function(p){return p[0]===FILTER})[0];lt.textContent=pp?('تعريبات '+pp[2]):'المكتبة الكاملة'}
  document.getElementById('libGrid').innerHTML=list.map(card).join('')||'<p class="count">لا نتائج مطابقة — جرّب كلمة ثانية، أو اسأل مساعد مجد.</p>';
  document.getElementById('libCount').textContent='يعرض '+list.length+' من '+GAMES.length+' لعبة';
 }
