@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 
 <nav class="bnav"><div class="in">
 <a href="#home" onclick="go('home')" class="on"><span class="ic" data-ic="home"></span>الرئيسية</a>
-<a href="#sections" onclick="go('home','sections')"><span class="ic" data-ic="grid"></span>المنصات</a>
+<a href="#requests" onclick="go('requests')"><span class="ic" data-ic="req"></span>طلبات التعريب</a>
 <a href="#library" onclick="go('home','library')"><span class="ic" data-ic="book"></span>المكتبة</a>
 <a href="#publish" id="bnavPublish" class="hidden" onclick="go('publish')"><span class="ic" data-ic="plus"></span>النشر</a>
 <a href="https://t.me/MajdArabization" target="_blank" rel="noopener"><span class="ic" data-ic="plane"></span>القناة</a>
@@ -291,6 +291,29 @@ function toggleMenu(e){if(e)e.stopPropagation();var m=document.getElementById('p
 document.addEventListener('click',function(e){var m=document.getElementById('pmenu');if(m&&m.classList.contains('open')&&!m.contains(e.target))m.classList.remove('open')});
 function goPlatform(pid){document.getElementById('pmenu').classList.remove('open');setFilter(pid);location.hash='library';window.scrollTo(0,0)}
 function renderMenu(){document.getElementById('pmenuList').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1&&g.status==='available'}).length;return '<button class="pm-item" onclick="goPlatform(\''+p[0]+'\')">'+icon(p[1])+p[2]+'<span>'+n+' تعريب</span></button>'}).join('')}
+var REQ_SEED=[{game:'Red Dead Redemption 2',plat:'pc',by:'طلبات الجمهور',why:'أكثر لعبة مطلوبة من المتابعين',votes:0},{game:'The Witcher 3: Wild Hunt',plat:'pc',by:'طلبات الجمهور',why:'قصة طويلة تستاهل عربي كامل',votes:0},{game:'God of War Ragnarök',plat:'ps4',by:'طلبات الجمهور',why:'تكملة سلسلة محبوبة',votes:0}];
+function loadReqs(){try{var r=JSON.parse(localStorage.getItem('majd_reqs')||'null');if(r&&r.length)return r}catch(e){} return JSON.parse(JSON.stringify(REQ_SEED))}
+function saveReqs(r){try{localStorage.setItem('majd_reqs',JSON.stringify(r))}catch(e){}}
+function votedSet(){try{return JSON.parse(localStorage.getItem('majd_voted')||'[]')}catch(e){return[]}}
+function renderReqs(){
+ var sel=document.getElementById('rqPlat');if(sel&&!sel.options.length)sel.innerHTML=PLATS.map(function(p){return '<option value="'+p[0]+'">'+p[2]+'</option>'}).join('');
+ var reqs=loadReqs().slice().sort(function(a,b){return b.votes-a.votes});var vs=votedSet();
+ document.getElementById('reqList').innerHTML=reqs.map(function(r,i){var p=PLATS.filter(function(x){return x[0]===r.plat})[0];var on=vs.indexOf(r.game)>-1;
+  return '<div class="reqcard"><div class="rv"><b>'+r.votes+'</b><button class="'+(on?'on':'')+'" onclick="voteReq(\''+esc(r.game)+'\')">'+(on?'صوّتت ✓':'صوّت')+'</button></div><div><h3>'+esc(r.game)+'</h3><p>'+(p?p[2]:r.plat)+' · '+(r.by?('طلبها '+esc(r.by)):'')+(r.why?(' — '+esc(r.why)):'')+'</p></div></div>'}).join('')||'<p class="count">لا طلبات بعد — كن أول من يطلب.</p>';
+}
+function voteReq(game){var reqs=loadReqs();var vs=votedSet();var i=vs.indexOf(game);reqs.forEach(function(r){if(r.game===game)r.votes+= i>-1?-1:1});if(i>-1)vs.splice(i,1);else vs.push(game);try{localStorage.setItem('majd_voted',JSON.stringify(vs))}catch(e){}saveReqs(reqs);renderReqs()}
+function sendRequest(){
+ var game=document.getElementById('rqGame').value.trim();var msg=document.getElementById('rqMsg');
+ if(!game){msg.textContent='اكتب اسم اللعبة أولًا.';return}
+ var reqs=loadReqs();
+ if(reqs.some(function(r){return r.game.toLowerCase()===game.toLowerCase()})){msg.textContent='هذه اللعبة مطلوبة أصلًا — صوّت لها بالقائمة تحت.';return}
+ reqs.push({game:game,plat:document.getElementById('rqPlat').value,by:document.getElementById('rqName').value.trim(),why:document.getElementById('rqWhy').value.trim(),votes:1});
+ saveReqs(reqs);
+ if(window._db){window._db.collection('requests').add({game:game,plat:document.getElementById('rqPlat').value,by:document.getElementById('rqName').value.trim(),why:document.getElementById('rqWhy').value.trim(),votes:1,status:'pending',ts:Date.now()}).catch(function(){})}
+ msg.textContent='وصل طلبك — شكرًا! ظهر بالقائمة تحت.';
+ document.getElementById('rqGame').value='';document.getElementById('rqWhy').value='';
+ renderReqs();
+}
 function renderHome(){
  var avail=GAMES.filter(function(g){return g.status==='available'});
  document.getElementById('stGames').textContent=GAMES.length;
