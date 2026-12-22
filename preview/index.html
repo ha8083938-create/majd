@@ -582,7 +582,7 @@ function loadGameDocs(){
  if(!fsOn())return;
  DB.collection('games').get().then(function(snap){
   applyGameDocs(snap.docs.map(function(d){return {id:d.id,data:d.data()}}));
-  renderHome();routeHash();loadGameDocs();
+  renderHome();routeHash();
   if(canMod())renderLibEditList();
  }).catch(function(){/* games فارغة أو تعذّر الجلب: الموقع يكمل بالبيانات الثابتة */});
 }
@@ -706,7 +706,7 @@ function modComment(cid,ok){if(!canMod())return;var ref=DB.collection('comments'
 renderModUI();
 
 document.querySelectorAll('[data-ic]').forEach(function(el){el.innerHTML=icon(el.getAttribute('data-ic'))});
-renderHome();routeHash();
+renderHome();routeHash();loadGameDocs();
 </script>
 </body>
 </html>
