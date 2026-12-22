@@ -236,15 +236,17 @@ header .wrap{padding-inline:20px}
 <main id="viewGame" class="hidden"><div class="wrap gpage" id="gamePage"></div></main>
 
 <main id="viewRequests" class="hidden"><div class="wrap gpage">
-<div class="shead"><div><h2>طلبات التعريب</h2><p>اطلب لعبة تريدها معربة، وصوّت للطلبات اللي تعجبك — الأكثر طلبًا يتصدّر شغل الفريق</p></div></div>
+<div class="shead"><div><h2>اطلب تعريب لعبتك</h2><p>تعريب لعبتك بمقابل مادي — السعر حسب اللعبة: حجمها وكمية نصوصها ومنصتها. أرسل طلبك ويتواصل وياك الفريق للاتفاق على السعر والمدة قبل البدء، ولا دفع قبل الاتفاق.</p></div></div>
 <div class="formcard">
 <div class="frow"><label>اسم اللعبة *</label><input id="rqGame" placeholder="مثال: The Witcher 3"></div>
-<div class="frow2"><div class="frow"><label>المنصة</label><select id="rqPlat"></select></div><div class="frow"><label>اسمك (اختياري)</label><input id="rqName" placeholder="اسمك أو يوزرك"></div></div>
-<div class="frow"><label>ليش تريدها؟ (اختياري)</label><input id="rqWhy" placeholder="سبب قصير"></div>
-<button class="btn" onclick="sendRequest()">أرسل الطلب</button>
+<div class="frow2"><div class="frow"><label>المنصة</label><select id="rqPlat"></select></div><div class="frow"><label>وسيلة التواصل * (تيليغرام / واتساب / بريد)</label><input id="rqContact" placeholder="مثال: @username أو رقم واتساب أو بريدك"></div></div>
+<div class="frow"><label>اسمك (اختياري)</label><input id="rqName" placeholder="اسمك أو يوزرك"></div>
+<div class="frow"><label>تفاصيل إضافية (اختياري)</label><textarea id="rqDetails" rows="3" placeholder="إصدار اللعبة، هل تملك ملفاتها، أي شي يساعدنا نقدّر الشغل"></textarea></div>
+<button class="btn" onclick="sendRequest()">أرسل طلب التعريب</button>
 <p class="note" id="rqMsg"></p>
 </div>
-<div id="reqList" style="margin-top:20px"></div>
+<h3 style="margin-top:26px">طلبات وصلتنا</h3>
+<div id="reqList" style="margin-top:14px"></div>
 </div></main>
 
 <main id="viewPublish" class="hidden"><div class="wrap gpage">
@@ -279,7 +281,9 @@ header .wrap{padding-inline:20px}
 <label>الاسم</label><input id="amName" required>
 <label>الدور</label><select id="amRole"><option value="admin">أدمن — ينشر ويعدّل منشوراته فقط</option><option value="moderator">مشرف — كل الصلاحيات</option><option value="owner">مالك</option></select>
 <button class="btn" type="submit">أضف مشرفًا</button></form>
-<div id="pendingWrap"><h3 style="margin-top:14px">تعليقات بانتظار المراجعة</h3><div id="pendingList"></div></div><h3 style="margin-top:14px">إدارة المنشورات</h3><div id="myPosts"></div><div id="libEditWrap" class="hidden"><h3 style="margin-top:18px">إدارة ألعاب المكتبة</h3>
+<div id="paidReqWrap" class="hidden"><h3 style="margin-top:18px">طلبات التعريب المدفوعة</h3>
+<p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">طلبات الزوار بمقابل مادي — وسيلة التواصل والتفاصيل هنا فقط ولا تظهر للعامة. غيّر الحالة أو احذف الطلب.</p>
+<div id="paidReqList"></div></div><div id="pendingWrap"><h3 style="margin-top:14px">تعليقات بانتظار المراجعة</h3><div id="pendingList"></div></div><h3 style="margin-top:14px">إدارة المنشورات</h3><div id="myPosts"></div><div id="libEditWrap" class="hidden"><h3 style="margin-top:18px">إدارة ألعاب المكتبة</h3>
 <p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">عدّل أي لعبة من ألعاب المكتبة الـ102 — التعديل يظهر لكل الزوار فورًا بلا إعادة نشر، و«إلغاء التعديل» يرجّع الأصل.</p>
 <input id="libEditQ" type="search" placeholder="ابحث عن لعبة بالاسم العربي أو الإنجليزي أو المعرّب…" oninput="renderLibEditList()" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;margin-bottom:10px;background:#fff;color:var(--ink)">
 <div id="libEditList" style="max-height:420px;overflow:auto"></div>
@@ -312,7 +316,7 @@ header .wrap{padding-inline:20px}
 
 <nav class="bnav"><div class="in">
 <a href="#home" data-view="home" onclick="go('home')" class="on"><span class="ic" data-ic="home"></span>الرئيسية</a>
-<a href="#requests" data-view="requests" onclick="go('requests')"><span class="ic" data-ic="req"></span>طلبات التعريب</a>
+<a href="#requests" data-view="requests" onclick="go('requests')"><span class="ic" data-ic="req"></span>اطلب تعريب لعبتك</a>
 <a href="#library" onclick="go('home','library')"><span class="ic" data-ic="book"></span>المكتبة</a>
 <a href="#publish" data-view="publish" id="bnavPublish" class="hidden" onclick="go('publish')"><span class="ic" data-ic="plus"></span>النشر</a>
 <a href="https://t.me/MajdArabization" target="_blank" rel="noopener"><span class="ic" data-ic="plane"></span>القناة</a>
@@ -380,28 +384,76 @@ document.addEventListener('click',function(e){var m=document.getElementById('pme
 function goPlatform(pid){document.getElementById('pmenu').classList.remove('open');setFilter(pid);go('home','library')}
 function platCount(n){return n===0?'لا تعريبات بعد':n===1?'تعريب واحد':n===2?'تعريبان':n<=10?n+' تعريبات':n+' تعريبًا'}
 function renderMenu(){document.getElementById('pmenuList').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1&&g.status==='available'}).length;return '<button class="pm-item" onclick="goPlatform(\''+p[0]+'\')">'+icon(p[1])+p[2]+'<span>'+platCount(n)+'</span></button>'}).join('')+'<p class="pm-note">لعبة بمنصتين تُحسب بكلتيهما</p>'}
-var REQ_SEED=[{game:'Red Dead Redemption 2',plat:'PC',by:'طلبات الجمهور',why:'أكثر لعبة مطلوبة من المتابعين',votes:0},{game:'The Witcher 3: Wild Hunt',plat:'PC',by:'طلبات الجمهور',why:'قصة طويلة تستاهل عربي كامل',votes:0},{game:'God of War Ragnarök',plat:'PS4',by:'طلبات الجمهور',why:'تكملة سلسلة محبوبة',votes:0}];
-function loadReqs(){try{var r=JSON.parse(localStorage.getItem('majd_reqs')||'null');if(r&&r.length)return r}catch(e){} return JSON.parse(JSON.stringify(REQ_SEED))}
-function saveReqs(r){try{localStorage.setItem('majd_reqs',JSON.stringify(r))}catch(e){}}
-function votedSet(){try{return JSON.parse(localStorage.getItem('majd_voted')||'[]')}catch(e){return[]}}
+/* ===== طلبات التعريب المدفوعة (السعر حسب اللعبة) ===== */
+var REQ_STATUSES=['جديد','قيد الاتفاق','قيد العمل','مكتمل','مرفوض'];
+function platLabel(pid){var p=PLATS.filter(function(x){return x[0].toLowerCase()===String(pid||'').toLowerCase()})[0];return p?p[2]:(pid||'')}
+function reqTs(r){return r&&r.ts&&r.ts.toMillis?r.ts.toMillis():(r&&typeof r.ts==='number'?r.ts:0)}
+function renderReqList(reqs){
+ var box=document.getElementById('reqList');if(!box)return;
+ var list=(reqs||[]).slice().sort(function(a,b){return reqTs(b)-reqTs(a)});
+ box.innerHTML=list.map(function(r){
+  return '<div class="reqcard"><div><h3>'+esc(r.game)+'</h3><p>'+esc(platLabel(r.platform))+' · الحالة: '+esc(r.status||'جديد')+'</p></div></div>';
+ }).join('')||'<p class="count">لا طلبات بعد — كن أول من يطلب تعريب لعبته.</p>';
+}
 function renderReqs(){
  var sel=document.getElementById('rqPlat');if(sel&&!sel.options.length)sel.innerHTML=PLATS.map(function(p){return '<option value="'+p[0]+'">'+p[2]+'</option>'}).join('');
- var reqs=loadReqs().slice().sort(function(a,b){return b.votes-a.votes});var vs=votedSet();
- document.getElementById('reqList').innerHTML=reqs.map(function(r,i){var p=PLATS.filter(function(x){return x[0].toLowerCase()===String(r.plat).toLowerCase()})[0];var on=vs.indexOf(r.game)>-1;
-  return '<div class="reqcard"><div class="rv"><b>'+r.votes+'</b><button class="'+(on?'on':'')+'" onclick="voteReq(\''+esc(r.game)+'\')">'+(on?'صوّتت ✓':'صوّت')+'</button></div><div><h3>'+esc(r.game)+'</h3><p>'+(p?p[2]:r.plat)+' · '+(r.by?('طلبها '+esc(r.by)):'')+(r.why?(' — '+esc(r.why)):'')+'</p></div></div>'}).join('')||'<p class="count">لا طلبات بعد — كن أول من يطلب.</p>';
+ if(!fsOn()){renderReqList([]);return}
+ DB.collection('requests_public').orderBy('ts','desc').limit(50).get().then(function(snap){
+  renderReqList(snap.docs.map(function(d){return d.data()}));
+ }).catch(function(){renderReqList([])});
 }
-function voteReq(game){var reqs=loadReqs();var vs=votedSet();var i=vs.indexOf(game);reqs.forEach(function(r){if(r.game===game)r.votes+= i>-1?-1:1});if(i>-1)vs.splice(i,1);else vs.push(game);try{localStorage.setItem('majd_voted',JSON.stringify(vs))}catch(e){}saveReqs(reqs);renderReqs()}
 function sendRequest(){
- var game=document.getElementById('rqGame').value.trim();var msg=document.getElementById('rqMsg');
+ var game=document.getElementById('rqGame').value.trim();
+ var contact=document.getElementById('rqContact').value.trim();
+ var msg=document.getElementById('rqMsg');
  if(!game){msg.textContent='اكتب اسم اللعبة أولًا.';return}
- var reqs=loadReqs();
- if(reqs.some(function(r){return r.game.toLowerCase()===game.toLowerCase()})){msg.textContent='هذه اللعبة مطلوبة أصلًا — صوّت لها بالقائمة تحت.';return}
- reqs.push({game:game,plat:document.getElementById('rqPlat').value,by:document.getElementById('rqName').value.trim(),why:document.getElementById('rqWhy').value.trim(),votes:1});
- saveReqs(reqs);
- if(window._db){window._db.collection('requests').add({game:game,plat:document.getElementById('rqPlat').value,by:document.getElementById('rqName').value.trim(),why:document.getElementById('rqWhy').value.trim(),votes:1,status:'pending',ts:Date.now()}).catch(function(){})}
- msg.textContent='وصل طلبك — شكرًا! ظهر بالقائمة تحت.';
- document.getElementById('rqGame').value='';document.getElementById('rqWhy').value='';
- renderReqs();
+ if(!contact){msg.textContent='اكتب وسيلة تواصل (تيليغرام أو واتساب أو بريد) حتى يتواصل وياك الفريق.';return}
+ if(!fsOn()){msg.textContent='⚠ تعذر الإرسال حاليًا — جرّب بعد قليل.';return}
+ var platform=document.getElementById('rqPlat').value;
+ var data={game:game,platform:platform,contact:contact,
+  name:document.getElementById('rqName').value.trim(),
+  details:document.getElementById('rqDetails').value.trim(),
+  status:'جديد',ts:firebase.firestore.FieldValue.serverTimestamp()};
+ msg.textContent='جارٍ إرسال طلبك…';
+ var ref=DB.collection('votes').doc();
+ var batch=DB.batch();
+ batch.set(ref,data);
+ batch.set(DB.collection('requests_public').doc(ref.id),{game:game,platform:platform,status:'جديد',ts:firebase.firestore.FieldValue.serverTimestamp()});
+ batch.commit().then(function(){
+  msg.textContent='✓ وصل طلبك — يتواصل وياك الفريق للاتفاق على السعر والمدة قبل البدء، ولا دفع قبل الاتفاق.';
+  document.getElementById('rqGame').value='';document.getElementById('rqContact').value='';
+  document.getElementById('rqName').value='';document.getElementById('rqDetails').value='';
+  renderReqs();
+ }).catch(function(){msg.textContent='⚠ تعذر إرسال الطلب — تحقق من اتصالك وجرّب مرة ثانية.'});
+}
+function loadPaidReqs(){
+ if(!fsOn()||!canMod())return;
+ DB.collection('votes').orderBy('ts','desc').limit(100).get().then(function(snap){
+  var box=document.getElementById('paidReqList');if(!box)return;
+  if(snap.empty){box.innerHTML='<p style="color:var(--muted)">لا طلبات مدفوعة بعد.</p>';return}
+  box.innerHTML=snap.docs.map(function(d){var r=d.data();
+   var opts=REQ_STATUSES.map(function(s){return '<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+s+'</option>'}).join('');
+   return '<div class="comment"><span class="who">'+esc(r.game)+'</span> <span class="when">'+esc(platLabel(r.platform))+(r.name?' · '+esc(r.name):'')+'</span>'
+    +'<p>التواصل: <b>'+esc(r.contact||'')+'</b>'+(r.details?'<br>'+esc(r.details):'')+'</p>'
+    +'<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select onchange="setReqStatus(\''+d.id+'\',this.value)" style="width:auto;margin:0">'+opts+'</select>'
+    +'<button class="btn ghost" onclick="deleteReq(\''+d.id+'\')">حذف الطلب</button></p></div>';
+  }).join('');
+ }).catch(function(){var box=document.getElementById('paidReqList');if(box)box.innerHTML='<p style="color:var(--muted)">تعذر جلب الطلبات — تحقق من نشر قواعد Firestore الجديدة.</p>'});
+}
+function setReqStatus(id,status){
+ if(!canMod()||REQ_STATUSES.indexOf(status)<0)return;
+ var batch=DB.batch();
+ batch.update(DB.collection('votes').doc(id),{status:status});
+ batch.update(DB.collection('requests_public').doc(id),{status:status});
+ batch.commit().then(function(){loadPaidReqs();renderReqs()}).catch(function(){alert('تعذر تغيير الحالة')});
+}
+function deleteReq(id){
+ if(!canMod())return;
+ if(!confirm('حذف هذا الطلب نهائيًا؟'))return;
+ var batch=DB.batch();
+ batch.delete(DB.collection('votes').doc(id));
+ batch.delete(DB.collection('requests_public').doc(id));
+ batch.commit().then(function(){loadPaidReqs();renderReqs()}).catch(function(){alert('تعذر حذف الطلب')});
 }
 function routeHash(){var m=location.hash.match(/^#game\/(.+)$/);if(m)openGame(decodeURIComponent(m[1]))}
 window.addEventListener('hashchange',routeHash);
@@ -535,7 +587,7 @@ function answerAI(q){
   var st=g.status==='available'?'نعم، معربة ومنشورة':'تعريبها قيد العمل ولم يُنشر بعد';
   aiSay('<b>'+esc(g.ar)+'</b> ('+esc(g.en)+'): '+st+'.<br>المنصة: '+g.plats.join(' + ')+'<br>المعرّب: '+esc(g.who)+'<br><a href="#game/'+g.id+'" onclick="openGame(\''+g.id+'\')" style="color:var(--accent2);font-weight:800">افتح صفحة اللعبة والتحميل</a>');return;
  }
- aiSay('ما لقيت لعبة مطابقة بالمكتبة. جرّب كتابة اسم اللعبة بالإنجليزية، أو تصفح <a href="#library" onclick="go(\'home\',\'library\')" style="color:var(--accent2);font-weight:800">المكتبة الكاملة</a> — وإن كانت لعبتك غير معربة، صوّت عليها بقناة الفريق.');
+ aiSay('ما لقيت لعبة مطابقة بالمكتبة. جرّب كتابة اسم اللعبة بالإنجليزية، أو تصفح <a href="#library" onclick="go(\'home\',\'library\')" style="color:var(--accent2);font-weight:800">المكتبة الكاملة</a> — وإن كانت لعبتك غير معربة، اطلب تعريبها من تبويب «اطلب تعريب لعبتك» — التعريب بمقابل مادي والسعر حسب اللعبة.');
 }
 function genPost(ev){
  ev.preventDefault();
@@ -678,7 +730,8 @@ function renderModUI(){
  document.getElementById('modListWrap').style.display=canMod()?'':'none';
  document.getElementById('pendingWrap').style.display=canMod()?'':'none';
  var lew=document.getElementById('libEditWrap');if(lew){lew.classList.toggle('hidden',!canMod());lew.style.display=canMod()?'':'none'}
- if(canMod()){loadMods();loadPending();renderLibEditList()} loadMyPosts();
+ var prw=document.getElementById('paidReqWrap');if(prw){prw.classList.toggle('hidden',!canMod());prw.style.display=canMod()?'':'none'}
+ if(canMod()){loadMods();loadPending();renderLibEditList();loadPaidReqs()} loadMyPosts();
 }
 function doLogin(ev){ev.preventDefault();AUTH.signInWithEmailAndPassword(document.getElementById('liEmail').value,document.getElementById('liPass').value).catch(function(){alert('تعذر الدخول — تحقق من البريد وكلمة المرور')});return false}
 function doSignup(){var e=document.getElementById('liEmail').value,p=document.getElementById('liPass').value;if(!e||!p){alert('اكتب البريد وكلمة المرور أولًا');return}AUTH.createUserWithEmailAndPassword(e,p).then(function(cred){DB.collection('users').doc(cred.user.uid).set({email:e});alert('تم إنشاء الحساب — اطلب من مالك الموقع إضافتك مشرفًا')}).catch(function(){alert('تعذر إنشاء الحساب — قد يكون البريد مسجلًا')})}
