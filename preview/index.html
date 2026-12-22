@@ -149,7 +149,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;colo
 .pmenu{background:#FFFFFF!important}
 .reqcard .rv button.on{background:#0E7A5F!important;color:#fff!important;border-color:#0E7A5F}
 @media(max-width:640px){.frow2{grid-template-columns:1fr!important}}
-#viewLibrary .wrap,#viewRequests .wrap{padding-top:26px}
+#viewRequests .wrap{padding-top:26px}
 .cover{position:relative;overflow:hidden}
 .cover::before{content:'';position:absolute;inset:0;background-image:var(--bg);background-size:cover;background-position:center;filter:blur(18px) brightness(.85);transform:scale(1.15)}
 .cover img{object-fit:contain!important;position:relative;width:100%;height:100%}
@@ -176,7 +176,7 @@ html,body{overflow-x:hidden}
 <nav class="hnav">
 <a href="#home" onclick="go('home')">الرئيسية</a>
 <a href="#sections" onclick="go('home','sections')">الأقسام</a>
-<a href="#library" onclick="go('library')">المكتبة</a>
+<a href="#library" onclick="go('home','library')">المكتبة</a>
 <a href="#publish" id="hnavPublish" class="hidden" onclick="go('publish')">لوحة النشر</a>
 <a class="btn" href="https://t.me/MajdArabization" target="_blank" rel="noopener">قناة تيليغرام</a>
 <button class="dots" id="dotsBtn" aria-label="قائمة المنصات" onclick="toggleMenu(event)">⋮</button>
@@ -198,28 +198,28 @@ html,body{overflow-x:hidden}
 <div class="stat"><b id="stPlats">9</b><span>منصات</span></div>
 <div class="stat"><b>مجاني</b><span>دائمًا</span></div>
 </div>
-<div class="pchips" id="heroChips"></div>
+
 </div>
 
 </div></div>
 
 <div class="wrap">
-<section class="blk"><div class="shead"><div><h2>أحدث المنشورات</h2><p>آخر ما نزل من تعريبات الفريق</p></div><a href="#library" onclick="go('library')">كل المكتبة ←</a></div><div class="row" id="shelfNew"></div></section>
+<section class="blk"><div class="shead"><div><h2>أحدث المنشورات</h2><p>آخر ما نزل من تعريبات الفريق</p></div><a href="#library" onclick="go('home','library')">كل المكتبة ←</a></div><div class="row" id="shelfNew"></div></section>
 
-<section class="blk" id="sections"><div class="shead"><div><h2>أقسام المنصات</h2><p>اختر منصتك وتصفح تعريباتها</p></div></div><div class="platgrid" id="platGrid"></div></section>
+
 
 
 
 <section class="blk"><div class="shead"><div><h2>قيد العمل</h2><p>مشاريع جارية لم تُنشر بعد</p></div></div><div class="row" id="shelfSoon"></div></section>
-
-</main>
-
-<main id="viewLibrary" class="hidden"><div class="wrap gpage"><section class="blk" id="library"><div class="shead"><div><h2 id="libTitle">المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
+<section class="blk" id="library"><div class="shead"><div><h2 id="libTitle">المكتبة الكاملة</h2><p>كل تعريبات مجد بمكان واحد</p></div></div>
 <div class="filters" id="filters"></div>
 <p class="count" id="libCount"></p>
 <div class="grid" id="libGrid"></div></section>
 </div>
-</div></main>
+
+</main>
+
+
 
 <main id="viewGame" class="hidden"><div class="wrap gpage" id="gamePage"></div></main>
 
@@ -279,7 +279,7 @@ html,body{overflow-x:hidden}
 <nav class="bnav"><div class="in">
 <a href="#home" onclick="go('home')" class="on"><span class="ic" data-ic="home"></span>الرئيسية</a>
 <a href="#requests" onclick="go('requests')"><span class="ic" data-ic="req"></span>طلبات التعريب</a>
-<a href="#library" onclick="go('library')"><span class="ic" data-ic="book"></span>المكتبة</a>
+<a href="#library" onclick="go('home','library')"><span class="ic" data-ic="book"></span>المكتبة</a>
 <a href="#publish" id="bnavPublish" class="hidden" onclick="go('publish')"><span class="ic" data-ic="plus"></span>النشر</a>
 <a href="https://t.me/MajdArabization" target="_blank" rel="noopener"><span class="ic" data-ic="plane"></span>القناة</a>
 </div></nav>
@@ -343,7 +343,7 @@ function shelf(id,list){document.getElementById(id).innerHTML=list.map(card).joi
 function byDate(a,b){return (b.date||'').localeCompare(a.date||'')}
 function toggleMenu(e){if(e)e.stopPropagation();var m=document.getElementById('pmenu');m.classList.toggle('open')}
 document.addEventListener('click',function(e){var m=document.getElementById('pmenu');if(m&&m.classList.contains('open')&&!m.contains(e.target))m.classList.remove('open')});
-function goPlatform(pid){document.getElementById('pmenu').classList.remove('open');setFilter(pid);go('library')}
+function goPlatform(pid){document.getElementById('pmenu').classList.remove('open');setFilter(pid);go('home','library')}
 function renderMenu(){document.getElementById('pmenuList').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1&&g.status==='available'}).length;return '<button class="pm-item" onclick="goPlatform(\''+p[0]+'\')">'+icon(p[1])+p[2]+'<span>'+n+' تعريب</span></button>'}).join('')}
 var REQ_SEED=[{game:'Red Dead Redemption 2',plat:'pc',by:'طلبات الجمهور',why:'أكثر لعبة مطلوبة من المتابعين',votes:0},{game:'The Witcher 3: Wild Hunt',plat:'pc',by:'طلبات الجمهور',why:'قصة طويلة تستاهل عربي كامل',votes:0},{game:'God of War Ragnarök',plat:'ps4',by:'طلبات الجمهور',why:'تكملة سلسلة محبوبة',votes:0}];
 function loadReqs(){try{var r=JSON.parse(localStorage.getItem('majd_reqs')||'null');if(r&&r.length)return r}catch(e){} return JSON.parse(JSON.stringify(REQ_SEED))}
@@ -375,10 +375,8 @@ function renderHome(){
  document.getElementById('stGames').textContent=GAMES.length;
  document.getElementById('stPub').textContent=avail.length;
  document.getElementById('stPlats').textContent=PLATS.length;
- document.getElementById('heroChips').innerHTML=PLATS.map(function(p){return '<button class="pchip" onclick="setFilter(\''+p[0]+'\')">'+icon(p[1])+p[2]+'</button>'}).join('');
 
  shelf('shelfNew',avail.slice().sort(byDate).slice(0,14));
- document.getElementById('platGrid').innerHTML=PLATS.map(function(p){var n=GAMES.filter(function(g){return g.plats.indexOf(p[0])>-1&&g.status==='available'}).length;return '<div class="platcard" onclick="setFilter(\''+p[0]+'\')"><div class="ic">'+icon(p[1])+'</div><b>'+p[2]+'</b><span>'+n+' تعريب</span></div>'}).join('');
  renderMenu();
  shelf('shelfSoon',GAMES.filter(function(g){return g.status!=='available'}));
  renderFilters();renderLib();
@@ -407,9 +405,7 @@ function go(view,anchor){if(view!=='game'&&location.hash.indexOf('#game/')===0)h
  document.getElementById('viewGame').classList.toggle('hidden',view!=='game');
  document.getElementById('viewPublish').classList.toggle('hidden',view!=='publish');
  document.getElementById('viewRequests').classList.toggle('hidden',view!=='requests');
- document.getElementById('viewLibrary').classList.toggle('hidden',view!=='library');
  if(view==='requests')renderReqs();
- if(view==='library')renderLib();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
 function commentsOf(id){try{return JSON.parse(localStorage.getItem('majd_comments_'+id)||'[]')}catch(e){return []}}
