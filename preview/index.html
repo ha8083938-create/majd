@@ -284,7 +284,7 @@ header .wrap{padding-inline:20px}
 <div id="paidReqWrap" class="hidden"><h3 style="margin-top:18px">طلبات التعريب المدفوعة</h3>
 <p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">طلبات الزوار بمقابل مادي — وسيلة التواصل والتفاصيل هنا فقط ولا تظهر للعامة. غيّر الحالة أو احذف الطلب.</p>
 <div id="paidReqList"></div></div><div id="pendingWrap"><h3 style="margin-top:14px">تعليقات بانتظار المراجعة</h3><div id="pendingList"></div></div><h3 style="margin-top:14px">إدارة المنشورات</h3><div id="myPosts"></div><div id="libEditWrap" class="hidden"><h3 style="margin-top:18px">إدارة ألعاب المكتبة</h3>
-<p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">عدّل أي لعبة من ألعاب المكتبة الـ102 — التعديل يظهر لكل الزوار فورًا بلا إعادة نشر، و«إلغاء التعديل» يرجّع الأصل.</p>
+<p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">عدّل أي لعبة من ألعاب المكتبة الـ102 — التعديل يظهر لكل الزوار فورًا بلا إعادة نشر، و«إلغاء التعديل» يرجّع الأصل، و«حذف التعريب» يخفي اللعبة من المكتبة ويمكن استرجاعها من هنا.</p>
 <input id="libEditQ" type="search" placeholder="ابحث عن لعبة بالاسم العربي أو الإنجليزي أو المعرّب…" oninput="renderLibEditList()" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;margin-bottom:10px;background:#fff;color:var(--ink)">
 <div id="libEditList" style="max-height:420px;overflow:auto"></div>
 <form class="pform hidden" id="libEditForm" onsubmit="return saveLibGame(event)" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
@@ -303,7 +303,7 @@ header .wrap{padding-inline:20px}
 <p style="margin-bottom:12px"><button class="btn ghost" type="button" onclick="addDlRow()">+ أضف زر تحميل</button></p>
 <label>رابط المنشور الأصلي</label><input id="leOrig" placeholder="https://t.me/…">
 <button class="btn" type="submit">احفظ التعديل وانشره فورًا</button>
-<p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="leReset" onclick="resetLibGame()">إلغاء التعديل وإرجاع الأصل</button><button class="btn ghost" type="button" onclick="closeLibEdit()">إغلاق</button></p>
+<p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="leReset" onclick="resetLibGame()">إلغاء التعديل وإرجاع الأصل</button><button class="btn" type="button" id="leDelete" onclick="deleteLibGame()" style="background:#b3261e;color:#fff;border-color:#b3261e">حذف التعريب من المكتبة</button><button class="btn ghost" type="button" onclick="closeLibEdit()">إغلاق</button></p>
 <p id="leMsg" style="margin-top:10px;font-weight:700"></p>
 </form></div>
 </div></div>
@@ -622,8 +622,11 @@ function applyGameDocs(docs){
   var idx=-1;for(var i=0;i<GAMES.length;i++){if(GAMES[i].id===id){idx=i;break}}
   if(d.override===true&&idx>-1){
    OVERRIDES[id]=d;
-   LIB_FIELDS.forEach(function(f){if(d[f]!==undefined&&d[f]!==null)GAMES[idx][f]=(f==='dl')?normDl(d[f]):d[f]});
-   if(d.cover&&!d.img)GAMES[idx].img=d.cover;
+   if(d.deleted===true){GAMES.splice(idx,1)}
+   else{
+    LIB_FIELDS.forEach(function(f){if(d[f]!==undefined&&d[f]!==null)GAMES[idx][f]=(f==='dl')?normDl(d[f]):d[f]});
+    if(d.cover&&!d.img)GAMES[idx].img=d.cover;
+   }
   }else if(idx===-1&&d.ar&&d.en){
    GAMES.push({id:id,ar:d.ar,en:d.en,plats:Array.isArray(d.plats)?d.plats:[d.plats||'Android'],status:d.status||'available',sl:d.sl||'منشور',who:d.who||'',team:d.team||'مجد للتعريب',genre:d.genre||'—',year:d.year||'',img:d.img||d.cover||'',shots:[],desc:d.desc||'',includes:d.includes||[],req:d.req||'',q:null,dl:normDl(d.dl),steps:d.steps||['حمّل التعريب من زر التحميل بهذه الصفحة','ركّبه على نسختك من اللعبة','العب بالعربية'],orig:d.orig||'https://t.me/MajdArabization',date:d.date||'',slug:null});
   }
@@ -639,12 +642,29 @@ function loadGameDocs(){
  }).catch(function(){/* games فارغة أو تعذّر الجلب: الموقع يكمل بالبيانات الثابتة */});
 }
 var LE_ID=null;
+function adminGames(){
+ var list=JSON.parse(JSON.stringify(STATIC_GAMES));
+ list.forEach(function(g){
+  var d=OVERRIDES[g.id];if(!d)return;
+  if(d.deleted===true){g.deleted=true;return}
+  LIB_FIELDS.forEach(function(f){if(d[f]!==undefined&&d[f]!==null)g[f]=(f==='dl')?normDl(d[f]):d[f]});
+ });
+ GAMES.forEach(function(g){
+  if(!list.some(function(x){return x.id===g.id}))list.push(g);
+ });
+ return list;
+}
 function renderLibEditList(){
  var box=document.getElementById('libEditList');if(!box||!canMod())return;
  var q=(document.getElementById('libEditQ').value||'').trim().toLowerCase();
- var list=GAMES.filter(function(g){return !q||(g.ar+' '+g.en+' '+g.who).toLowerCase().indexOf(q)>-1});
+ var list=adminGames().filter(function(g){return !q||(g.ar+' '+g.en+' '+(g.who||'')).toLowerCase().indexOf(q)>-1});
  box.innerHTML=list.map(function(g){
-  return '<div class="comment"><span class="who">'+esc(g.ar)+'</span> <span class="when">'+esc(g.en)+' · '+g.plats.join(' + ')+' · '+esc(g.sl)+(OVERRIDES[g.id]?' · معدّلة من اللوحة ✎':'')+'</span><p><button class="btn ghost" onclick="editLibGame(\''+g.id+'\')">تعديل</button></p></div>';
+  var del=g.deleted===true;
+  var tag=del?' · <b style="color:#b3261e">محذوفة من المكتبة</b>':(OVERRIDES[g.id]?' · معدّلة من اللوحة ✎':'');
+  var btns=del
+   ?'<button class="btn ghost" onclick="restoreLibGame(\''+g.id+'\')">استرجاع</button>'
+   :'<button class="btn ghost" onclick="editLibGame(\''+g.id+'\')">تعديل</button>';
+  return '<div class="comment"><span class="who">'+esc(g.ar)+'</span> <span class="when">'+esc(g.en)+' · '+g.plats.join(' + ')+' · '+esc(g.sl)+tag+'</span><p>'+btns+'</p></div>';
  }).join('')||'<p style="color:var(--muted)">لا لعبة مطابقة للبحث</p>';
 }
 function dlRowHtml(d){
@@ -658,7 +678,7 @@ function dlRowHtml(d){
 function addDlRow(d){document.getElementById('leDlRows').insertAdjacentHTML('beforeend',dlRowHtml(d))}
 function editLibGame(id){
  if(!canMod())return;
- var g=GAMES.filter(function(x){return x.id===id})[0];if(!g)return;
+ var g=adminGames().filter(function(x){return x.id===id})[0];if(!g)return;
  LE_ID=id;
  document.getElementById('leTitle').textContent='تعديل: '+g.ar;
  document.getElementById('leAr').value=g.ar||'';
@@ -678,7 +698,8 @@ function editLibGame(id){
  normDl(g.dl).forEach(addDlRow);
  if(!normDl(g.dl).length)addDlRow();
  document.getElementById('leReset').style.display=OVERRIDES[id]?'':'none';
- document.getElementById('leMsg').textContent=OVERRIDES[id]?'هذه اللعبة معدّلة من اللوحة حاليًا.':'';
+ document.getElementById('leDelete').style.display=(OVERRIDES[id]&&OVERRIDES[id].deleted===true)?'none':'';
+ document.getElementById('leMsg').textContent=(OVERRIDES[id]&&OVERRIDES[id].deleted===true)?'هذه اللعبة محذوفة من المكتبة حاليًا — الحفظ يرجّعها، أو استرجعها من القائمة.':(OVERRIDES[id]?'هذه اللعبة معدّلة من اللوحة حاليًا.':'');
  var f=document.getElementById('libEditForm');f.classList.remove('hidden');
  f.scrollIntoView({behavior:'smooth'});
 }
@@ -705,6 +726,26 @@ function saveLibGame(ev){
   document.getElementById('leReset').style.display='';
  }).catch(function(){msg.textContent='⚠ تعذر الحفظ — تحقق من صلاحيتك أو من نشر قواعد Firestore الجديدة.'});
  return false;
+}
+function deleteLibGame(){
+ if(!canMod()||!LE_ID||!fsOn())return;
+ var g=adminGames().filter(function(x){return x.id===LE_ID})[0];if(!g)return;
+ if(!confirm('حذف تعريب «'+g.ar+'» ('+g.en+') من المكتبة؟ تختفي من الموقع والبحث والعدّادات لكل الزوار فورًا.'))return;
+ if(!confirm('تأكيد أخير: حذف «'+g.ar+'» من المكتبة؟ تكدر تسترجعها بعدين من قائمة إدارة المكتبة.'))return;
+ var msg=document.getElementById('leMsg');msg.textContent='جارٍ الحذف…';
+ DB.collection('games').doc(LE_ID).set({override:true,deleted:true,authorUid:ME.uid,
+  ar:g.ar,en:g.en,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
+  msg.textContent='✓ انحذف تعريب «'+g.ar+'» من المكتبة.';
+  loadGameDocs();loadMyPosts();closeLibEdit();
+ }).catch(function(){msg.textContent='⚠ تعذر الحذف — تحقق من صلاحيتك.'});
+}
+function restoreLibGame(id){
+ if(!canMod()||!fsOn())return;
+ var g=adminGames().filter(function(x){return x.id===id})[0];if(!g)return;
+ if(!confirm('استرجاع تعريب «'+g.ar+'» إلى المكتبة ببياناته الأصلية؟'))return;
+ DB.collection('games').doc(id).delete().then(function(){
+  loadGameDocs();loadMyPosts();
+ }).catch(function(){alert('تعذر الاسترجاع — تحقق من صلاحيتك.')});
 }
 function resetLibGame(){
  if(!canMod()||!LE_ID||!fsOn())return;
