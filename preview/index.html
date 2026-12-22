@@ -290,7 +290,7 @@ html,body{overflow-x:hidden}
 /* إعدادات Firebase — تُملأ من مشروع حسن */
 var FIREBASE_CONFIG={"apiKey":"AIzaSyAYY_kb9rGOJEhcIkNnzJzcRkRk9ApNQ10","authDomain":"majd-localization.firebaseapp.com","projectId":"majd-localization","storageBucket":"majd-localization.firebasestorage.app","messagingSenderId":"409386667897","appId":"1:409386667897:web:faabe058871dda10d529a8"};
 var DB=null,AUTH=null,ME=null,MYROLE=null;
-if(FIREBASE_CONFIG&&window.firebase){try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();AUTH.onAuthStateChanged(function(u){ME=u;if(u&&DB){DB.collection('moderators').doc(u.uid).get().then(function(d){MYROLE=d.exists?d.data().role:null;renderModUI()}).catch(function(){renderModUI()})}else{MYROLE=null;renderModUI()}})}catch(e){DB=null}}
+if(FIREBASE_CONFIG&&window.firebase){try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();AUTH.onAuthStateChanged(function(u){ME=u;if(u&&DB){DB.collection('users').doc(u.uid).set({email:u.email},{merge:true}).catch(function(){});DB.collection('moderators').doc(u.uid).get().then(function(d){MYROLE=d.exists?d.data().role:null;renderModUI()}).catch(function(){renderModUI()})}else{MYROLE=null;renderModUI()}})}catch(e){DB=null}}
 function fsOn(){return !!DB}
 </script>
 <script>
