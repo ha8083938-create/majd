@@ -245,8 +245,6 @@ header .wrap{padding-inline:20px}
 <button class="btn" onclick="sendRequest()">أرسل طلب التعريب</button>
 <p class="note" id="rqMsg"></p>
 </div>
-<h3 style="margin-top:26px">طلبات وصلتنا</h3>
-<div id="reqList" style="margin-top:14px"></div>
 </div></main>
 
 <main id="viewPublish" class="hidden"><div class="wrap gpage">
@@ -388,19 +386,9 @@ function renderMenu(){document.getElementById('pmenuList').innerHTML=PLATS.map(f
 var REQ_STATUSES=['جديد','قيد الاتفاق','قيد العمل','مكتمل','مرفوض'];
 function platLabel(pid){var p=PLATS.filter(function(x){return x[0].toLowerCase()===String(pid||'').toLowerCase()})[0];return p?p[2]:(pid||'')}
 function reqTs(r){return r&&r.ts&&r.ts.toMillis?r.ts.toMillis():(r&&typeof r.ts==='number'?r.ts:0)}
-function renderReqList(reqs){
- var box=document.getElementById('reqList');if(!box)return;
- var list=(reqs||[]).slice().sort(function(a,b){return reqTs(b)-reqTs(a)});
- box.innerHTML=list.map(function(r){
-  return '<div class="reqcard"><div><h3>'+esc(r.game)+'</h3><p>'+esc(platLabel(r.platform))+' · الحالة: '+esc(r.status||'جديد')+'</p></div></div>';
- }).join('')||'<p class="count">لا طلبات بعد — كن أول من يطلب تعريب لعبته.</p>';
-}
 function renderReqs(){
+ /* الطلبات المدفوعة للمالك/المشرف فقط: الزائر يرسل طلبه ولا يرى أي طلب */
  var sel=document.getElementById('rqPlat');if(sel&&!sel.options.length)sel.innerHTML=PLATS.map(function(p){return '<option value="'+p[0]+'">'+p[2]+'</option>'}).join('');
- if(!fsOn()){renderReqList([]);return}
- DB.collection('requests_public').orderBy('ts','desc').limit(50).get().then(function(snap){
-  renderReqList(snap.docs.map(function(d){return d.data()}));
- }).catch(function(){renderReqList([])});
 }
 function sendRequest(){
  var game=document.getElementById('rqGame').value.trim();
@@ -415,15 +403,10 @@ function sendRequest(){
   details:document.getElementById('rqDetails').value.trim(),
   status:'جديد',ts:firebase.firestore.FieldValue.serverTimestamp()};
  msg.textContent='جارٍ إرسال طلبك…';
- var ref=DB.collection('votes').doc();
- var batch=DB.batch();
- batch.set(ref,data);
- batch.set(DB.collection('requests_public').doc(ref.id),{game:game,platform:platform,status:'جديد',ts:firebase.firestore.FieldValue.serverTimestamp()});
- batch.commit().then(function(){
+ DB.collection('votes').add(data).then(function(){
   msg.textContent='✓ وصل طلبك — يتواصل وياك الفريق للاتفاق على السعر والمدة قبل البدء، ولا دفع قبل الاتفاق.';
   document.getElementById('rqGame').value='';document.getElementById('rqContact').value='';
   document.getElementById('rqName').value='';document.getElementById('rqDetails').value='';
-  renderReqs();
  }).catch(function(){msg.textContent='⚠ تعذر إرسال الطلب — تحقق من اتصالك وجرّب مرة ثانية.'});
 }
 function loadPaidReqs(){
@@ -442,18 +425,14 @@ function loadPaidReqs(){
 }
 function setReqStatus(id,status){
  if(!canMod()||REQ_STATUSES.indexOf(status)<0)return;
- var batch=DB.batch();
- batch.update(DB.collection('votes').doc(id),{status:status});
- batch.update(DB.collection('requests_public').doc(id),{status:status});
- batch.commit().then(function(){loadPaidReqs();renderReqs()}).catch(function(){alert('تعذر تغيير الحالة')});
+ DB.collection('votes').doc(id).update({status:status})
+  .then(function(){loadPaidReqs()}).catch(function(){alert('تعذر تغيير الحالة')});
 }
 function deleteReq(id){
  if(!canMod())return;
  if(!confirm('حذف هذا الطلب نهائيًا؟'))return;
- var batch=DB.batch();
- batch.delete(DB.collection('votes').doc(id));
- batch.delete(DB.collection('requests_public').doc(id));
- batch.commit().then(function(){loadPaidReqs();renderReqs()}).catch(function(){alert('تعذر حذف الطلب')});
+ DB.collection('votes').doc(id).delete()
+  .then(function(){loadPaidReqs()}).catch(function(){alert('تعذر حذف الطلب')});
 }
 function routeHash(){var m=location.hash.match(/^#game\/(.+)$/);if(m)openGame(decodeURIComponent(m[1]))}
 window.addEventListener('hashchange',routeHash);
