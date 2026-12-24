@@ -185,7 +185,7 @@ header .wrap{padding-inline:20px}
 </head>
 <body>
 <header><div class="wrap hbar">
-<a class="logo" href="#home" onclick="go('home')"><img src="https://majd-arabization.pages.dev/assets/logo_majd.png" alt="مجد" style="height:42px;width:auto"><span style="font-size:19px">للتعريب</span></a>
+<a class="logo" href="#home" onclick="return logoTap(event)"><img src="https://majd-arabization.pages.dev/assets/logo_majd.png" alt="مجد" style="height:42px;width:auto"><span style="font-size:19px">للتعريب</span></a>
 <nav class="hnav">
 <a href="#home" onclick="go('home')">الرئيسية</a>
 <a href="#sections" onclick="go('home','sections')">الأقسام</a>
@@ -307,7 +307,7 @@ header .wrap{padding-inline:20px}
 </div></div>
 </div></div></div></main>
 
-<footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a> · <a href="#publish" onclick="go('publish')" style="font-weight:800">دخول المشرفين</a></div></footer>
+<footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
 
 <button class="aiFab" onclick="toggleAI()">✦ مساعد مجد</button>
 <div class="aiPanel" id="aiPanel"><div class="hd">مساعد مجد الذكي<button class="aiClose" aria-label="إغلاق المساعد" onclick="toggleAI()">✕</button></div><div class="bd" id="aiBd"><div class="aiMsg">أهلًا! أنا مساعد مجد. اسألني: هل لعبتك معربة؟ على أي منصة؟ منو معرّبها؟ شلون أثبّت التعريب؟ أو اطلب توصية بلعبة تشبه ذوقك.</div></div><div class="ft"><input id="aiQ" placeholder="اسأل عن أي لعبة…" onkeydown="if(event.key==='Enter')askAI()"><button class="btn" onclick="askAI()">اسأل</button></div></div>
@@ -434,7 +434,9 @@ function deleteReq(id){
  DB.collection('votes').doc(id).delete()
   .then(function(){loadPaidReqs()}).catch(function(){alert('تعذر حذف الطلب')});
 }
-function routeHash(){var m=location.hash.match(/^#game\/(.+)$/);if(m)openGame(decodeURIComponent(m[1]))}
+var LOGO_TAPS=0,LOGO_TIMER=null;
+function logoTap(ev){LOGO_TAPS++;clearTimeout(LOGO_TIMER);LOGO_TIMER=setTimeout(function(){LOGO_TAPS=0},2500);if(LOGO_TAPS>=5){LOGO_TAPS=0;if(ev)ev.preventDefault();go('publish');return false}go('home');return true}
+function routeHash(){if(location.hash==='#majd-admin'){go('publish');return}var m=location.hash.match(/^#game\/(.+)$/);if(m)openGame(decodeURIComponent(m[1]))}
 window.addEventListener('hashchange',routeHash);
 function renderHome(){
  var avail=GAMES.filter(function(g){return g.status==='available'});
