@@ -98,8 +98,9 @@ section.blk{padding:38px 0 10px}
 .fbtn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .count{color:var(--muted);font-size:14px;margin-bottom:12px}
 .gpage{padding:26px 0 150px}
-.ghero{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:21/9;background:#111;border:1px solid var(--line)}
-.ghero img{width:100%;height:100%;object-fit:cover}
+.ghero{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:#111;border:1px solid var(--line)}
+.ghero::before{content:'';position:absolute;inset:0;background-image:var(--bg);background-size:cover;background-position:center;filter:blur(22px) brightness(.8);transform:scale(1.15)}
+.ghero img{position:relative;width:100%;height:100%;object-fit:contain}
 .ghero .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(8,10,8,.86))}
 .ghero .ttl{position:absolute;bottom:16px;inset-inline-start:18px;color:#fff}
 .ghero .ttl h1{font-size:clamp(22px,4vw,36px)}
@@ -537,7 +538,7 @@ function openGame(id){
  var chtml=fsOn()?'<p style="color:var(--muted)">جارٍ تحميل التعليقات…</p>':(cmts.length?cmts.map(function(c){return '<div class="comment"><span class="who">'+esc(c.name)+'</span> <span class="when">'+esc(c.when)+'</span><p>'+esc(c.text)+'</p></div>'}).join(''):'<p style="color:var(--muted)">لا تعليقات بعد — كن أول من يعلّق.</p>');
  document.getElementById('gamePage').innerHTML=
  '<p><a href="#home" onclick="go(\'home\',\'library\')" style="color:var(--accent2);font-weight:800">← رجوع للمكتبة</a></p>'+
- '<div class="ghero">'+(src?'<img src="'+src+'" alt="">':'')+'<div class="shade"></div><div class="ttl"><h1>'+esc(g.ar)+'</h1><p>'+esc(g.en)+((g.year&&g.year!=='—')?' · '+g.year:'')+' · '+esc(g.genre)+'</p></div></div>'+
+ '<div class="ghero"'+(src?(' style="--bg:url(\''+src+'\')"'):'')+'>'+(src?'<img src="'+src+'" alt="">':'')+'<div class="shade"></div><div class="ttl"><h1>'+esc(g.ar)+'</h1><p>'+esc(g.en)+((g.year&&g.year!=='—')?' · '+g.year:'')+((g.genre&&g.genre!=='—')?' · '+esc(g.genre):'')+'</p></div></div>'+
  '<div class="gcols"><div>'+
  '<div class="panel"><h3>عن التعريب</h3><p>'+esc(g.desc)+'</p></div>'+
  '<div class="panel"><h3>خطوات التثبيت</h3><ol class="steps">'+steps+'</ol></div>'+
