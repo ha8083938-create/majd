@@ -551,7 +551,7 @@ function openGame(id){
  ((g.year&&g.year!=='—')?'<div class="kv"><b>سنة الإصدار</b><span>'+g.year+'</span></div>':'')+
  '<div class="kv"><b>المتطلبات</b><span>'+esc(g.req)+'</span></div></div>'+
  q+
- '<div class="panel"><h3>التحميل من المصدر الرسمي</h3>'+dls+'<a class="btn ghost" href="'+g.orig+'" target="_blank" rel="noopener" style="width:100%;justify-content:center">المنشور الأصلي</a></div>'+
+ '<div class="panel"><h3>التحميل من المصدر الرسمي</h3>'+dls+'<a class="btn ghost" href="'+g.orig+'" target="_blank" rel="noopener" style="width:100%;justify-content:center">المنشور الأصلي</a><button class="btn ghost" onclick="copyGameLink(\''+id+'\')" style="width:100%;justify-content:center;margin-top:8px">نسخ رابط هذه اللعبة</button></div>'+
  '<div class="panel"><h3>اسأل مساعد مجد</h3><p style="color:var(--muted);font-size:14px;margin-bottom:10px">عندك سؤال عن تثبيت هذه اللعبة أو تريد ألعابًا تشبهها؟</p><button class="btn gold" onclick="askAbout(\''+id+'\')">اسأل عن هذه اللعبة</button></div>'+
  '</div></div>';
  go('game');
@@ -615,6 +615,8 @@ function genPost(ev){
  return false;
 }
 function copyPost(){var t=document.getElementById('postOut').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t)}
+function gameLink(id){return 'https://majd-arabization.pages.dev/#game/'+id}
+function copyGameLink(id){var link=gameLink(id);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){alert('نُسخ رابط اللعبة المباشر:\n'+link)}).catch(function(){prompt('انسخ رابط اللعبة المباشر:',link)})}else{prompt('انسخ رابط اللعبة المباشر:',link)}}
 
 function canMod(){return MYROLE==='owner'||MYROLE==='moderator'}
 /* ===== تعديلات المكتبة من اللوحة (Firestore games) ===== */
@@ -677,7 +679,7 @@ function renderLibEditList(){
   var tag=del?' · <b style="color:#b3261e">محذوفة من المكتبة</b>':(OVERRIDES[g.id]?' · معدّلة من اللوحة ✎':'');
   var btns=del
    ?'<button class="btn ghost" onclick="restoreLibGame(\''+g.id+'\')">استرجاع</button>'
-   :'<button class="btn ghost" onclick="editLibGame(\''+g.id+'\')">تعديل</button>';
+   :'<button class="btn ghost" onclick="editLibGame(\''+g.id+'\')">تعديل</button> <button class="btn ghost" onclick="copyGameLink(\''+g.id+'\')">نسخ رابط اللعبة</button>';
   return '<div class="comment"><span class="who">'+esc(g.ar)+'</span> <span class="when">'+esc(g.en)+' · '+g.plats.join(' + ')+' · '+esc(g.sl)+tag+'</span><p>'+btns+'</p></div>';
  }).join('')||'<p style="color:var(--muted)">لا لعبة مطابقة للبحث</p>';
 }
