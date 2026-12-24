@@ -525,6 +525,7 @@ function loadComments(id){
  }).catch(function(){if(!done){done=true;clearTimeout(timer);box.innerHTML='<p style="color:var(--muted)">التعليقات ما تحمّلت، حدّث الصفحة</p>'}})}}
 function openGame(id){
  var g=GAMES.filter(function(x){return x.id===id})[0];
+ if(!g&&!GAME_DOCS_READY&&fsOn()){document.title='جارٍ التحميل — مجد للتعريب';document.getElementById('gamePage').innerHTML='<div class="panel" style="text-align:center;padding:44px 20px"><h2 style="margin-bottom:10px">جارٍ تحميل صفحة اللعبة…</h2><p style="color:var(--muted)">لحظة وحدة وتظهر اللعبة.</p></div>';go('game');return}
  if(!g){document.title='لعبة غير موجودة — مجد للتعريب';document.getElementById('gamePage').innerHTML='<div class="panel" style="text-align:center;padding:44px 20px"><h2 style="margin-bottom:10px">هذه اللعبة غير موجودة بالمكتبة</h2><p style="color:var(--muted);margin-bottom:18px">قد يكون الرابط قديمًا أو الاسم مكتوبًا غلط.</p><button class="btn" onclick="go(\'home\',\'library\')">رجوع للمكتبة</button></div>';go('game');return}
  document.title=g.ar+' — مجد للتعريب';
  var src=coverOf(g);
@@ -649,13 +650,15 @@ function applyGameDocs(docs){
  });
  return GAMES;
 }
+var GAME_DOCS_READY=false;
 function loadGameDocs(){
- if(!fsOn())return;
+ if(!fsOn()){GAME_DOCS_READY=true;return}
  DB.collection('games').get().then(function(snap){
   applyGameDocs(snap.docs.map(function(d){return {id:d.id,data:d.data()}}));
+  GAME_DOCS_READY=true;
   renderHome();routeHash();
   if(canMod())renderLibEditList();
- }).catch(function(){/* games فارغة أو تعذّر الجلب: الموقع يكمل بالبيانات الثابتة */});
+ }).catch(function(){GAME_DOCS_READY=true;routeHash()/* games فارغة أو تعذّر الجلب: الموقع يكمل بالبيانات الثابتة */});
 }
 var LE_ID=null;
 function adminGames(){
