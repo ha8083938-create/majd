@@ -255,7 +255,7 @@ header .wrap{padding-inline:20px}
 <label>اسم اللعبة بالإنجليزية</label><input id="pEn" required placeholder="Silent Hill 3">
 <label>المنصة</label><select id="pPlat"><option>Android</option><option>PC</option><option>PS4</option><option>PS3</option><option>PS2</option><option>PSP</option><option>Xbox 360</option><option>GameCube</option><option>J2ME</option></select>
 <label>المعرّب</label><input id="pWho" required placeholder="اسم المعرّب">
-<label>رابط صورة الغلاف</label><input id="pCover" placeholder="https://…" oninput="document.getElementById('pPrev').src=this.value">
+<label>صورة الغلاف</label><input type="file" accept="image/*" onchange="pickCover(this,'pCover','pPrev')"><label>أو رابط صورة الغلاف</label><input id="pCover" placeholder="https://…" oninput="document.getElementById('pPrev').src=this.value">
 <img id="pPrev" style="border-radius:14px;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover;width:100%;background:var(--soft)" alt="">
 <label>رابط التحميل</label><input id="pDl" placeholder="رابط ملف التعريب">
 <label>وصف قصير</label><textarea id="pDesc" rows="3" placeholder="سطرين عن اللعبة والتعريب"></textarea>
@@ -296,7 +296,7 @@ header .wrap{padding-inline:20px}
 <label>الحالة</label><select id="leStatus"><option value="available">منشورة ومتاحة</option><option value="soon">قيد العمل</option><option value="launching">قيد الإطلاق</option><option value="in_translation">قيد الترجمة</option></select>
 <label>نص الشارة</label><input id="leSl" placeholder="منشور / قيد العمل / مجمّد مؤقتًا…">
 <label>سنة الإصدار</label><input id="leYear" placeholder="2010">
-<label>رابط الغلاف</label><input id="leImg" placeholder="https://…">
+<label>صورة الغلاف</label><input type="file" accept="image/*" onchange="pickCover(this,'leImg','lePrev')"><img id="lePrev" style="border-radius:14px;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover;width:100%;background:var(--soft)" alt=""><label>أو رابط الغلاف</label><input id="leImg" placeholder="https://…" oninput="document.getElementById('lePrev').src=this.value">
 <label>روابط التحميل (اسم الزر ووصفه ورابطه)</label><div id="leDlRows"></div>
 <p style="margin-bottom:12px"><button class="btn ghost" type="button" onclick="addDlRow()">+ أضف زر تحميل</button></p>
 <label>رابط المنشور الأصلي</label><input id="leOrig" placeholder="https://t.me/…">
@@ -433,6 +433,28 @@ function deleteReq(id){
  if(!confirm('حذف هذا الطلب نهائيًا؟'))return;
  DB.collection('votes').doc(id).delete()
   .then(function(){loadPaidReqs()}).catch(function(){alert('تعذر حذف الطلب')});
+}
+var LE_COVER_DATA='';
+function pickCover(input,targetId,prevId){
+ var file=input.files&&input.files[0];if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  var img=new Image();
+  img.onload=function(){
+   var maxW=1280,maxH=720,scale=Math.min(1,maxW/img.width,maxH/img.height);
+   var w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+   var canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   canvas.getContext('2d').drawImage(img,0,0,w,h);
+   var q=0.85,data=canvas.toDataURL('image/jpeg',q);
+   while(data.length>650000&&q>0.45){q-=0.1;data=canvas.toDataURL('image/jpeg',q)}
+   if(data.length>900000){alert('الصورة كبيرة جدًا حتى بعد الضغط — اختر صورة أصغر');return}
+   if(targetId==='leImg'){LE_COVER_DATA=data;document.getElementById('leImg').value=''}
+   else{document.getElementById(targetId).value=data}
+   var prev=document.getElementById(prevId);if(prev)prev.src=data;
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
 }
 var LOGO_TAPS=0,LOGO_TIMER=null;
 function logoTap(ev){LOGO_TAPS++;clearTimeout(LOGO_TIMER);LOGO_TIMER=setTimeout(function(){LOGO_TAPS=0},2500);if(LOGO_TAPS>=5){LOGO_TAPS=0;if(ev)ev.preventDefault();go('publish');return false}go('home');return true}
@@ -673,7 +695,7 @@ function editLibGame(id){
  document.getElementById('leStatus').value=g.status||'available';
  document.getElementById('leSl').value=g.sl||'';
  document.getElementById('leYear').value=g.year||'';
- document.getElementById('leImg').value=g.img||'';
+ document.getElementById('leImg').value=(g.img&&g.img.indexOf('data:')!==0)?g.img:'';document.getElementById('lePrev').src=g.img||'';LE_COVER_DATA=(g.img&&g.img.indexOf('data:')===0)?g.img:'';
  document.getElementById('leOrig').value=g.orig||'';
  document.getElementById('leDlRows').innerHTML='';
  normDl(g.dl).forEach(addDlRow);
@@ -698,7 +720,7 @@ function saveLibGame(ev){
   who:document.getElementById('leWho').value.trim(),team:document.getElementById('leTeam').value.trim(),
   desc:document.getElementById('leDesc').value.trim(),plats:plats,
   status:document.getElementById('leStatus').value,sl:document.getElementById('leSl').value.trim(),
-  year:document.getElementById('leYear').value.trim(),img:document.getElementById('leImg').value.trim(),
+  year:document.getElementById('leYear').value.trim(),img:document.getElementById('leImg').value.trim()||LE_COVER_DATA,
   dl:dl,orig:document.getElementById('leOrig').value.trim()};
  var msg=document.getElementById('leMsg');msg.textContent='جارٍ الحفظ…';
  DB.collection('games').doc(LE_ID).set(data).then(function(){
