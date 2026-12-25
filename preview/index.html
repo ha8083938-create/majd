@@ -439,6 +439,11 @@ body.dark a{color:inherit}
 <div class="memberGrid" id="memberGrid"></div>
 </div></main>
 
+<main id="viewNotifs" class="hidden"><div class="wrap gpage">
+<div class="shead"><div><h2>الإشعارات</h2><p>أحدث التعريبات اللي نزلت بالموقع</p></div></div>
+<div class="panel" id="notifBox"></div>
+</div></main>
+
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
 
 <button class="adminFab hidden" id="adminFab" title="اسحبني فوق أو تحت">الإدارة</button>
@@ -656,6 +661,7 @@ function go(view,anchor){if(view!=='game'){document.title=BASE_TITLE;if(location
  document.getElementById('viewInbox').classList.toggle('hidden',view!=='inbox');
  document.getElementById('viewChat').classList.toggle('hidden',view!=='chat');
  document.getElementById('viewCommunity').classList.toggle('hidden',view!=='community');
+ document.getElementById('viewNotifs').classList.toggle('hidden',view!=='notifs');
  if(view==='requests')renderReqs();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
@@ -1058,6 +1064,7 @@ function renderProfile(){
   +'<button class="setRow" onclick="alert(\'لغة الموقع: العربية — لغات ثانية تجي بعدين إن شاء الله\')"><span>اللغة<small>لغة واجهة الموقع</small></span><span>العربية</span></button>'
   +'<button class="setRow" onclick="alert(\'بريد حسابك: '+(ME.email||'')+'\nرتبتك: '+roleAr(MYROLE)+'\')"><span>الحساب<small>البريد والرتبة</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="alert(\'معلوماتك الظاهرة للناس: الاسم واليوزر والصورة والبايو والرتبة والتوثيق. بريدك ما يظهر لأحد.\')"><span>الخصوصية<small>شنو يظهر للناس من حسابك</small></span><span>›</span></button>'
+  +'<button class="setRow" onclick="go(\'notifs\');renderNotifs()"><span>الإشعارات<small>أحدث التعريبات النازلة</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="go(\'community\');renderCommunity()"><span>مجتمع مجد<small>كل الأعضاء المسجلين</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="go(\'inbox\');renderInbox()"><span>المراسلات<small>رسائلك الخاصة ويا الأعضاء</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="go(\'requests\')"><span>طلبات التعريب<small>اطلب تعريب لعبتك</small></span><span>›</span></button>'
@@ -1111,7 +1118,7 @@ function openUser(username){
   +(p.role?'<p style="margin:8px 0"><span class="rankBadge">'+roleAr(p.role)+'</span></p>':'')
   +(p.bio?'<p class="bio">'+esc(p.bio)+'</p>':'')
   +((p.country||p.favPlat)?'<p style="color:var(--muted)">'+esc([p.country,p.favPlat].filter(Boolean).join(' · '))+'</p>':'')
-  +'<p style="margin-top:14px"><button class="btn" onclick="startChat(\''+snap.docs[0].id+'\',\''+escAttr(p.name||p.username)+'\',\''+escAttr(p.username)+'\')">مراسلة</button> <button class="btn ghost" onclick="copyUserLink(\''+escAttr(p.username)+'\')">نسخ رابط الحساب</button></p></div>';
+  +'<p style="margin-top:14px"><button class="btn ghost" id="followBtn" onclick="toggleFollow(\''+snap.docs[0].id+'\',\''+escAttr(p.username)+'\')">متابعة</button> <button class="btn" onclick="startChat(\''+snap.docs[0].id+'\',\''+escAttr(p.name||p.username)+'\',\''+escAttr(p.username)+'\')">مراسلة</button> <button class="btn ghost" onclick="copyUserLink(\''+escAttr(p.username)+'\')">نسخ رابط الحساب</button></p></div>';
  }).catch(function(){box.innerHTML='<p>تعذر تحميل الحساب، حدّث الصفحة.</p>'});
 }
 function copyUserLink(u){var url=location.origin+location.pathname+'#@'+u;if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){alert('اننسخ رابط الحساب')});else prompt('رابط الحساب',url)}
@@ -1210,6 +1217,32 @@ function sortShelfByAspect(id){
   else{img.addEventListener('load',finish);img.addEventListener('error',finish)}
  });
  if(!cards.length)return;
+}
+var FOLLOWS={};
+function loadFollows(cb){
+ if(!ME||!DB){if(cb)cb();return}
+ DB.collection('follows').where('from','==',ME.uid).get().then(function(snap){
+  FOLLOWS={};snap.docs.forEach(function(d){FOLLOWS[d.data().to]=d.id});if(cb)cb();
+ }).catch(function(){if(cb)cb()});
+}
+function toggleFollow(otherUid,username){
+ if(!ME){alert('سجّل دخولك أولًا حتى تتابع');go('profile');renderProfile();return}
+ if(otherUid===ME.uid){alert('هذا حسابك أنت');return}
+ var btn=document.getElementById('followBtn');
+ loadFollows(function(){
+  if(FOLLOWS[otherUid]){
+   DB.collection('follows').doc(FOLLOWS[otherUid]).delete().then(function(){delete FOLLOWS[otherUid];if(btn)btn.textContent='متابعة'}).catch(function(){alert('تعذر إلغاء المتابعة')});
+  }else{
+   DB.collection('follows').add({from:ME.uid,to:otherUid,username:username||'',ts:firebase.firestore.FieldValue.serverTimestamp()})
+   .then(function(d){FOLLOWS[otherUid]=d.id;if(btn)btn.textContent='تتابعه ✓'}).catch(function(){alert('تعذرت المتابعة')});
+  }
+ });
+}
+function renderNotifs(){
+ var box=document.getElementById('notifBox');
+ var list=GAMES.filter(function(g){return g.status==='available'}).slice().sort(byDate).slice(0,20);
+ box.innerHTML=list.map(function(g){
+  return '<button class="convRow" onclick="openGame(\''+g.id+'\')"><span style="flex:1"><b>'+esc(g.ar||g.en)+'</b><br><small style="color:var(--muted)">'+esc(g.en)+' · '+(g.date?esc(g.date):'')+'</small></span><span>›</span></button>'}).join('')||'<p>لا تعريبات بعد.</p>';
 }
 function toggleTheme(){var d=document.body.classList.toggle('dark');try{localStorage.setItem('majdTheme',d?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('majdTheme')==='dark')document.body.classList.add('dark')}catch(e){}
