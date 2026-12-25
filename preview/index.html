@@ -226,6 +226,23 @@ body.dark .bnav{background:rgba(18,21,28,.94)}
 body.dark .panel,body.dark .formcard,body.dark .comment{background:var(--surface)}
 body.dark .dlRowCard{background:#171b26}
 .themeBtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+
+/* ثيم داكن مرتب */
+body.dark header.top,body.dark .topbar{background:rgba(18,21,28,.92);border-color:var(--line)}
+body.dark .card .cmeta .nm{color:var(--ink)}
+body.dark .chip,body.dark .filters button{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+body.dark .filters button.on{background:var(--green);color:#fff}
+body.dark .stat b{color:#3ecfa8}
+body.dark .shead h2{color:var(--ink)}
+body.dark .adminDrawer{background:var(--surface);color:var(--ink)}
+body.dark .atabs button{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+body.dark .atabs button.on{background:var(--green);color:#fff}
+body.dark .btn.ghost{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+body.dark .searchbar,body.dark .heroSearch{background:var(--surface);border-color:var(--line)}
+body.dark a{color:inherit}
+.profHead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.profHead img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--green);background:var(--soft)}
+.rankBadge{display:inline-block;background:var(--green);color:#fff;border-radius:99px;padding:2px 14px;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -237,6 +254,7 @@ body.dark .dlRowCard{background:#171b26}
 <a href="#library" data-view="library" onclick="go('home','library')">المكتبة</a>
 <a href="#publish" id="hnavPublish" class="hidden" onclick="go('publish')">لوحة النشر</a>
 <a class="btn" href="https://t.me/MajdArabization" target="_blank" rel="noopener">قناة تيليغرام</a>
+<button class="themeBtn" aria-label="الإعدادات الشخصية" title="الإعدادات الشخصية" onclick="go('profile');renderProfile()">⚙️</button>
 <button class="themeBtn" id="themeBtn" aria-label="الوضع الداكن" onclick="toggleTheme()">🌙</button>
 <button class="dots" id="dotsBtn" aria-label="المنصات" onclick="toggleMenu(event)">⋮</button>
 </nav>
@@ -365,6 +383,11 @@ body.dark .dlRowCard{background:#171b26}
 <div class="panel" id="editPanel"></div>
 </div></main>
 
+<main id="viewProfile" class="hidden"><div class="wrap gpage">
+<div class="shead"><div><h2>الإعدادات الشخصية</h2><p>حسابك ومعلوماتك بموقع مجد</p></div></div>
+<div class="panel" id="profileBox"></div>
+</div></main>
+
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
 
 <button class="adminFab hidden" id="adminFab" title="اسحبني فوق أو تحت">الإدارة</button>
@@ -401,7 +424,7 @@ body.dark .dlRowCard{background:#171b26}
 /* إعدادات Firebase — تُملأ من مشروع حسن */
 var FIREBASE_CONFIG={"apiKey":"AIzaSyAYY_kb9rGOJEhcIkNnzJzcRkRk9ApNQ10","authDomain":"majd-localization.firebaseapp.com","projectId":"majd-localization","storageBucket":"majd-localization.firebasestorage.app","messagingSenderId":"409386667897","appId":"1:409386667897:web:faabe058871dda10d529a8"};
 var DB=null,AUTH=null,ME=null,MYROLE=null;
-if(FIREBASE_CONFIG&&window.firebase){try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();AUTH.onAuthStateChanged(function(u){ME=u;if(u&&DB){DB.collection('users').doc(u.uid).set({email:u.email},{merge:true}).catch(function(){});DB.collection('moderators').doc(u.uid).get().then(function(d){MYROLE=d.exists?d.data().role:null;renderModUI()}).catch(function(){renderModUI()})}else{MYROLE=null;renderModUI()}})}catch(e){DB=null}}
+if(FIREBASE_CONFIG&&window.firebase){try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();AUTH.onAuthStateChanged(function(u){ME=u;if(u&&DB){DB.collection('users').doc(u.uid).set({email:u.email},{merge:true}).catch(function(){});DB.collection('moderators').doc(u.uid).get().then(function(d){MYROLE=d.exists?d.data().role:null;renderModUI();loadProfile()}).catch(function(){renderModUI()})}else{MYROLE=null;renderModUI()}})}catch(e){DB=null}}
 function fsOn(){return !!DB}
 </script>
 <script>
@@ -575,6 +598,7 @@ function go(view,anchor){if(view!=='game'){document.title=BASE_TITLE;if(location
  document.getElementById('viewPublish').classList.toggle('hidden',view!=='publish');
  document.getElementById('viewRequests').classList.toggle('hidden',view!=='requests');
  document.getElementById('viewEdit').classList.toggle('hidden',view!=='edit');
+ document.getElementById('viewProfile').classList.toggle('hidden',view!=='profile');
  if(view==='requests')renderReqs();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
@@ -951,6 +975,43 @@ fab.addEventListener('pointermove',function(e){if(!drag)return;var dy=e.clientY-
 fab.addEventListener('pointerup',function(e){if(!drag)return;var moved=drag.moved;drag=null;if(moved){try{localStorage.setItem('majdAdminFabTop',parseInt(fab.style.top))}catch(err){}fab.dataset.dragged='1';setTimeout(function(){delete fab.dataset.dragged},50)}});
 fab.onclick=function(){if(fab.dataset.dragged)return;toggleAdmin(true)};
 })();
+var PROFILE=null;
+function roleAr(r){return r==='owner'?'مالك':r==='moderator'?'مشرف':r==='admin'?'أدمن':'عضو'}
+function renderProfile(){
+ var box=document.getElementById('profileBox');if(!box)return;
+ if(!ME){box.innerHTML='<p style="margin-bottom:12px">سجّل دخولك حتى تحفظ اسمك وصورتك ومعلوماتك.</p><button class="btn" onclick="googleLogin()">تسجيل الدخول بجوجل</button> <button class="btn ghost" onclick="go(\'publish\')">الدخول بالبريد وكلمة المرور</button><p class="note" id="profMsg"></p>';return}
+ var p=PROFILE||{};
+ var name=p.name||ME.displayName||'';
+ var avatar=p.avatar||ME.photoURL||'';
+ box.innerHTML='<div class="profHead">'+(avatar?'<img src="'+escAttr(avatar)+'" alt="">':'<img alt="">')
+ +'<div><h3 style="margin:0">'+esc(name||'بلا اسم بعد')+'</h3><p style="color:var(--muted);margin:2px 0">'+esc(ME.email||'')+'</p><span class="rankBadge">'+roleAr(MYROLE)+'</span></div></div>'
+ +'<form class="pform" onsubmit="return saveProfile(event)">'
+ +'<div class="frow2"><div><label>الاسم</label><input id="pfName" value="'+escAttr(name)+'" placeholder="اسمك بالموقع"></div>'
+ +'<div><label>اليوزر (تيليغرام)</label><input id="pfUser" value="'+escAttr(p.username||'')+'" placeholder="@username"></div></div>'
+ +'<label>الصورة الشخصية</label><input type="file" accept="image/*" onchange="pickCover(this,\'pfAvatarUrl\',\'pfPrev\')"><img id="pfPrev" src="'+escAttr(avatar)+'" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin:8px 0;background:var(--soft)" alt="">'
+ +'<label>أو رابط الصورة</label><input id="pfAvatarUrl" value="'+escAttr(avatar&&avatar.indexOf('data:')!==0?avatar:'')+'" placeholder="https://…" oninput="document.getElementById(\'pfPrev\').src=this.value">'
+ +'<label>البايو</label><textarea id="pfBio" rows="3" placeholder="نبذة قصيرة عنك…">'+esc(p.bio||'')+'</textarea>'
+ +'<div class="frow2"><div><label>البلد</label><input id="pfCountry" value="'+escAttr(p.country||'')+'" placeholder="العراق"></div>'
+ +'<div><label>المنصة المفضلة</label><input id="pfPlat" value="'+escAttr(p.favPlat||'')+'" placeholder="أندرويد / بلايستيشن…"></div></div>'
+ +'<p style="margin-top:14px"><button class="btn">حفظ الإعدادات</button> <button class="btn ghost" type="button" onclick="AUTH.signOut();PROFILE=null;renderProfile()">تسجيل الخروج</button></p>'
+ +'<p class="note" id="profMsg"></p></form>';
+}
+function googleLogin(){
+ var provider=new firebase.auth.GoogleAuthProvider();
+ AUTH.signInWithPopup(provider).then(function(){renderProfile()}).catch(function(e){
+  var m=document.getElementById('profMsg');
+  if(m)m.textContent='تعذر الدخول بجوجل حاليًا — جرّب الدخول بالبريد، أو أعد المحاولة.';
+ });
+}
+function saveProfile(ev){
+ ev.preventDefault();if(!ME||!DB)return false;
+ var avatar=document.getElementById('pfAvatarUrl').value.trim()||document.getElementById('pfPrev').src;
+ var data={email:ME.email||'',name:document.getElementById('pfName').value.trim(),username:document.getElementById('pfUser').value.trim(),avatar:avatar,bio:document.getElementById('pfBio').value.trim(),country:document.getElementById('pfCountry').value.trim(),favPlat:document.getElementById('pfPlat').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ var msg=document.getElementById('profMsg');msg.textContent='جارٍ الحفظ…';
+ DB.collection('users').doc(ME.uid).set(data,{merge:true}).then(function(){PROFILE=data;msg.textContent='✓ انحفظت إعداداتك.';renderProfile()}).catch(function(){msg.textContent='⚠ تعذر الحفظ — أعد المحاولة.'});
+ return false;
+}
+function loadProfile(){if(!ME||!DB)return;DB.collection('users').doc(ME.uid).get().then(function(d){PROFILE=d.exists?d.data():null;if(!document.getElementById('viewProfile').classList.contains('hidden'))renderProfile()}).catch(function(){})}
 function toggleTheme(){var d=document.body.classList.toggle('dark');document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('majdTheme',d?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('majdTheme')==='dark'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='☀️'}}catch(e){}
 renderPublishForm();renderHome();routeHash();loadGameDocs();
