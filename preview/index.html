@@ -254,6 +254,12 @@ body.dark a{color:inherit}
 .setList{margin-top:18px;border-top:1px solid var(--line)}
 .setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);font-weight:800;cursor:pointer;background:none;border-inline:0;border-top:0;width:100%;color:var(--ink);font:inherit;text-align:start}
 .setRow small{display:block;color:var(--muted);font-weight:600}
+
+.msgList{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.bubble{max-width:78%;padding:9px 14px;border-radius:18px;background:var(--surface2);align-self:flex-start}
+.bubble.me{background:var(--green);color:#fff;align-self:flex-end}
+.convRow{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-inline:0;border-top:0;color:var(--ink);font:inherit;text-align:start}
+.convRow img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--soft)}
 </style>
 </head>
 <body>
@@ -402,6 +408,19 @@ body.dark a{color:inherit}
 <main id="viewUser" class="hidden"><div class="wrap gpage">
 <p><a href="#home" onclick="go('home')" style="color:var(--accent2);font-weight:800">← رجوع للرئيسية</a></p>
 <div class="panel" id="userBox"></div>
+</div></main>
+
+<main id="viewInbox" class="hidden"><div class="wrap gpage">
+<div class="shead"><div><h2>المراسلات</h2><p>رسائلك الخاصة ويا الأعضاء</p></div></div>
+<div class="panel" id="inboxBox"></div>
+</div></main>
+<main id="viewChat" class="hidden"><div class="wrap gpage">
+<p><button class="btn ghost" onclick="go('inbox');renderInbox()">← رجوع للمراسلات</button></p>
+<div class="panel"><h3 id="chatTitle" style="margin-bottom:10px"></h3>
+<div class="msgList" id="msgList"></div>
+<form onsubmit="return sendMsg(event)" style="display:flex;gap:8px;margin-top:12px">
+<input id="msgText" placeholder="اكتب رسالتك…" style="flex:1" required>
+<button class="btn">إرسال</button></form></div>
 </div></main>
 
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
@@ -617,6 +636,8 @@ function go(view,anchor){if(view!=='game'){document.title=BASE_TITLE;if(location
  document.getElementById('viewEdit').classList.toggle('hidden',view!=='edit');
  document.getElementById('viewProfile').classList.toggle('hidden',view!=='profile');
  document.getElementById('viewUser').classList.toggle('hidden',view!=='user');
+ document.getElementById('viewInbox').classList.toggle('hidden',view!=='inbox');
+ document.getElementById('viewChat').classList.toggle('hidden',view!=='chat');
  if(view==='requests')renderReqs();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
@@ -1019,6 +1040,7 @@ function renderProfile(){
   +'<button class="setRow" onclick="alert(\'لغة الموقع: العربية — لغات ثانية تجي بعدين إن شاء الله\')"><span>اللغة<small>لغة واجهة الموقع</small></span><span>العربية</span></button>'
   +'<button class="setRow" onclick="alert(\'بريد حسابك: '+(ME.email||'')+'\nرتبتك: '+roleAr(MYROLE)+'\')"><span>الحساب<small>البريد والرتبة</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="alert(\'معلوماتك الظاهرة للناس: الاسم واليوزر والصورة والبايو والرتبة والتوثيق. بريدك ما يظهر لأحد.\')"><span>الخصوصية<small>شنو يظهر للناس من حسابك</small></span><span>›</span></button>'
+  +'<button class="setRow" onclick="go(\'inbox\');renderInbox()"><span>المراسلات<small>رسائلك الخاصة ويا الأعضاء</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="go(\'requests\')"><span>طلبات التعريب<small>اطلب تعريب لعبتك</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="AUTH.signOut();PROFILE=null;EDITING_PROFILE=false;renderProfile()"><span style="color:#b3261e">تسجيل الخروج</span><span>›</span></button>'
   +'</div>';
@@ -1070,10 +1092,52 @@ function openUser(username){
   +(p.role?'<p style="margin:8px 0"><span class="rankBadge">'+roleAr(p.role)+'</span></p>':'')
   +(p.bio?'<p class="bio">'+esc(p.bio)+'</p>':'')
   +((p.country||p.favPlat)?'<p style="color:var(--muted)">'+esc([p.country,p.favPlat].filter(Boolean).join(' · '))+'</p>':'')
-  +'<p style="margin-top:14px"><button class="btn ghost" onclick="copyUserLink(\''+escAttr(p.username)+'\')">نسخ رابط الحساب</button></p></div>';
+  +'<p style="margin-top:14px"><button class="btn" onclick="startChat(\''+snap.docs[0].id+'\',\''+escAttr(p.name||p.username)+'\',\''+escAttr(p.username)+'\')">مراسلة</button> <button class="btn ghost" onclick="copyUserLink(\''+escAttr(p.username)+'\')">نسخ رابط الحساب</button></p></div>';
  }).catch(function(){box.innerHTML='<p>تعذر تحميل الحساب، حدّث الصفحة.</p>'});
 }
 function copyUserLink(u){var url=location.origin+location.pathname+'#@'+u;if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){alert('اننسخ رابط الحساب')});else prompt('رابط الحساب',url)}
+var CHAT_ID=null,CHAT_UNSUB=null;
+function convIdFor(other){return [ME.uid,other].sort().join('_')}
+function startChat(otherUid,name,username){
+ if(!ME){alert('سجّل دخولك أولًا حتى تراسل');go('profile');renderProfile();return}
+ if(otherUid===ME.uid){alert('هذا حسابك أنت');return}
+ CHAT_ID=convIdFor(otherUid);
+ var myName=(PROFILE&&PROFILE.name)||ME.displayName||ME.email;
+ var names={};names[ME.uid]=myName;names[otherUid]=name;
+ var users={};users[ME.uid]=(PROFILE&&PROFILE.username)||'';users[otherUid]=username||'';
+ DB.collection('conversations').doc(CHAT_ID).set({participants:[ME.uid,otherUid],names:names,usernames:users,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+ .then(function(){openChat(CHAT_ID,name)}).catch(function(){alert('تعذر فتح المحادثة')});
+}
+function openChat(id,title){
+ CHAT_ID=id;go('chat');
+ document.getElementById('chatTitle').textContent=title||'محادثة';
+ var list=document.getElementById('msgList');list.innerHTML='<p style="color:var(--muted)">جارٍ تحميل الرسائل…</p>';
+ if(CHAT_UNSUB)CHAT_UNSUB();
+ CHAT_UNSUB=DB.collection('conversations').doc(id).collection('messages').orderBy('ts','asc').limit(100).onSnapshot(function(snap){
+  list.innerHTML=snap.docs.map(function(d){var m=d.data();return '<div class="bubble'+(m.from===ME.uid?' me':'')+'">'+esc(m.text)+'</div>'}).join('')||'<p style="color:var(--muted)">لا رسائل بعد — اكتب أول رسالة.</p>';
+  list.scrollTop=list.scrollHeight;
+ },function(){list.innerHTML='<p>تعذر تحميل الرسائل.</p>'});
+}
+function sendMsg(ev){
+ ev.preventDefault();if(!ME||!CHAT_ID)return false;
+ var inp=document.getElementById('msgText'),text=inp.value.trim();if(!text)return false;
+ inp.value='';
+ DB.collection('conversations').doc(CHAT_ID).collection('messages').add({from:ME.uid,text:text,ts:firebase.firestore.FieldValue.serverTimestamp()})
+ .then(function(){DB.collection('conversations').doc(CHAT_ID).set({lastText:text,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})})
+ .catch(function(){alert('تعذر إرسال الرسالة')});
+ return false;
+}
+function renderInbox(){
+ var box=document.getElementById('inboxBox');
+ if(!ME){box.innerHTML='<p>سجّل دخولك أولًا.</p><button class="btn" onclick="go(\'profile\');renderProfile()">تسجيل الدخول</button>';return}
+ box.innerHTML='<p style="color:var(--muted)">جارٍ تحميل محادثاتك…</p>';
+ DB.collection('conversations').where('participants','array-contains',ME.uid).orderBy('updatedAt','desc').limit(50).get().then(function(snap){
+  if(snap.empty){box.innerHTML='<p style="color:var(--muted)">لا محادثات بعد. ادخل حساب أي عضو واضغط «مراسلة».</p>';return}
+  box.innerHTML=snap.docs.map(function(d){var c=d.data();var other=c.participants.filter(function(u){return u!==ME.uid})[0];
+   var nm=(c.names&&c.names[other])||'عضو';var un=(c.usernames&&c.usernames[other])||'';
+   return '<button class="convRow" onclick="openChat(\''+d.id+'\',\''+escAttr(nm)+'\')"><span style="flex:1"><b>'+esc(nm)+'</b>'+(un?' <span style="color:var(--muted)">@'+esc(un)+'</span>':'')+'<br><small style="color:var(--muted)">'+esc(c.lastText||'محادثة جديدة')+'</small></span><span>›</span></button>'}).join('');
+ }).catch(function(){box.innerHTML='<p>تعذر تحميل المحادثات.</p>'});
+}
 function toggleTheme(){var d=document.body.classList.toggle('dark');try{localStorage.setItem('majdTheme',d?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('majdTheme')==='dark')document.body.classList.add('dark')}catch(e){}
 renderPublishForm();renderHome();routeHash();loadGameDocs();
