@@ -75,8 +75,8 @@ section.blk{padding:38px 0 10px}
 .row .cover{aspect-ratio:3/4;background:#e9e2d2}
 .row .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-thumb{background:#ddd3c0;border-radius:99px}
-.grid{columns:236px;column-gap:22px}
-.grid .card{break-inside:avoid;margin-bottom:22px;display:block}
+.grid{columns:236px;column-gap:26px}
+.grid .card{break-inside:avoid;margin-bottom:28px;display:block}
 .card{scroll-snap-align:start;min-width:244px;max-width:244px}
 .grid .card{min-width:0;max-width:none}
 .cover{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(160deg,#E9E1CF,#0E7A5F);border:1px solid var(--line);box-shadow:0 10px 26px rgba(28,32,39,.10)}
@@ -123,7 +123,7 @@ section.blk{padding:38px 0 10px}
 .qbars .qb .t{display:flex;justify-content:space-between;font-size:13.5px}
 .bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--accent))}
-.comment{border-bottom:1px solid var(--line);padding:12px 0}
+.comment{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .comment .who{font-weight:800;font-family:'Cairo';font-size:14px;color:var(--green)}
 .comment .when{color:var(--muted);font-size:12px}
 .cform input,.cform textarea,.pform input,.pform select,.pform textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;margin-bottom:10px;background:#fff;color:var(--ink)}
@@ -632,7 +632,7 @@ function openGame(id){
  '<div class="panel"><h3>عن التعريب</h3><p>'+esc(g.desc)+'</p></div>'+
  '<div class="panel"><h3>خطوات التثبيت</h3><ol class="steps">'+steps+'</ol></div>'+
  '<div class="panel"><h3>التعليقات</h3><div id="cList">'+chtml+'</div>'+
- '<form class="cform" onsubmit="return sendComment(event,\''+id+'\')"><input id="cName" placeholder="اسمك" required><textarea id="cText" rows="3" placeholder="اكتب تعليقك عن التعريب…" required></textarea><button class="btn" type="submit">أرسل التعليق للمراجعة</button><p style="color:var(--muted);font-size:12.5px;margin-top:8px">التعليقات تمر بمراجعة المشرفين قبل ظهورها للجميع.</p></form></div>'+
+ '<form class="cform" onsubmit="return sendComment(event,\''+id+'\')">'+(ME?'<p style="font-weight:800;margin-bottom:8px">تعلّق باسم: '+esc((PROFILE&&PROFILE.name)||ME.displayName||ME.email)+'</p>':'<input id="cName" placeholder="اسمك" required>')+'<textarea id="cText" rows="3" placeholder="اكتب تعليقك عن التعريب…" required></textarea><button class="btn" type="submit">أرسل التعليق للمراجعة</button><p style="color:var(--muted);font-size:12.5px;margin-top:8px">التعليقات تمر بمراجعة المشرفين قبل ظهورها للجميع.</p></form></div>'+
  '</div><div>'+
  '<div class="panel"><h3>معلومات اللعبة</h3>'+
  '<div class="kv"><b>المنصة</b><span>'+g.plats.join(' + ')+'</span></div>'+
@@ -650,7 +650,7 @@ function openGame(id){
 }
 function sendComment(ev,id){
  ev.preventDefault();
- var name=document.getElementById('cName').value.trim(),text=document.getElementById('cText').value.trim();
+ var nameEl=document.getElementById('cName');var name=ME?((PROFILE&&PROFILE.name)||ME.displayName||ME.email):(nameEl?nameEl.value.trim():'');var text=document.getElementById('cText').value.trim();
  if(!name||!text)return false;
  if(fsOn()){DB.collection('comments').add({gameId:id,name:name,text:text,status:'pending',uid:(ME?ME.uid:null),role:(MYROLE||''),username:((PROFILE&&PROFILE.username)||''),ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){document.getElementById('cList').innerHTML+='<div class="comment"><span class="who">'+esc(name)+'</span> <span class="when">بانتظار مراجعة المشرفين</span><p>'+esc(text)+'</p></div>'}).catch(function(){alert('تعذر إرسال التعليق، حاول مرة ثانية')});ev.target.reset();return false}
  var arr=commentsOf(id);arr.push({name:name,text:text,when:'بانتظار المراجعة'});
