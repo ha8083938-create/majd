@@ -399,6 +399,11 @@ body.dark a{color:inherit}
 <div class="panel" id="profileBox"></div>
 </div></main>
 
+<main id="viewUser" class="hidden"><div class="wrap gpage">
+<p><a href="#home" onclick="go('home')" style="color:var(--accent2);font-weight:800">← رجوع للرئيسية</a></p>
+<div class="panel" id="userBox"></div>
+</div></main>
+
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
 
 <button class="adminFab hidden" id="adminFab" title="اسحبني فوق أو تحت">الإدارة</button>
@@ -565,7 +570,8 @@ function pickCover(input,targetId,prevId){
 }
 var LOGO_TAPS=0,LOGO_TIMER=null;
 function logoTap(ev){LOGO_TAPS++;clearTimeout(LOGO_TIMER);LOGO_TIMER=setTimeout(function(){LOGO_TAPS=0},2500);if(LOGO_TAPS>=5){LOGO_TAPS=0;if(ev)ev.preventDefault();go('publish');return false}go('home');return true}
-function routeHash(){if(location.hash==='#majd-admin'){go('publish');return}var m=location.hash.match(/^#game\/(.+)$/);if(m)openGame(decodeURIComponent(m[1]))}
+function routeHash(){
+ if(location.hash.indexOf('#@')===0){openUser(decodeURIComponent(location.hash.slice(2)));return}if(location.hash==='#majd-admin'){go('publish');return}var m=location.hash.match(/^#game\/(.+)$/);if(m)openGame(decodeURIComponent(m[1]))}
 window.addEventListener('hashchange',routeHash);
 function renderHome(){
  var avail=GAMES.filter(function(g){return g.status==='available'});
@@ -610,6 +616,7 @@ function go(view,anchor){if(view!=='game'){document.title=BASE_TITLE;if(location
  document.getElementById('viewRequests').classList.toggle('hidden',view!=='requests');
  document.getElementById('viewEdit').classList.toggle('hidden',view!=='edit');
  document.getElementById('viewProfile').classList.toggle('hidden',view!=='profile');
+ document.getElementById('viewUser').classList.toggle('hidden',view!=='user');
  if(view==='requests')renderReqs();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
@@ -1006,7 +1013,7 @@ function renderProfile(){
  +'</div>';
  if(!EDITING_PROFILE){
   box.innerHTML=head
-  +'<p style="text-align:center;margin-top:12px"><button class="btn" onclick="EDITING_PROFILE=true;renderProfile()">تعديل الملف الشخصي</button></p>'
+  +'<p style="text-align:center;margin-top:12px"><button class="btn" onclick="EDITING_PROFILE=true;renderProfile()">تعديل الملف الشخصي</button>'+(p.username?' <button class="btn ghost" onclick="copyUserLink(\''+escAttr(p.username)+'\')">نسخ رابط حسابي</button>':'')+'</p>'
   +'<div class="setList"><h3 style="margin:16px 0 4px">الإعدادات والخصوصية</h3>'
   +'<button class="setRow" onclick="toggleTheme();renderProfile()"><span>المظهر<small>الوضع الداكن أو الفاتح</small></span><span>'+(document.body.classList.contains('dark')?'داكن':'فاتح')+'</span></button>'
   +'<button class="setRow" onclick="alert(\'لغة الموقع: العربية — لغات ثانية تجي بعدين إن شاء الله\')"><span>اللغة<small>لغة واجهة الموقع</small></span><span>العربية</span></button>'
@@ -1041,10 +1048,32 @@ function saveProfile(ev){
  var avatar=document.getElementById('pfAvatarUrl').value.trim()||document.getElementById('pfPrev').src;
  var data={email:ME.email||'',name:document.getElementById('pfName').value.trim(),username:document.getElementById('pfUser').value.trim().replace(/^@/,'').toLowerCase(),avatar:avatar,bio:document.getElementById('pfBio').value.trim(),country:document.getElementById('pfCountry').value.trim(),favPlat:document.getElementById('pfPlat').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
  var msg=document.getElementById('profMsg');msg.textContent='جارٍ الحفظ…';
- DB.collection('users').doc(ME.uid).set(data,{merge:true}).then(function(){PROFILE=data;EDITING_PROFILE=false;renderProfile()}).catch(function(){msg.textContent='⚠ تعذر الحفظ — أعد المحاولة.'});
+ DB.collection('users').doc(ME.uid).set(data,{merge:true}).then(function(){
+  var pub={name:data.name,username:data.username,avatar:data.avatar,bio:data.bio,country:data.country,favPlat:data.favPlat,role:(MYROLE||'')};
+  if(data.username)DB.collection('publicProfiles').doc(ME.uid).set(pub).catch(function(){});
+  PROFILE=data;EDITING_PROFILE=false;renderProfile()}).catch(function(){msg.textContent='⚠ تعذر الحفظ — أعد المحاولة.'});
  return false;
 }
 function loadProfile(){if(!ME||!DB)return;DB.collection('users').doc(ME.uid).get().then(function(d){PROFILE=d.exists?d.data():null;if(!document.getElementById('viewProfile').classList.contains('hidden'))renderProfile()}).catch(function(){})}
+function openUser(username){
+ go('user');
+ var box=document.getElementById('userBox');
+ box.innerHTML='<p style="color:var(--muted)">جارٍ تحميل الحساب…</p>';
+ if(!DB){box.innerHTML='<p>الحساب غير متاح حاليًا.</p>';return}
+ DB.collection('publicProfiles').where('username','==',username.toLowerCase()).limit(1).get().then(function(snap){
+  if(snap.empty){box.innerHTML='<h3>هذا الحساب غير موجود</h3><p style="color:var(--muted)">تأكد من اليوزر، أو صاحب الحساب ما حفظ ملفه بعد.</p>';return}
+  var p=snap.docs[0].data();
+  document.title='@'+p.username+' — مجد للتعريب';
+  box.innerHTML='<div class="profCard">'+(p.avatar?'<img class="av" src="'+escAttr(p.avatar)+'" alt="">':'<img class="av" alt="">')
+  +'<h3>'+esc(p.name||p.username)+(p.role?' <span class="verified">✓ موثّق</span>':'')+'</h3>'
+  +'<div class="un">@'+esc(p.username)+'</div>'
+  +(p.role?'<p style="margin:8px 0"><span class="rankBadge">'+roleAr(p.role)+'</span></p>':'')
+  +(p.bio?'<p class="bio">'+esc(p.bio)+'</p>':'')
+  +((p.country||p.favPlat)?'<p style="color:var(--muted)">'+esc([p.country,p.favPlat].filter(Boolean).join(' · '))+'</p>':'')
+  +'<p style="margin-top:14px"><button class="btn ghost" onclick="copyUserLink(\''+escAttr(p.username)+'\')">نسخ رابط الحساب</button></p></div>';
+ }).catch(function(){box.innerHTML='<p>تعذر تحميل الحساب، حدّث الصفحة.</p>'});
+}
+function copyUserLink(u){var url=location.origin+location.pathname+'#@'+u;if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){alert('اننسخ رابط الحساب')});else prompt('رابط الحساب',url)}
 function toggleTheme(){var d=document.body.classList.toggle('dark');try{localStorage.setItem('majdTheme',d?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('majdTheme')==='dark')document.body.classList.add('dark')}catch(e){}
 renderPublishForm();renderHome();routeHash();loadGameDocs();
