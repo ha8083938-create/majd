@@ -348,8 +348,9 @@ body.dark a{color:inherit}
 <p style="margin:8px 0"><button class="btn ghost" onclick="doLogout()">تسجيل الخروج</button></p>
 <div id="modListWrap"><h3 style="margin-top:14px">قائمة المشرفين</h3><div id="modList"></div></div>
 <form class="pform" id="addModForm" onsubmit="return addMod(event)">
-<label>بريد المشرف الجديد (يجب أن ينشئ حسابه أولًا)</label><input id="amEmail" type="email" required>
-<label>الاسم</label><input id="amName" required>
+<label>يوزر العضو (يسجّل بالموقع ويسوي يوزر بالإعدادات الشخصية، ثم تضيفه من هنا)</label><input id="amUser" placeholder="@username">
+<label>أو بريده الإلكتروني</label><input id="amEmail" type="email">
+<label>الاسم</label><input id="amName">
 <label>الدور</label><select id="amRole"><option value="admin">أدمن — ينشر ويعدّل منشوراته فقط</option><option value="moderator">مشرف — كل الصلاحيات</option><option value="owner">مالك</option></select>
 <button class="btn" type="submit">أضف مشرفًا</button></form>
 <div id="libEditWrap" class="hidden"><h3 style="margin-top:18px">إدارة ألعاب المكتبة</h3>
@@ -917,11 +918,13 @@ function doLogout(){AUTH.signOut()}
 function loadMods(){if(!fsOn()||!canMod())return;DB.collection('moderators').get().then(function(snap){document.getElementById('modList').innerHTML=snap.docs.map(function(d){var m=d.data();return '<div class="kv"><b>'+esc(m.name||m.email)+'</b><span>'+({owner:'مالك',moderator:'مشرف',admin:'أدمن',publisher:'أدمن'}[m.role]||m.role)+'</span></div>'}).join('')||'<p style="color:var(--muted)">لا مشرفون بعد</p>'}).catch(function(){})}
 function addMod(ev){ev.preventDefault();if(MYROLE!=='owner')return false;
  var email=document.getElementById('amEmail').value.trim(),name=document.getElementById('amName').value.trim(),role=document.getElementById('amRole').value;
- DB.collection('moderators').where('email','==',email).limit(1).get().then(function(){});
- /* البحث عن uid عبر مجموعة المستخدمين المسجلين */
- DB.collection('users').where('email','==',email).limit(1).get().then(function(snap){
-  if(snap.empty){alert('هذا البريد لم ينشئ حسابًا بعد — اطلب منه إنشاء حساب من هذه الصفحة أولًا');return}
-  DB.collection('moderators').doc(snap.docs[0].id).set({email:email,name:name,role:role}).then(function(){alert('تمت إضافة المشرف');loadMods()});
+ var user=document.getElementById('amUser').value.trim().replace(/^@/,'').toLowerCase();
+ var q=user?DB.collection('users').where('username','==',user).limit(1):DB.collection('users').where('email','==',email).limit(1);
+ if(!user&&!email){alert('اكتب يوزر العضو أو بريده');return false}
+ q.get().then(function(snap){
+  if(snap.empty){alert(user?'ما لقيت عضو بهذا اليوزر — خليه يسجّل بالموقع ويسوي يوزر بالإعدادات الشخصية أولًا':'هذا البريد لم ينشئ حسابًا بعد');return}
+  var u=snap.docs[0].data();
+  DB.collection('moderators').doc(snap.docs[0].id).set({email:u.email||email,name:name||u.name||user||email,username:u.username||user,role:role}).then(function(){alert('تمت الإضافة — صار '+(role==='moderator'?'مشرفًا':role==='owner'?'مالكًا':'أدمن'));loadMods()});
  }).catch(function(){alert('تعذرت الإضافة')});
  return false}
 function loadPending(){if(!fsOn()||!canMod())return;DB.collection('comments').where('status','==','pending').orderBy('ts','desc').limit(30).get().then(function(snap){
@@ -987,7 +990,7 @@ function renderProfile(){
  +'<div><h3 style="margin:0">'+esc(name||'بلا اسم بعد')+'</h3><p style="color:var(--muted);margin:2px 0">'+esc(ME.email||'')+'</p><span class="rankBadge">'+roleAr(MYROLE)+'</span></div></div>'
  +'<form class="pform" onsubmit="return saveProfile(event)">'
  +'<div class="frow2"><div><label>الاسم</label><input id="pfName" value="'+escAttr(name)+'" placeholder="اسمك بالموقع"></div>'
- +'<div><label>اليوزر (تيليغرام)</label><input id="pfUser" value="'+escAttr(p.username||'')+'" placeholder="@username"></div></div>'
+ +'<div><label>اليوزر بالموقع</label><input id="pfUser" value="'+escAttr(p.username||'')+'" placeholder="@username"></div></div>'
  +'<label>الصورة الشخصية</label><input type="file" accept="image/*" onchange="pickCover(this,\'pfAvatarUrl\',\'pfPrev\')"><img id="pfPrev" src="'+escAttr(avatar)+'" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin:8px 0;background:var(--soft)" alt="">'
  +'<label>أو رابط الصورة</label><input id="pfAvatarUrl" value="'+escAttr(avatar&&avatar.indexOf('data:')!==0?avatar:'')+'" placeholder="https://…" oninput="document.getElementById(\'pfPrev\').src=this.value">'
  +'<label>البايو</label><textarea id="pfBio" rows="3" placeholder="نبذة قصيرة عنك…">'+esc(p.bio||'')+'</textarea>'
@@ -1006,7 +1009,7 @@ function googleLogin(){
 function saveProfile(ev){
  ev.preventDefault();if(!ME||!DB)return false;
  var avatar=document.getElementById('pfAvatarUrl').value.trim()||document.getElementById('pfPrev').src;
- var data={email:ME.email||'',name:document.getElementById('pfName').value.trim(),username:document.getElementById('pfUser').value.trim(),avatar:avatar,bio:document.getElementById('pfBio').value.trim(),country:document.getElementById('pfCountry').value.trim(),favPlat:document.getElementById('pfPlat').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ var data={email:ME.email||'',name:document.getElementById('pfName').value.trim(),username:document.getElementById('pfUser').value.trim().replace(/^@/,'').toLowerCase(),avatar:avatar,bio:document.getElementById('pfBio').value.trim(),country:document.getElementById('pfCountry').value.trim(),favPlat:document.getElementById('pfPlat').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
  var msg=document.getElementById('profMsg');msg.textContent='جارٍ الحفظ…';
  DB.collection('users').doc(ME.uid).set(data,{merge:true}).then(function(){PROFILE=data;msg.textContent='✓ انحفظت إعداداتك.';renderProfile()}).catch(function(){msg.textContent='⚠ تعذر الحفظ — أعد المحاولة.'});
  return false;
