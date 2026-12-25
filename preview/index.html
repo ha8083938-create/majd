@@ -211,6 +211,10 @@ header .wrap{padding-inline:20px}
 .leDlRow .dlDel{background:none;border:0;color:#b3261e;font:inherit;font-weight:800;cursor:pointer;padding:4px 6px}
 .leDlRow label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:8px 2px 4px}
 .leDlRow input{margin-bottom:2px}
+
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frow2>div{min-width:0}
+.pform label{display:block;font-weight:800;margin:10px 2px 5px}
 </style>
 </head>
 <body>
@@ -282,15 +286,15 @@ header .wrap{padding-inline:20px}
 <div class="shead"><div><h2>لوحة النشر — للمشرفين</h2><p>انشر التعريب بالموقع أولًا، ثم انسخ منشور القناة الجاهز وانشره بتيليغرام</p></div></div>
 <div class="gcols"><div class="panel"><h3>تعريب جديد</h3>
 <form class="pform" onsubmit="return genPost(event)">
-<label>اسم اللعبة بالعربية</label><input id="pAr" required placeholder="مثال: سايلنت هيل 3">
-<label>اسم اللعبة بالإنجليزية</label><input id="pEn" required placeholder="Silent Hill 3">
+<div class="frow2"><div><label>اسم اللعبة بالعربية</label><input id="pAr" required placeholder="مثال: سايلنت هيل 3"></div>
+<div><label>اسم اللعبة بالإنجليزية</label><input id="pEn" required placeholder="Silent Hill 3"></div></div>
 <label>المنصة (اختر واحدة أو أكثر)</label><div id="pPlats" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
-<label>المعرّب</label><input id="pWho" required placeholder="اسم المعرّب">
-<label>الفريق</label><input id="pTeam" value="مجد للتعريب">
-<label>الحالة</label><select id="pStatus"><option value="available">منشورة ومتاحة</option><option value="soon">قيد العمل</option><option value="launching">قيد الإطلاق</option><option value="in_translation">قيد الترجمة</option></select>
-<label>نص الشارة</label><input id="pSl" value="منشور" placeholder="منشور / قيد العمل…">
-<label>سنة الإصدار</label><input id="pYear" placeholder="2026">
-<label>النوع</label><input id="pGenre" placeholder="مثال: رعب، أكشن، سباقات">
+<div class="frow2"><div><label>المعرّب</label><input id="pWho" required placeholder="اسم المعرّب"></div>
+<div><label>الفريق</label><input id="pTeam" value="مجد للتعريب"></div></div>
+<div class="frow2"><div><label>الحالة</label><select id="pStatus"><option value="available">منشورة ومتاحة</option><option value="soon">قيد العمل</option><option value="launching">قيد الإطلاق</option><option value="in_translation">قيد الترجمة</option></select></div>
+<div><label>نص الشارة</label><input id="pSl" value="منشور" placeholder="منشور / قيد العمل…"></div></div>
+<div class="frow2"><div><label>سنة الإصدار</label><input id="pYear" placeholder="2026"></div>
+<div><label>النوع</label><input id="pGenre" placeholder="مثال: رعب، أكشن، سباقات"></div></div>
 <label>صورة الغلاف</label><input type="file" accept="image/*" onchange="pickCover(this,'pCover','pPrev')"><label>أو رابط صورة الغلاف</label><input id="pCover" placeholder="https://…" oninput="document.getElementById('pPrev').src=this.value">
 <img id="pPrev" style="border-radius:14px;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover;width:100%;background:var(--soft)" alt="">
 <label>روابط التحميل (اسم الزر ووصفه ورابطه)</label><div id="pDlRows"></div>
@@ -324,15 +328,15 @@ header .wrap{padding-inline:20px}
 <div id="libEditList" style="max-height:420px;overflow:auto"></div>
 <form class="pform hidden" id="libEditForm" onsubmit="return saveLibGame(event)" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
 <h3 id="leTitle" style="margin-bottom:10px"></h3>
-<label>الاسم العربي</label><input id="leAr" required>
-<label>الاسم الإنجليزي</label><input id="leEn" required>
-<label>المعرّب</label><input id="leWho">
-<label>الفريق</label><input id="leTeam">
+<div class="frow2"><div><label>الاسم العربي</label><input id="leAr" required></div>
+<div><label>الاسم الإنجليزي</label><input id="leEn" required></div></div>
+<div class="frow2"><div><label>المعرّب</label><input id="leWho"></div>
+<div><label>الفريق</label><input id="leTeam"></div></div>
 <label>الوصف</label><textarea id="leDesc" rows="4"></textarea>
 <label>المنصة (اختر واحدة أو أكثر)</label><div id="lePlats" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
-<label>الحالة</label><select id="leStatus"><option value="available">منشورة ومتاحة</option><option value="soon">قيد العمل</option><option value="launching">قيد الإطلاق</option><option value="in_translation">قيد الترجمة</option></select>
-<label>نص الشارة</label><input id="leSl" placeholder="منشور / قيد العمل / مجمّد مؤقتًا…">
-<label>سنة الإصدار</label><input id="leYear" placeholder="2010">
+<div class="frow2"><div><label>الحالة</label><select id="leStatus"><option value="available">منشورة ومتاحة</option><option value="soon">قيد العمل</option><option value="launching">قيد الإطلاق</option><option value="in_translation">قيد الترجمة</option></select></div>
+<div><label>نص الشارة</label><input id="leSl" placeholder="منشور / قيد العمل / مجمّد مؤقتًا…"></div></div>
+<div class="frow2"><div><label>سنة الإصدار</label><input id="leYear" placeholder="2010"></div><div></div></div>
 <label>صورة الغلاف</label><input type="file" accept="image/*" onchange="pickCover(this,'leImg','lePrev')"><img id="lePrev" style="border-radius:14px;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover;width:100%;background:var(--soft)" alt=""><label>أو رابط الغلاف</label><input id="leImg" placeholder="https://…" oninput="document.getElementById('lePrev').src=this.value">
 <label>روابط التحميل (اسم الزر ووصفه ورابطه)</label><div id="leDlRows"></div>
 <p style="margin-bottom:12px"><button class="btn ghost" type="button" onclick="addDlRow()">+ أضف زر تحميل</button></p>
