@@ -614,6 +614,7 @@ function renderHome(){
  document.getElementById('stPlats').textContent=PLATS.length;
 
  document.getElementById('shelfNew').innerHTML=avail.slice().sort(byDate).slice(0,14).map(function(g){return card(g,true)}).join('');
+ sortShelfByAspect('shelfNew');
  renderMenu();
  renderSoon();
  renderFilters();renderLib();
@@ -1191,6 +1192,23 @@ function renderCommunity(){
   MEMBERS.sort(function(a,b){var r={owner:0,moderator:1,admin:2};return ((r[a.role]!==undefined?r[a.role]:3)-(r[b.role]!==undefined?r[b.role]:3))});
   draw();
  }).catch(function(){grid.innerHTML='<p>تعذر تحميل الأعضاء.</p>'});
+}
+function sortShelfByAspect(id){
+ var row=document.getElementById(id);if(!row)return;
+ var cards=Array.prototype.slice.call(row.children);
+ var pending=cards.length;
+ var done=function(){
+  cards.sort(function(a,b){return (parseFloat(b.dataset.aspect)||0)-(parseFloat(a.dataset.aspect)||0)});
+  cards.forEach(function(c){row.appendChild(c)});
+ };
+ cards.forEach(function(c){
+  var img=c.querySelector('img');
+  var finish=function(){c.dataset.aspect=(img&&img.naturalWidth&&img.naturalHeight)?(img.naturalWidth/img.naturalHeight):0.75;if(--pending===0)done()};
+  if(!img){finish();return}
+  if(img.complete&&img.naturalWidth)finish();
+  else{img.addEventListener('load',finish);img.addEventListener('error',finish)}
+ });
+ if(!cards.length)return;
 }
 function toggleTheme(){var d=document.body.classList.toggle('dark');try{localStorage.setItem('majdTheme',d?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('majdTheme')==='dark')document.body.classList.add('dark')}catch(e){}
