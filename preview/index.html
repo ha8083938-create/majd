@@ -641,7 +641,7 @@ function renderHome(){
  document.getElementById('stPlats').textContent=PLATS.length;
 
  document.getElementById('shelfNew').innerHTML=avail.slice().sort(byDate).slice(0,14).map(function(g){return card(g,true)}).join('');
- sortShelfByAspect('shelfNew');sortShelfByAspect('shelfSoon');
+ sortShelfByAspect('shelfSoon');
  renderMenu();
  renderSoon();
  renderFilters();renderLib();
@@ -842,7 +842,7 @@ function applyGameDocs(docs){
     if(d.cover&&!d.img)GAMES[idx].img=d.cover;
    }
   }else if(idx===-1&&d.ar&&d.en){
-   GAMES.push({id:id,ar:d.ar,en:d.en,plats:Array.isArray(d.plats)?d.plats:[d.plats||'Android'],status:d.status||'available',sl:d.sl||'منشور',who:d.who||'',team:d.team||'مجد للتعريب',genre:d.genre||'—',year:d.year||'',img:d.img||d.cover||'',shots:[],desc:d.desc||'',includes:d.includes||[],req:d.req||'',q:null,dl:normDl(d.dl),steps:d.steps||['حمّل التعريب من زر التحميل بهذه الصفحة','ركّبه على نسختك من اللعبة','العب بالعربية'],orig:d.orig||'https://t.me/MajdArabization',date:d.date||'',slug:null});
+   GAMES.push({id:id,ar:d.ar,en:d.en,plats:Array.isArray(d.plats)?d.plats:[d.plats||'Android'],status:d.status||'available',sl:d.sl||'منشور',who:d.who||'',team:d.team||'مجد للتعريب',genre:d.genre||'—',year:d.year||'',img:d.img||d.cover||'',shots:[],desc:d.desc||'',includes:d.includes||[],req:d.req||'',q:null,dl:normDl(d.dl),steps:d.steps||['حمّل التعريب من زر التحميل بهذه الصفحة','ركّبه على نسختك من اللعبة','العب بالعربية'],orig:d.orig||'https://t.me/MajdArabization',date:d.date||(d.ts&&d.ts.toDate?d.ts.toDate().toISOString().slice(0,10):''),slug:null});
   }
  });
  return GAMES;
