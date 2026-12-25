@@ -71,7 +71,7 @@ section.blk{padding:38px 0 10px}
 .shead p{color:var(--muted);font-size:14px}
 .shead a{color:var(--green);font-weight:800;font-size:14px;white-space:nowrap}
 .row{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x mandatory;align-items:stretch}
-.row .card{display:flex;flex-direction:column;min-width:0;max-width:none;width:max-content}
+.row .card{display:flex;flex-direction:column;flex:0 0 auto;min-width:200px;max-width:560px;width:248px}
 .row .cover{height:330px;width:max-content;max-width:min(86vw,560px);background:none;overflow:hidden}
 .row .cover img{height:100%;width:auto;max-width:min(86vw,560px);object-fit:contain;display:block}
 .row .cmeta{max-width:100%}
@@ -620,7 +620,7 @@ function renderHome(){
  document.getElementById('stPlats').textContent=PLATS.length;
 
  document.getElementById('shelfNew').innerHTML=avail.slice().sort(byDate).slice(0,14).map(function(g){return card(g,true)}).join('');
- sortShelfByAspect('shelfNew');
+ sortShelfByAspect('shelfNew');sortShelfByAspect('shelfSoon');
  renderMenu();
  renderSoon();
  renderFilters();renderLib();
@@ -1211,7 +1211,7 @@ function sortShelfByAspect(id){
  };
  cards.forEach(function(c){
   var img=c.querySelector('img');
-  var finish=function(){c.dataset.aspect=(img&&img.naturalWidth&&img.naturalHeight)?(img.naturalWidth/img.naturalHeight):0.75;if(--pending===0)done()};
+  var finish=function(){var a=(img&&img.naturalWidth&&img.naturalHeight)?(img.naturalWidth/img.naturalHeight):0.75;c.dataset.aspect=a;var w=Math.max(200,Math.min(560,Math.round(330*a)));c.style.width=w+'px';if(--pending===0)done()};
   if(!img){finish();return}
   if(img.complete&&img.naturalWidth)finish();
   else{img.addEventListener('load',finish);img.addEventListener('error',finish)}
