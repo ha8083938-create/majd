@@ -193,7 +193,7 @@ header .wrap{padding-inline:20px}
 .dots{background:none;border:0;font-size:22px;line-height:1;padding:8px 10px;cursor:pointer;color:var(--ink);border-radius:10px}
 .logo{flex:none;min-width:0}
 
-.adminFab{position:fixed;right:0;top:42%;z-index:60;background:var(--green);color:#fff;border:0;border-radius:14px 0 0 14px;padding:14px 10px;font:inherit;font-weight:800;writing-mode:vertical-rl;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.adminFab{position:fixed;right:0;top:42%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:60;background:var(--green);color:#fff;border:0;border-radius:14px 0 0 14px;padding:14px 10px;font:inherit;font-weight:800;writing-mode:vertical-rl;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 .adminOverlay{position:fixed;inset:0;background:rgba(20,24,20,.45);z-index:61}
 .adminDrawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--surface,#fff);z-index:62;box-shadow:-12px 0 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
 .adminDrawer .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
@@ -346,7 +346,7 @@ header .wrap{padding-inline:20px}
 
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
 
-<button class="adminFab hidden" id="adminFab" onclick="toggleAdmin(true)">الإدارة</button>
+<button class="adminFab hidden" id="adminFab" title="اسحبني فوق أو تحت">الإدارة</button>
 <div class="adminOverlay hidden" id="adminOverlay" onclick="toggleAdmin(false)"></div>
 <aside class="adminDrawer hidden" id="adminDrawer">
 <div class="hd"><h3>إدارة الموقع</h3><button class="btn ghost" onclick="toggleAdmin(false)">إغلاق ✕</button></div>
@@ -354,10 +354,12 @@ header .wrap{padding-inline:20px}
 <button id="atab-posts" class="on" onclick="adminTab('posts')">المنشورات المرفوعة</button>
 <button id="atab-comments" onclick="adminTab('comments')">التعليقات</button>
 <button id="atab-requests" onclick="adminTab('requests')">الطلبات</button>
+<button id="atab-library" onclick="adminTab('library')">ألعاب المكتبة</button>
 </div>
 <div class="adminBody">
 <section id="asec-posts"><input class="adminSearch" id="postsQ" type="search" placeholder="ابحث عن لعبة بالاسم العربي أو الإنجليزي…" oninput="renderPosts()"><div id="myPosts"></div></section>
 <section id="asec-comments" class="hidden"><div id="pendingWrap"><div id="pendingList"></div></div></section>
+<section id="asec-library" class="hidden"></section>
 <section id="asec-requests" class="hidden"><input class="adminSearch" id="reqQ" type="search" placeholder="ابحث باسم اللعبة أو الاسم أو الإيميل/التواصل…" oninput="renderPaidReqs()"><div id="paidReqWrap"><p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">طلبات الزوار بمقابل مادي — وسيلة التواصل هنا فقط ولا تظهر للعامة.</p><div id="paidReqList"></div></div></section>
 </div></aside>
 <button class="aiFab" onclick="toggleAI()">✦ مساعد مجد</button>
@@ -463,7 +465,7 @@ function sendRequest(){
 }
 var POST_DOCS=[],REQ_DOCS=[];
 function toggleAdmin(open){document.getElementById('adminDrawer').classList.toggle('hidden',!open);document.getElementById('adminOverlay').classList.toggle('hidden',!open);if(open){loadMyPosts();if(canMod()){loadPending();loadPaidReqs()}}}
-function adminTab(t){['posts','comments','requests'].forEach(function(x){document.getElementById('asec-'+x).classList.toggle('hidden',x!==t);document.getElementById('atab-'+x).classList.toggle('on',x===t)})}
+function adminTab(t){['posts','comments','requests','library'].forEach(function(x){document.getElementById('asec-'+x).classList.toggle('hidden',x!==t);document.getElementById('atab-'+x).classList.toggle('on',x===t)})}
 function renderPosts(){var box=document.getElementById('myPosts');if(!box)return;var q=(document.getElementById('postsQ').value||'').trim().toLowerCase();var list=POST_DOCS.filter(function(d){var g=d.data;return !q||((g.ar||'')+' '+(g.en||'')+' '+(g.who||'')).toLowerCase().indexOf(q)>-1});if(!POST_DOCS.length){box.innerHTML='<p style="color:var(--muted)">لا منشورات مرفوعة بعد — ألعاب المكتبة تُعدَّل من «إدارة ألعاب المكتبة» بقسم النشر.</p>';return}box.innerHTML=list.map(function(d){var g=d.data;var mine=ME&&g.authorUid===ME.uid;var can=canMod()||mine;return '<div class="comment"><span class="who">'+esc(g.ar||d.id)+'</span> <span class="when">'+(mine?'منشورك':'منشور غيرك')+'</span>'+(can?'<p><button class="btn ghost" onclick="editPost(\''+d.id+'\')">تعديل</button> <button class="btn ghost" onclick="deletePost(\''+d.id+'\')">حذف</button></p>':'<p style="color:var(--muted)">لا تملك تعديله أو حذفه</p>')+'</div>'}).join('')||'<p style="color:var(--muted)">لا منشورات مطابقة لبحثك.</p>'}
 function renderPaidReqs(){var box=document.getElementById('paidReqList');if(!box)return;var q=(document.getElementById('reqQ').value||'').trim().toLowerCase();var list=REQ_DOCS.filter(function(d){var r=d.data;return !q||((r.game||'')+' '+(r.name||'')+' '+(r.contact||'')+' '+(r.details||'')).toLowerCase().indexOf(q)>-1});if(!REQ_DOCS.length){box.innerHTML='<p style="color:var(--muted)">لا طلبات مدفوعة بعد.</p>';return}box.innerHTML=list.map(function(d){var r=d.data;var opts=REQ_STATUSES.map(function(s){return '<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+s+'</option>'}).join('');return '<div class="comment"><span class="who">'+esc(r.game)+'</span> <span class="when">'+esc(platLabel(r.platform))+(r.name?' · '+esc(r.name):'')+'</span><p>التواصل: <b>'+esc(r.contact||'')+'</b>'+(r.details?'<br>'+esc(r.details):'')+'</p><p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select onchange="setReqStatus(\''+d.id+'\',this.value)" style="width:auto;margin:0">'+opts+'</select><button class="btn ghost" onclick="deleteReq(\''+d.id+'\')">حذف الطلب</button></p></div>'}).join('')||'<p style="color:var(--muted)">لا طلبات مطابقة لبحثك.</p>'}
 function loadPaidReqs(){
@@ -845,7 +847,7 @@ function renderModUI(){
  var show=!!(ME&&MYROLE);
  ['hnavPublish','bnavPublish'].forEach(function(i){var el=document.getElementById(i);if(el)el.classList.toggle('hidden',!show)});
  var fab=document.getElementById('adminFab');if(fab)fab.classList.toggle('hidden',!show);
- ['atab-comments','atab-requests'].forEach(function(i){var el=document.getElementById(i);if(el)el.style.display=canMod()?'':'none'});
+ ['atab-comments','atab-requests','atab-library'].forEach(function(i){var el=document.getElementById(i);if(el)el.style.display=canMod()?'':'none'});
  var st=document.getElementById('modState');if(!st)return;
  if(!fsOn()){st.innerHTML='<p style="color:var(--muted)">نظام المشرفين جاهز وينتظر ربط قاعدة بيانات Firestore — بعد الربط يظهر هنا تسجيل الدخول وقائمة المشرفين ومراجعة التعليقات.</p>';document.getElementById('loginForm').classList.add('hidden');return}
  if(!ME){st.innerHTML='<p style="color:var(--muted)">سجّل دخولك بحساب المشرف للنشر ومراجعة التعليقات.</p>';document.getElementById('loginForm').classList.remove('hidden');document.getElementById('modTools').classList.add('hidden');return}
@@ -886,6 +888,15 @@ function modComment(cid,ok){if(!canMod())return;var ref=DB.collection('comments'
 renderModUI();
 
 document.querySelectorAll('[data-ic]').forEach(function(el){el.innerHTML=icon(el.getAttribute('data-ic'))});
+(function(){var lew=document.getElementById('libEditWrap'),sec=document.getElementById('asec-library');if(lew&&sec)sec.appendChild(lew);
+var fab=document.getElementById('adminFab');
+try{var saved=localStorage.getItem('majdAdminFabTop');if(saved)fab.style.top=saved+'px'}catch(e){}
+var drag=null;
+fab.addEventListener('pointerdown',function(e){drag={y:e.clientY,top:fab.getBoundingClientRect().top,moved:false};fab.setPointerCapture(e.pointerId)});
+fab.addEventListener('pointermove',function(e){if(!drag)return;var dy=e.clientY-drag.y;if(Math.abs(dy)>6)drag.moved=true;if(drag.moved){var nt=Math.max(60,Math.min(window.innerHeight-120,drag.top+dy));fab.style.top=nt+'px'}});
+fab.addEventListener('pointerup',function(e){if(!drag)return;var moved=drag.moved;drag=null;if(moved){try{localStorage.setItem('majdAdminFabTop',parseInt(fab.style.top))}catch(err){}fab.dataset.dragged='1';setTimeout(function(){delete fab.dataset.dragged},50)}});
+fab.onclick=function(){if(fab.dataset.dragged)return;toggleAdmin(true)};
+})();
 renderPublishForm();renderHome();routeHash();loadGameDocs();
 </script>
 </body>
