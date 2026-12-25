@@ -264,7 +264,7 @@ header .wrap{padding-inline:20px}
 <form class="pform" onsubmit="return genPost(event)">
 <label>اسم اللعبة بالعربية</label><input id="pAr" required placeholder="مثال: سايلنت هيل 3">
 <label>اسم اللعبة بالإنجليزية</label><input id="pEn" required placeholder="Silent Hill 3">
-<label>المنصة</label><select id="pPlat"><option>Android</option><option>PC</option><option>PS4</option><option>PS3</option><option>PS2</option><option>PSP</option><option>Xbox 360</option><option>GameCube</option><option>J2ME</option></select>
+<label>المنصة</label><select id="pPlat"><option>Android</option><option>PC</option><option>PS4</option><option>PS3</option><option>PS2</option><option>PSP</option><option>PS Vita</option><option>Xbox 360</option><option>GameCube</option><option>J2ME</option></select>
 <label>المعرّب</label><input id="pWho" required placeholder="اسم المعرّب">
 <label>صورة الغلاف</label><input type="file" accept="image/*" onchange="pickCover(this,'pCover','pPrev')"><label>أو رابط صورة الغلاف</label><input id="pCover" placeholder="https://…" oninput="document.getElementById('pPrev').src=this.value">
 <img id="pPrev" style="border-radius:14px;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover;width:100%;background:var(--soft)" alt="">
@@ -374,7 +374,7 @@ function icon(n){
 }
 
 
-var PLATS=[['Android','android','أندرويد'],['PC','pc','كمبيوتر'],['PS4','ps','بلايستيشن 4'],['PS3','ps','بلايستيشن 3'],['PS2','ps','بلايستيشن 2'],['PSP','ps','PSP'],['Xbox 360','xbox','إكس بوكس 360'],['GameCube','cube','غيم كيوب'],['J2ME','phone','جوال كلاسيكي']];
+var PLATS=[['Android','android','أندرويد'],['PC','pc','كمبيوتر'],['PS4','ps','بلايستيشن 4'],['PS3','ps','بلايستيشن 3'],['PS2','ps','بلايستيشن 2'],['PSP','ps','PSP'],['PS Vita','ps','PS Vita'],['Xbox 360','xbox','إكس بوكس 360'],['GameCube','cube','غيم كيوب'],['J2ME','phone','جوال كلاسيكي']];
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function coverOf(g){if(g.img)return g.img;var c=g.slug&&COVERS[g.slug];if(c)return c.big;return ''}
 function thumbOf(g){if(g.img)return g.img;var c=g.slug&&COVERS[g.slug];if(c)return c.thumb;return coverOf(g)}
