@@ -344,6 +344,11 @@ header .wrap{padding-inline:20px}
 </div></div>
 </div></div></div></main>
 
+<main id="viewEdit" class="hidden"><div class="wrap gpage">
+<p><button class="btn ghost" onclick="closeLibEdit()">← رجوع للإدارة</button></p>
+<div class="panel" id="editPanel"></div>
+</div></main>
+
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
 
 <button class="adminFab hidden" id="adminFab" title="اسحبني فوق أو تحت">الإدارة</button>
@@ -553,6 +558,7 @@ function go(view,anchor){if(view!=='game'){document.title=BASE_TITLE;if(location
  document.getElementById('viewGame').classList.toggle('hidden',view!=='game');
  document.getElementById('viewPublish').classList.toggle('hidden',view!=='publish');
  document.getElementById('viewRequests').classList.toggle('hidden',view!=='requests');
+ document.getElementById('viewEdit').classList.toggle('hidden',view!=='edit');
  if(view==='requests')renderReqs();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
@@ -762,8 +768,10 @@ function dlRowHtml(d){
  +'</div>';
 }
 function addDlRow(d){document.getElementById('leDlRows').insertAdjacentHTML('beforeend',dlRowHtml(d))}
+var LE_MODE='library';
 function editLibGame(id){
  if(!canMod())return;
+ LE_MODE='library';
  var g=adminGames().filter(function(x){return x.id===id})[0];if(!g)return;
  LE_ID=id;
  document.getElementById('leTitle').textContent='تعديل: '+g.ar;
@@ -787,24 +795,25 @@ function editLibGame(id){
  document.getElementById('leDelete').style.display=(OVERRIDES[id]&&OVERRIDES[id].deleted===true)?'none':'';
  document.getElementById('leMsg').textContent=(OVERRIDES[id]&&OVERRIDES[id].deleted===true)?'هذه اللعبة محذوفة من المكتبة حاليًا — الحفظ يرجّعها، أو استرجعها من القائمة.':(OVERRIDES[id]?'هذه اللعبة معدّلة من اللوحة حاليًا.':'');
  var f=document.getElementById('libEditForm');f.classList.remove('hidden');
- f.scrollIntoView({behavior:'smooth'});
+ toggleAdmin(false);go('edit');
 }
-function closeLibEdit(){LE_ID=null;document.getElementById('libEditForm').classList.add('hidden')}
+function closeLibEdit(){LE_ID=null;document.getElementById('libEditForm').classList.add('hidden');go('home');toggleAdmin(true)}
 function saveLibGame(ev){
  ev.preventDefault();
- if(!canMod()||!LE_ID||!fsOn())return false;
+ if(!LE_ID||!fsOn()||(LE_MODE==='library'&&!canMod()))return false;
  var plats=Array.prototype.map.call(document.querySelectorAll('.lePlat:checked'),function(c){return c.value});
  if(!plats.length){alert('اختر منصة واحدة على الأقل');return false}
- var dl=Array.prototype.map.call(document.querySelectorAll('.leDlRow'),function(r){
+ var dl=Array.prototype.map.call(document.querySelectorAll('#leDlRows .leDlRow'),function(r){
   return {k:r.querySelector('.dlK').value.trim(),n:r.querySelector('.dlN').value.trim(),url:r.querySelector('.dlUrl').value.trim()};
  }).filter(function(d){return d.k||d.url});
- var data={override:true,authorUid:ME.uid,ts:firebase.firestore.FieldValue.serverTimestamp(),
+ var data={authorUid:ME.uid,ts:firebase.firestore.FieldValue.serverTimestamp(),
   ar:document.getElementById('leAr').value.trim(),en:document.getElementById('leEn').value.trim(),
   who:document.getElementById('leWho').value.trim(),team:document.getElementById('leTeam').value.trim(),
   desc:document.getElementById('leDesc').value.trim(),plats:plats,
   status:document.getElementById('leStatus').value,sl:document.getElementById('leSl').value.trim(),
   year:document.getElementById('leYear').value.trim(),img:document.getElementById('leImg').value.trim()||LE_COVER_DATA,
   dl:dl,orig:document.getElementById('leOrig').value.trim()};
+ if(LE_MODE==='library')data.override=true; else {data.cover=data.img;delete data.img}
  var msg=document.getElementById('leMsg');msg.textContent='جارٍ الحفظ…';
  DB.collection('games').doc(LE_ID).set(data).then(function(){
   msg.textContent='✓ انحفظ التعديل ويظهر لكل الزوار فورًا.';
@@ -883,12 +892,41 @@ function loadPending(){if(!fsOn()||!canMod())return;DB.collection('comments').wh
 function banUser(uid){if(!canMod())return;if(!confirm('حظر هذا الحساب من التعليق؟'))return;DB.collection('banned').doc(uid).set({by:ME.uid,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){alert('تم حظر الحساب')}).catch(function(){alert('تعذر الحظر')})}
 function loadMyPosts(){if(!fsOn()||!MYROLE)return;DB.collection('games').orderBy('ts','desc').limit(200).get().then(function(snap){POST_DOCS=snap.docs.filter(function(d){return !d.data().override}).map(function(d){return {id:d.id,data:d.data()}});renderPosts()}).catch(function(){})}
 function deletePost(id){if(!confirm('حذف هذا المنشور نهائيًا؟'))return;DB.collection('games').doc(id).delete().then(loadMyPosts).catch(function(){alert('تعذر الحذف — لا تملك صلاحيته')})}
-function editPost(id){var ref=DB.collection('games').doc(id);ref.get().then(function(d){var g=d.data();var ar=prompt('اسم اللعبة بالعربية',g.ar||'');if(ar===null)return;var desc=prompt('الوصف',g.desc||'');if(desc===null)return;ref.update({ar:ar,desc:desc}).then(loadMyPosts).catch(function(){alert('تعذر التعديل — لا تملك صلاحيته')})})}
+function editPost(id){
+ var d=POST_DOCS.filter(function(x){return x.id===id})[0];
+ var fill=function(g){
+  LE_MODE='post';LE_ID=id;
+  document.getElementById('leTitle').textContent='تعديل منشور: '+(g.ar||id);
+  document.getElementById('leAr').value=g.ar||'';
+  document.getElementById('leEn').value=g.en||'';
+  document.getElementById('leWho').value=g.who||'';
+  document.getElementById('leTeam').value=g.team||'مجد للتعريب';
+  document.getElementById('leDesc').value=g.desc||'';
+  var plats=g.plats||[];
+  document.getElementById('lePlats').innerHTML=PLATS.map(function(p){return '<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer"><input type="checkbox" class="lePlat" value="'+p[0]+'"'+(plats.indexOf(p[0])>-1?' checked':'')+' style="width:auto;margin:0">'+p[2]+'</label>'}).join('');
+  document.getElementById('leStatus').value=g.status||'available';
+  document.getElementById('leSl').value=g.sl||'منشور';
+  document.getElementById('leYear').value=g.year||'';
+  var img=g.img||g.cover||'';
+  document.getElementById('leImg').value=(img&&img.indexOf('data:')!==0)?img:'';document.getElementById('lePrev').src=img;LE_COVER_DATA=(img&&img.indexOf('data:')===0)?img:'';
+  document.getElementById('leOrig').value=g.orig||'';
+  document.getElementById('leDlRows').innerHTML='';
+  normDl(g.dl).forEach(addDlRow);
+  if(!normDl(g.dl).length)addDlRow();
+  document.getElementById('leReset').style.display='none';
+  document.getElementById('leDelete').style.display='none';
+  document.getElementById('leMsg').textContent='';
+  document.getElementById('libEditForm').classList.remove('hidden');
+  toggleAdmin(false);go('edit');
+ };
+ if(d)fill(d.data);
+ else DB.collection('games').doc(id).get().then(function(s){if(s.exists)fill(s.data())});
+}
 function modComment(cid,ok){if(!canMod())return;var ref=DB.collection('comments').doc(cid);(ok?ref.update({status:'approved'}):ref.delete()).then(loadPending)}
 renderModUI();
 
 document.querySelectorAll('[data-ic]').forEach(function(el){el.innerHTML=icon(el.getAttribute('data-ic'))});
-(function(){var lew=document.getElementById('libEditWrap'),sec=document.getElementById('asec-library');if(lew&&sec)sec.appendChild(lew);
+(function(){var lew=document.getElementById('libEditWrap'),sec=document.getElementById('asec-library');if(lew&&sec)sec.appendChild(lew);var lf=document.getElementById('libEditForm'),ep=document.getElementById('editPanel');if(lf&&ep)ep.appendChild(lf);
 var fab=document.getElementById('adminFab');
 try{var saved=localStorage.getItem('majdAdminFabTop');if(saved)fab.style.top=saved+'px'}catch(e){}
 var drag=null;
