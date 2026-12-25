@@ -266,13 +266,14 @@ header .wrap{padding-inline:20px}
 <main id="viewGame" class="hidden"><div class="wrap gpage" id="gamePage"></div></main>
 
 <main id="viewRequests" class="hidden"><div class="wrap gpage">
-<div class="shead"><div><h2>اطلب تعريب لعبتك</h2><p>تعريب لعبتك بمقابل مادي — السعر حسب اللعبة: حجمها وكمية نصوصها ومنصتها. أرسل طلبك ويتواصل وياك الفريق للاتفاق على السعر والمدة قبل البدء، ولا دفع قبل الاتفاق.</p></div></div>
+<div class="shead"><div><h2>اطلب تعريب لعبتك <span style="background:#b3261e;color:#fff;border-radius:99px;padding:3px 14px;font-size:15px;vertical-align:middle">خدمة مدفوعة</span></h2><p><b>هذا الطلب بمقابل مادي، مو مجاني.</b> تعريب لعبتك بمقابل مادي — السعر حسب اللعبة: حجمها وكمية نصوصها ومنصتها. أرسل طلبك ويتواصل وياك الفريق للاتفاق على السعر والمدة قبل البدء، ولا دفع قبل الاتفاق.</p></div></div>
 <div class="formcard">
 <div class="frow"><label>اسم اللعبة *</label><input id="rqGame" placeholder="مثال: The Witcher 3"></div>
 <div class="frow2"><div class="frow"><label>المنصة</label><select id="rqPlat"></select></div><div class="frow"><label>وسيلة التواصل * (تيليغرام / واتساب / بريد)</label><input id="rqContact" placeholder="مثال: @username أو رقم واتساب أو بريدك"></div></div>
 <div class="frow"><label>اسمك (اختياري)</label><input id="rqName" placeholder="اسمك أو يوزرك"></div>
 <div class="frow"><label>تفاصيل إضافية (اختياري)</label><textarea id="rqDetails" rows="3" placeholder="إصدار اللعبة، هل تملك ملفاتها، أي شي يساعدنا نقدّر الشغل"></textarea></div>
-<button class="btn" onclick="sendRequest()">أرسل طلب التعريب</button>
+<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:800;cursor:pointer"><input type="checkbox" id="rqPaid" style="width:auto;margin-top:4px"> أعرف أن تعريب لعبتي خدمة مدفوعة، والسعر يُتفق عليه مع الفريق قبل البدء</label>
+<button class="btn" onclick="sendRequest()">أرسل طلب التعريب المدفوع</button>
 <p class="note" id="rqMsg"></p>
 </div>
 </div></main>
@@ -444,6 +445,7 @@ function sendRequest(){
  var game=document.getElementById('rqGame').value.trim();
  var contact=document.getElementById('rqContact').value.trim();
  var msg=document.getElementById('rqMsg');
+ if(!document.getElementById('rqPaid').checked){msg.textContent='علّم على مربع «أعرف أن التعريب خدمة مدفوعة» أولًا حتى نكمل.';return}
  if(!game){msg.textContent='اكتب اسم اللعبة أولًا.';return}
  if(!contact){msg.textContent='اكتب وسيلة تواصل (تيليغرام أو واتساب أو بريد) حتى يتواصل وياك الفريق.';return}
  if(!fsOn()){msg.textContent='⚠ تعذر الإرسال حاليًا — جرّب بعد قليل.';return}
