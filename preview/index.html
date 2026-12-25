@@ -76,8 +76,10 @@ section.blk{padding:38px 0 10px}
 .row .cover img{height:100%;width:auto;max-width:min(86vw,560px);object-fit:contain;display:block}
 .row .cmeta{max-width:100%}
 .row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-thumb{background:#ddd3c0;border-radius:99px}
-.grid{columns:236px;column-gap:26px}
-.grid .card{break-inside:avoid;margin-bottom:28px;display:block}
+.grid{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.grid .card{display:flex;flex-direction:column;flex:0 0 auto;width:248px;margin-bottom:6px}
+.grid .cover{height:300px;width:100%;overflow:hidden;background:none}
+.grid .cover img{height:100%;width:100%;object-fit:contain;display:block}
 .card{scroll-snap-align:start;min-width:244px;max-width:244px}
 .grid .card{min-width:0;max-width:none}
 .cover{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(160deg,#E9E1CF,#0E7A5F);border:1px solid var(--line);box-shadow:0 10px 26px rgba(28,32,39,.10)}
@@ -639,7 +641,8 @@ function match(g){
 function renderLib(){
  var list=GAMES.filter(match);
  var lt=document.getElementById('libTitle');if(lt){var pp=PLATS.filter(function(p){return p[0]===FILTER})[0];lt.textContent=pp?('تعريبات '+pp[2]):'المكتبة الكاملة'}
- document.getElementById('libGrid').innerHTML=list.map(card).join('')||'<p class="count">لا نتائج مطابقة — جرّب كلمة ثانية، أو اسأل مساعد مجد.</p>';
+ document.getElementById('libGrid').innerHTML=list.map(function(g){return card(g,true)}).join('')||'<p class="count">لا نتائج مطابقة — جرّب كلمة ثانية، أو اسأل مساعد مجد.</p>';
+ sizeGridCards();
  var lc=document.getElementById('libCount');var isPlat=PLATS.some(function(p){return p[0]===FILTER});
  lc.innerHTML='يعرض '+list.length+' من '+GAMES.length+' لعبة'+((isPlat&&QUERY)?' — تنبيه: البحث ما زال فعالًا («'+esc(QUERY)+'») <button class="fbtn" style="padding:2px 12px" onclick="clearSearch()">إلغاء البحث</button>':'');
  renderSoon();
@@ -1243,6 +1246,15 @@ function renderNotifs(){
  var list=GAMES.filter(function(g){return g.status==='available'}).slice().sort(byDate).slice(0,20);
  box.innerHTML=list.map(function(g){
   return '<button class="convRow" onclick="openGame(\''+g.id+'\')"><span style="flex:1"><b>'+esc(g.ar||g.en)+'</b><br><small style="color:var(--muted)">'+esc(g.en)+' · '+(g.date?esc(g.date):'')+'</small></span><span>›</span></button>'}).join('')||'<p>لا تعريبات بعد.</p>';
+}
+function sizeGridCards(){
+ var grid=document.getElementById('libGrid');if(!grid)return;
+ Array.prototype.forEach.call(grid.children,function(c){
+  var img=c.querySelector('img');if(!img)return;
+  var apply=function(){var a=(img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:0.8;
+   c.style.width=Math.max(190,Math.min(520,Math.round(300*a)))+'px'};
+  if(img.complete&&img.naturalWidth)apply();else{img.addEventListener('load',apply);img.addEventListener('error',apply)}
+ });
 }
 function toggleTheme(){var d=document.body.classList.toggle('dark');try{localStorage.setItem('majdTheme',d?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('majdTheme')==='dark')document.body.classList.add('dark')}catch(e){}
