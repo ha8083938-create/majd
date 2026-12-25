@@ -260,6 +260,13 @@ body.dark a{color:inherit}
 .bubble.me{background:var(--green);color:#fff;align-self:flex-end}
 .convRow{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-inline:0;border-top:0;color:var(--ink);font:inherit;text-align:start}
 .convRow img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--soft)}
+
+.memberGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.memberCard{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center;cursor:pointer;color:var(--ink);font:inherit}
+.memberCard img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--soft);border:2px solid var(--green)}
+.stickerGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.stickerGrid button{font-size:30px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 0;cursor:pointer}
+.bubble.sticker{background:none;border:0;font-size:56px;padding:2px}
 </style>
 </head>
 <body>
@@ -419,8 +426,16 @@ body.dark a{color:inherit}
 <div class="panel"><h3 id="chatTitle" style="margin-bottom:10px"></h3>
 <div class="msgList" id="msgList"></div>
 <form onsubmit="return sendMsg(event)" style="display:flex;gap:8px;margin-top:12px">
-<input id="msgText" placeholder="اكتب رسالتك…" style="flex:1" required>
-<button class="btn">إرسال</button></form></div>
+<input id="msgText" placeholder="اكتب رسالتك…" style="flex:1">
+<button class="btn ghost" type="button" onclick="toggleStickers()" title="ستيكرات">😀</button>
+<button class="btn">إرسال</button></form>
+<div id="stickerBox" class="hidden"></div></div>
+</div></main>
+
+<main id="viewCommunity" class="hidden"><div class="wrap gpage">
+<div class="shead"><div><h2>مجتمع مجد</h2><p>كل الأعضاء المسجلين بالموقع</p></div></div>
+<input id="memberQ" type="search" placeholder="ابحث عن عضو بالاسم أو اليوزر…" oninput="renderCommunity()" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;margin-bottom:14px;background:var(--surface);color:var(--ink)">
+<div class="memberGrid" id="memberGrid"></div>
 </div></main>
 
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
@@ -638,6 +653,7 @@ function go(view,anchor){if(view!=='game'){document.title=BASE_TITLE;if(location
  document.getElementById('viewUser').classList.toggle('hidden',view!=='user');
  document.getElementById('viewInbox').classList.toggle('hidden',view!=='inbox');
  document.getElementById('viewChat').classList.toggle('hidden',view!=='chat');
+ document.getElementById('viewCommunity').classList.toggle('hidden',view!=='community');
  if(view==='requests')renderReqs();
  if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:'smooth'})},30)}else window.scrollTo({top:0});
 }
@@ -1040,6 +1056,7 @@ function renderProfile(){
   +'<button class="setRow" onclick="alert(\'لغة الموقع: العربية — لغات ثانية تجي بعدين إن شاء الله\')"><span>اللغة<small>لغة واجهة الموقع</small></span><span>العربية</span></button>'
   +'<button class="setRow" onclick="alert(\'بريد حسابك: '+(ME.email||'')+'\nرتبتك: '+roleAr(MYROLE)+'\')"><span>الحساب<small>البريد والرتبة</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="alert(\'معلوماتك الظاهرة للناس: الاسم واليوزر والصورة والبايو والرتبة والتوثيق. بريدك ما يظهر لأحد.\')"><span>الخصوصية<small>شنو يظهر للناس من حسابك</small></span><span>›</span></button>'
+  +'<button class="setRow" onclick="go(\'community\');renderCommunity()"><span>مجتمع مجد<small>كل الأعضاء المسجلين</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="go(\'inbox\');renderInbox()"><span>المراسلات<small>رسائلك الخاصة ويا الأعضاء</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="go(\'requests\')"><span>طلبات التعريب<small>اطلب تعريب لعبتك</small></span><span>›</span></button>'
   +'<button class="setRow" onclick="AUTH.signOut();PROFILE=null;EDITING_PROFILE=false;renderProfile()"><span style="color:#b3261e">تسجيل الخروج</span><span>›</span></button>'
@@ -1114,7 +1131,7 @@ function openChat(id,title){
  var list=document.getElementById('msgList');list.innerHTML='<p style="color:var(--muted)">جارٍ تحميل الرسائل…</p>';
  if(CHAT_UNSUB)CHAT_UNSUB();
  CHAT_UNSUB=DB.collection('conversations').doc(id).collection('messages').orderBy('ts','asc').limit(100).onSnapshot(function(snap){
-  list.innerHTML=snap.docs.map(function(d){var m=d.data();return '<div class="bubble'+(m.from===ME.uid?' me':'')+'">'+esc(m.text)+'</div>'}).join('')||'<p style="color:var(--muted)">لا رسائل بعد — اكتب أول رسالة.</p>';
+  list.innerHTML=snap.docs.map(function(d){var m=d.data();return '<div class="bubble'+(m.from===ME.uid?' me':'')+(m.sticker?' sticker':'')+'">'+esc(m.text)+'</div>'}).join('')||'<p style="color:var(--muted)">لا رسائل بعد — اكتب أول رسالة.</p>';
   list.scrollTop=list.scrollHeight;
  },function(){list.innerHTML='<p>تعذر تحميل الرسائل.</p>'});
 }
@@ -1137,6 +1154,43 @@ function renderInbox(){
    var nm=(c.names&&c.names[other])||'عضو';var un=(c.usernames&&c.usernames[other])||'';
    return '<button class="convRow" onclick="openChat(\''+d.id+'\',\''+escAttr(nm)+'\')"><span style="flex:1"><b>'+esc(nm)+'</b>'+(un?' <span style="color:var(--muted)">@'+esc(un)+'</span>':'')+'<br><small style="color:var(--muted)">'+esc(c.lastText||'محادثة جديدة')+'</small></span><span>›</span></button>'}).join('');
  }).catch(function(){box.innerHTML='<p>تعذر تحميل المحادثات.</p>'});
+}
+var STICKERS=['😀','😂','🤣','😍','🥰','😎','🤩','😴','🤔','😅','🙏','👍','👏','🔥','❤️','💯','🎮','🏆','⚔️','🛡️','👑','💀','🤯','🥳','😭','😡','👀','💪','✌️','🤝','🌹','⭐','🚀','🎉','🍕','☕'];
+function toggleStickers(){
+ var box=document.getElementById('stickerBox');
+ if(!box.classList.contains('hidden')){box.classList.add('hidden');return}
+ box.innerHTML='<div class="stickerGrid">'+STICKERS.map(function(s){return '<button type="button" onclick="sendSticker(\''+s+'\')">'+s+'</button>'}).join('')+'</div>';
+ box.classList.remove('hidden');
+}
+function sendSticker(s){
+ if(!ME||!CHAT_ID)return;
+ document.getElementById('stickerBox').classList.add('hidden');
+ DB.collection('conversations').doc(CHAT_ID).collection('messages').add({from:ME.uid,text:s,sticker:true,ts:firebase.firestore.FieldValue.serverTimestamp()})
+ .then(function(){DB.collection('conversations').doc(CHAT_ID).set({lastText:s,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})})
+ .catch(function(){alert('تعذر إرسال الستيكر')});
+}
+var MEMBERS=null;
+function renderCommunity(){
+ var grid=document.getElementById('memberGrid');if(!grid)return;
+ var draw=function(){
+  var q=(document.getElementById('memberQ').value||'').toLowerCase();
+  var list=(MEMBERS||[]).filter(function(p){return !q||((p.name||'')+' '+(p.username||'')).toLowerCase().indexOf(q)>-1});
+  grid.innerHTML=list.map(function(p){
+   return '<button class="memberCard" onclick="location.hash=\'#@'+escAttr(p.username)+'\'">'
+   +(p.avatar?'<img src="'+escAttr(p.avatar)+'" alt="">':'<img alt="">')
+   +'<div style="font-weight:900;margin-top:8px">'+esc(p.name||p.username)+(p.role?' <span class="verified">✓</span>':'')+'</div>'
+   +'<div style="color:var(--muted)">@'+esc(p.username)+'</div>'
+   +(p.role?'<div style="margin-top:6px"><span class="rankBadge">'+roleAr(p.role)+'</span></div>':'')
+   +'</button>'}).join('')||'<p style="color:var(--muted)">لا أعضاء مطابقين للبحث.</p>';
+ };
+ if(MEMBERS){draw();return}
+ grid.innerHTML='<p style="color:var(--muted)">جارٍ تحميل الأعضاء…</p>';
+ if(!DB){grid.innerHTML='<p>المجتمع غير متاح حاليًا.</p>';return}
+ DB.collection('publicProfiles').limit(200).get().then(function(snap){
+  MEMBERS=snap.docs.map(function(d){return d.data()}).filter(function(p){return p.username});
+  MEMBERS.sort(function(a,b){var r={owner:0,moderator:1,admin:2};return ((r[a.role]!==undefined?r[a.role]:3)-(r[b.role]!==undefined?r[b.role]:3))});
+  draw();
+ }).catch(function(){grid.innerHTML='<p>تعذر تحميل الأعضاء.</p>'});
 }
 function toggleTheme(){var d=document.body.classList.toggle('dark');try{localStorage.setItem('majdTheme',d?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('majdTheme')==='dark')document.body.classList.add('dark')}catch(e){}
