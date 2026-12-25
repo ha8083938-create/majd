@@ -270,8 +270,26 @@ body.dark a{color:inherit}
 .stickerGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
 .stickerGrid button{font-size:30px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 0;cursor:pointer}
 .bubble.sticker{background:none;border:0;font-size:56px;padding:2px}
+
+/* shadcn/ui clean light theme (Ahmed request) */
+:root{--bg:#FAFAFA;--surface:#FFFFFF;--surface2:#F4F4F5;--ink:#09090B;--muted:#71717A;--line:#E4E4E7;--accent:#7C3AED;--accent2:#6D28D9;--green:#7C3AED;--soft:#F5F3FF;--radius:12px}
+body{background:#FAFAFA;color:#09090B}
+header{background:rgba(255,255,255,.92)!important;border-bottom:1px solid #E4E4E7;backdrop-filter:blur(8px)}
+.btn{background:#09090B!important;color:#fff!important;border:1px solid #09090B;border-radius:10px;box-shadow:none!important}
+.btn.ghost{background:#fff!important;color:#09090B!important;border:1px solid #E4E4E7}
+.btn:hover{opacity:.9}
+.panel,.card,.convRow,.memberCard{background:#fff;border:1px solid #E4E4E7;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+input,select,textarea{border:1px solid #E4E4E7!important;border-radius:10px!important;background:#fff!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #DDD6FE;border-color:#7C3AED!important}
+.chip,.filterBtn{border:1px solid #E4E4E7;background:#fff;border-radius:999px}
+.chip.on,.filterBtn.on{background:#09090B;color:#fff;border-color:#09090B}
+.bnav{background:rgba(255,255,255,.95)!important;border-top:1px solid #E4E4E7}
+.bnav a.on{color:#7C3AED}
+.aiFab,.adminFab{background:#09090B!important;color:#fff!important}
+a{color:inherit}
+.badge,.cgenre{background:#F5F3FF;color:#6D28D9}
 </style>
-</head>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml"></head>
 <body>
 <header><div class="wrap hbar">
 <a class="logo" href="#home" onclick="return logoTap(event)"><img src="https://majd-arabization.pages.dev/assets/logo_majd.png" alt="مجد" style="height:42px;width:auto"><span style="font-size:19px">للتعريب</span></a>
