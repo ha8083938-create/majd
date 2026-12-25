@@ -192,6 +192,17 @@ header .wrap{padding-inline:20px}
 .hbar{padding-inline:2px}
 .dots{background:none;border:0;font-size:22px;line-height:1;padding:8px 10px;cursor:pointer;color:var(--ink);border-radius:10px}
 .logo{flex:none;min-width:0}
+
+.adminFab{position:fixed;right:0;top:42%;z-index:60;background:var(--green);color:#fff;border:0;border-radius:14px 0 0 14px;padding:14px 10px;font:inherit;font-weight:800;writing-mode:vertical-rl;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.adminOverlay{position:fixed;inset:0;background:rgba(20,24,20,.45);z-index:61}
+.adminDrawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--surface,#fff);z-index:62;box-shadow:-12px 0 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.adminDrawer .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.adminDrawer .hd h3{margin:0}
+.adminTabs{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}
+.adminTabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
+.adminTabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.adminBody{overflow:auto;padding:14px 18px 90px}
+.adminSearch{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;margin-bottom:12px;background:#fff;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -290,9 +301,7 @@ header .wrap{padding-inline:20px}
 <label>الاسم</label><input id="amName" required>
 <label>الدور</label><select id="amRole"><option value="admin">أدمن — ينشر ويعدّل منشوراته فقط</option><option value="moderator">مشرف — كل الصلاحيات</option><option value="owner">مالك</option></select>
 <button class="btn" type="submit">أضف مشرفًا</button></form>
-<div id="paidReqWrap" class="hidden"><h3 style="margin-top:18px">طلبات التعريب المدفوعة</h3>
-<p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">طلبات الزوار بمقابل مادي — وسيلة التواصل والتفاصيل هنا فقط ولا تظهر للعامة. غيّر الحالة أو احذف الطلب.</p>
-<div id="paidReqList"></div></div><div id="pendingWrap"><h3 style="margin-top:14px">تعليقات بانتظار المراجعة</h3><div id="pendingList"></div></div><h3 style="margin-top:14px">إدارة المنشورات</h3><div id="myPosts"></div><div id="libEditWrap" class="hidden"><h3 style="margin-top:18px">إدارة ألعاب المكتبة</h3>
+<div id="libEditWrap" class="hidden"><h3 style="margin-top:18px">إدارة ألعاب المكتبة</h3>
 <p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">عدّل أي لعبة من ألعاب المكتبة الـ102 — التعديل يظهر لكل الزوار فورًا بلا إعادة نشر، و«إلغاء التعديل» يرجّع الأصل، و«حذف التعريب» يخفي اللعبة من المكتبة ويمكن استرجاعها من هنا.</p>
 <input id="libEditQ" type="search" placeholder="ابحث عن لعبة بالاسم العربي أو الإنجليزي أو المعرّب…" oninput="renderLibEditList()" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;margin-bottom:10px;background:#fff;color:var(--ink)">
 <div id="libEditList" style="max-height:420px;overflow:auto"></div>
@@ -320,6 +329,20 @@ header .wrap{padding-inline:20px}
 
 <footer><div class="wrap">مجد للتعريب — تعريبات عربية بأيدي فريق مجد · التعريب مجاني دائمًا · <a href="https://t.me/MajdArabization" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:800">قناة تيليغرام</a></div></footer>
 
+<button class="adminFab hidden" id="adminFab" onclick="toggleAdmin(true)">الإدارة</button>
+<div class="adminOverlay hidden" id="adminOverlay" onclick="toggleAdmin(false)"></div>
+<aside class="adminDrawer hidden" id="adminDrawer">
+<div class="hd"><h3>إدارة الموقع</h3><button class="btn ghost" onclick="toggleAdmin(false)">إغلاق ✕</button></div>
+<div class="adminTabs">
+<button id="atab-posts" class="on" onclick="adminTab('posts')">المنشورات المرفوعة</button>
+<button id="atab-comments" onclick="adminTab('comments')">التعليقات</button>
+<button id="atab-requests" onclick="adminTab('requests')">الطلبات</button>
+</div>
+<div class="adminBody">
+<section id="asec-posts"><input class="adminSearch" id="postsQ" type="search" placeholder="ابحث عن لعبة بالاسم العربي أو الإنجليزي…" oninput="renderPosts()"><div id="myPosts"></div></section>
+<section id="asec-comments" class="hidden"><div id="pendingWrap"><div id="pendingList"></div></div></section>
+<section id="asec-requests" class="hidden"><input class="adminSearch" id="reqQ" type="search" placeholder="ابحث باسم اللعبة أو الاسم أو الإيميل/التواصل…" oninput="renderPaidReqs()"><div id="paidReqWrap"><p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">طلبات الزوار بمقابل مادي — وسيلة التواصل هنا فقط ولا تظهر للعامة.</p><div id="paidReqList"></div></div></section>
+</div></aside>
 <button class="aiFab" onclick="toggleAI()">✦ مساعد مجد</button>
 <div class="aiPanel" id="aiPanel"><div class="hd">مساعد مجد الذكي<button class="aiClose" aria-label="إغلاق المساعد" onclick="toggleAI()">✕</button></div><div class="bd" id="aiBd"><div class="aiMsg">أهلًا! أنا مساعد مجد. اسألني: هل لعبتك معربة؟ على أي منصة؟ منو معرّبها؟ شلون أثبّت التعريب؟ أو اطلب توصية بلعبة تشبه ذوقك.</div></div><div class="ft"><input id="aiQ" placeholder="اسأل عن أي لعبة…" onkeydown="if(event.key==='Enter')askAI()"><button class="btn" onclick="askAI()">اسأل</button></div></div>
 
@@ -420,19 +443,17 @@ function sendRequest(){
   document.getElementById('rqName').value='';document.getElementById('rqDetails').value='';
  }).catch(function(){msg.textContent='⚠ تعذر إرسال الطلب — تحقق من اتصالك وجرّب مرة ثانية.'});
 }
+var POST_DOCS=[],REQ_DOCS=[];
+function toggleAdmin(open){document.getElementById('adminDrawer').classList.toggle('hidden',!open);document.getElementById('adminOverlay').classList.toggle('hidden',!open);if(open){loadMyPosts();if(canMod()){loadPending();loadPaidReqs()}}}
+function adminTab(t){['posts','comments','requests'].forEach(function(x){document.getElementById('asec-'+x).classList.toggle('hidden',x!==t);document.getElementById('atab-'+x).classList.toggle('on',x===t)})}
+function renderPosts(){var box=document.getElementById('myPosts');if(!box)return;var q=(document.getElementById('postsQ').value||'').trim().toLowerCase();var list=POST_DOCS.filter(function(d){var g=d.data;return !q||((g.ar||'')+' '+(g.en||'')+' '+(g.who||'')).toLowerCase().indexOf(q)>-1});if(!POST_DOCS.length){box.innerHTML='<p style="color:var(--muted)">لا منشورات مرفوعة بعد — ألعاب المكتبة تُعدَّل من «إدارة ألعاب المكتبة» بقسم النشر.</p>';return}box.innerHTML=list.map(function(d){var g=d.data;var mine=ME&&g.authorUid===ME.uid;var can=canMod()||mine;return '<div class="comment"><span class="who">'+esc(g.ar||d.id)+'</span> <span class="when">'+(mine?'منشورك':'منشور غيرك')+'</span>'+(can?'<p><button class="btn ghost" onclick="editPost(\''+d.id+'\')">تعديل</button> <button class="btn ghost" onclick="deletePost(\''+d.id+'\')">حذف</button></p>':'<p style="color:var(--muted)">لا تملك تعديله أو حذفه</p>')+'</div>'}).join('')||'<p style="color:var(--muted)">لا منشورات مطابقة لبحثك.</p>'}
+function renderPaidReqs(){var box=document.getElementById('paidReqList');if(!box)return;var q=(document.getElementById('reqQ').value||'').trim().toLowerCase();var list=REQ_DOCS.filter(function(d){var r=d.data;return !q||((r.game||'')+' '+(r.name||'')+' '+(r.contact||'')+' '+(r.details||'')).toLowerCase().indexOf(q)>-1});if(!REQ_DOCS.length){box.innerHTML='<p style="color:var(--muted)">لا طلبات مدفوعة بعد.</p>';return}box.innerHTML=list.map(function(d){var r=d.data;var opts=REQ_STATUSES.map(function(s){return '<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+s+'</option>'}).join('');return '<div class="comment"><span class="who">'+esc(r.game)+'</span> <span class="when">'+esc(platLabel(r.platform))+(r.name?' · '+esc(r.name):'')+'</span><p>التواصل: <b>'+esc(r.contact||'')+'</b>'+(r.details?'<br>'+esc(r.details):'')+'</p><p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select onchange="setReqStatus(\''+d.id+'\',this.value)" style="width:auto;margin:0">'+opts+'</select><button class="btn ghost" onclick="deleteReq(\''+d.id+'\')">حذف الطلب</button></p></div>'}).join('')||'<p style="color:var(--muted)">لا طلبات مطابقة لبحثك.</p>'}
 function loadPaidReqs(){
  if(!fsOn()||!canMod())return;
- DB.collection('votes').orderBy('ts','desc').limit(100).get().then(function(snap){
-  var box=document.getElementById('paidReqList');if(!box)return;
-  if(snap.empty){box.innerHTML='<p style="color:var(--muted)">لا طلبات مدفوعة بعد.</p>';return}
-  box.innerHTML=snap.docs.map(function(d){var r=d.data();
-   var opts=REQ_STATUSES.map(function(s){return '<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+s+'</option>'}).join('');
-   return '<div class="comment"><span class="who">'+esc(r.game)+'</span> <span class="when">'+esc(platLabel(r.platform))+(r.name?' · '+esc(r.name):'')+'</span>'
-    +'<p>التواصل: <b>'+esc(r.contact||'')+'</b>'+(r.details?'<br>'+esc(r.details):'')+'</p>'
-    +'<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select onchange="setReqStatus(\''+d.id+'\',this.value)" style="width:auto;margin:0">'+opts+'</select>'
-    +'<button class="btn ghost" onclick="deleteReq(\''+d.id+'\')">حذف الطلب</button></p></div>';
-  }).join('');
- }).catch(function(){var box=document.getElementById('paidReqList');if(box)box.innerHTML='<p style="color:var(--muted)">تعذر جلب الطلبات — تحقق من نشر قواعد Firestore الجديدة.</p>'});
+ DB.collection('votes').orderBy('ts','desc').limit(200).get().then(function(snap){
+  REQ_DOCS=snap.docs.map(function(d){return {id:d.id,data:d.data()}});
+  renderPaidReqs();
+ }).catch(function(){var box=document.getElementById('paidReqList');if(box)box.innerHTML='<p style="color:var(--muted)">تعذر جلب الطلبات.</p>'});
 }
 function setReqStatus(id,status){
  if(!canMod()||REQ_STATUSES.indexOf(status)<0)return;
@@ -779,6 +800,8 @@ function resetLibGame(){
 function renderModUI(){
  var show=!!(ME&&MYROLE);
  ['hnavPublish','bnavPublish'].forEach(function(i){var el=document.getElementById(i);if(el)el.classList.toggle('hidden',!show)});
+ var fab=document.getElementById('adminFab');if(fab)fab.classList.toggle('hidden',!show);
+ ['atab-comments','atab-requests'].forEach(function(i){var el=document.getElementById(i);if(el)el.style.display=canMod()?'':'none'});
  var st=document.getElementById('modState');if(!st)return;
  if(!fsOn()){st.innerHTML='<p style="color:var(--muted)">نظام المشرفين جاهز وينتظر ربط قاعدة بيانات Firestore — بعد الربط يظهر هنا تسجيل الدخول وقائمة المشرفين ومراجعة التعليقات.</p>';document.getElementById('loginForm').classList.add('hidden');return}
  if(!ME){st.innerHTML='<p style="color:var(--muted)">سجّل دخولك بحساب المشرف للنشر ومراجعة التعليقات.</p>';document.getElementById('loginForm').classList.remove('hidden');document.getElementById('modTools').classList.add('hidden');return}
@@ -788,9 +811,9 @@ function renderModUI(){
  document.getElementById('myRole').textContent=MYROLE?({owner:'مالك',moderator:'مشرف',admin:'أدمن',publisher:'أدمن'}[MYROLE]||MYROLE):'حساب بلا صلاحية بعد — اطلب من المالك إضافتك';
  document.getElementById('addModForm').style.display=(MYROLE==='owner')?'':'none';
  document.getElementById('modListWrap').style.display=canMod()?'':'none';
- document.getElementById('pendingWrap').style.display=canMod()?'':'none';
+
  var lew=document.getElementById('libEditWrap');if(lew){lew.classList.toggle('hidden',!canMod());lew.style.display=canMod()?'':'none'}
- var prw=document.getElementById('paidReqWrap');if(prw){prw.classList.toggle('hidden',!canMod());prw.style.display=canMod()?'':'none'}
+
  if(canMod()){loadMods();loadPending();renderLibEditList();loadPaidReqs()} loadMyPosts();
 }
 function doLogin(ev){ev.preventDefault();AUTH.signInWithEmailAndPassword(document.getElementById('liEmail').value,document.getElementById('liPass').value).catch(function(){alert('تعذر الدخول — تحقق من البريد وكلمة المرور')});return false}
@@ -812,7 +835,7 @@ function loadPending(){if(!fsOn()||!canMod())return;DB.collection('comments').wh
  box.innerHTML=snap.docs.map(function(d){var c=d.data();return '<div class="comment"><span class="who">'+esc(c.name)+'</span> <span class="when">على '+esc(c.gameId)+'</span><p>'+esc(c.text)+'</p><p><button class="btn" onclick="modComment(\''+d.id+'\',true)">اعتماد</button> <button class="btn ghost" onclick="modComment(\''+d.id+'\',false)">حذف</button>'+(c.uid?' <button class="btn ghost" onclick="banUser(\''+c.uid+'\')">حظر الحساب</button>':'')+'</p></div>'}).join('');
 }).catch(function(){})}
 function banUser(uid){if(!canMod())return;if(!confirm('حظر هذا الحساب من التعليق؟'))return;DB.collection('banned').doc(uid).set({by:ME.uid,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){alert('تم حظر الحساب')}).catch(function(){alert('تعذر الحظر')})}
-function loadMyPosts(){if(!fsOn()||!MYROLE)return;DB.collection('games').orderBy('ts','desc').limit(50).get().then(function(snap){var box=document.getElementById('myPosts');if(snap.empty){box.innerHTML='<p style="color:var(--muted)">لا منشورات بقاعدة البيانات بعد</p>';return}var postDocs=snap.docs.filter(function(d){return !d.data().override});if(!postDocs.length){box.innerHTML='<p style="color:var(--muted)">لا منشورات بقاعدة البيانات بعد — ألعاب المكتبة تُعدَّل من قسم «إدارة ألعاب المكتبة» تحت.</p>';return}box.innerHTML=postDocs.map(function(d){var g=d.data();var mine=ME&&g.authorUid===ME.uid;var can=canMod()||mine;return '<div class="comment"><span class="who">'+esc(g.ar||d.id)+'</span> <span class="when">'+(mine?'منشورك':'منشور غيرك')+'</span>'+(can?'<p><button class="btn ghost" onclick="editPost(\''+d.id+'\')">تعديل</button> <button class="btn ghost" onclick="deletePost(\''+d.id+'\')">حذف</button></p>':'<p style="color:var(--muted)">لا تملك تعديله أو حذفه</p>')+'</div>'}).join('')}).catch(function(){})}
+function loadMyPosts(){if(!fsOn()||!MYROLE)return;DB.collection('games').orderBy('ts','desc').limit(200).get().then(function(snap){POST_DOCS=snap.docs.filter(function(d){return !d.data().override}).map(function(d){return {id:d.id,data:d.data()}});renderPosts()}).catch(function(){})}
 function deletePost(id){if(!confirm('حذف هذا المنشور نهائيًا؟'))return;DB.collection('games').doc(id).delete().then(loadMyPosts).catch(function(){alert('تعذر الحذف — لا تملك صلاحيته')})}
 function editPost(id){var ref=DB.collection('games').doc(id);ref.get().then(function(d){var g=d.data();var ar=prompt('اسم اللعبة بالعربية',g.ar||'');if(ar===null)return;var desc=prompt('الوصف',g.desc||'');if(desc===null)return;ref.update({ar:ar,desc:desc}).then(loadMyPosts).catch(function(){alert('تعذر التعديل — لا تملك صلاحيته')})})}
 function modComment(cid,ok){if(!canMod())return;var ref=DB.collection('comments').doc(cid);(ok?ref.update({status:'approved'}):ref.delete()).then(loadPending)}
