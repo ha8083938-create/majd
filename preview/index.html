@@ -289,7 +289,7 @@ header .wrap{padding-inline:20px}
 <label>رابط المنشور الأصلي (اختياري)</label><input id="pOrig" placeholder="https://t.me/…">
 <label>وصف قصير</label><textarea id="pDesc" rows="3" placeholder="سطرين عن اللعبة والتعريب"></textarea>
 <label>خطوات التثبيت (كل خطوة بسطر، اختياري)</label><textarea id="pSteps" rows="3" placeholder="حمّل التعريب من زر التحميل&#10;ركّبه على نسختك من اللعبة&#10;العب بالعربية"></textarea>
-<button class="btn" type="submit">انشر بالموقع وجهّز منشور القناة</button>
+<button class="btn" type="submit" id="pSubmit">انشر بالموقع وجهّز منشور القناة</button><p id="pMsg" style="margin-top:10px;font-weight:800"></p>
 </form></div>
 <div><div class="panel"><h3>منشور القناة الجاهز</h3><div class="outbox" id="postOut">املأ النموذج واضغط النشر — يظهر هنا نص منشور تيليغرام الجاهز للنسخ مع رابط صفحة اللعبة بالموقع.</div><p style="margin-top:10px"><button class="btn ghost" onclick="copyPost()">انسخ المنشور</button></p></div>
 <div class="panel" id="modPanel"><h3>حساب المشرف</h3>
@@ -653,8 +653,20 @@ function genPost(ev){
  var link=''+location.origin+location.pathname+'#game/'+id;
  var post='╭━━━『 '+en.toUpperCase()+' 』━━━╮\n'+ar+'\n╰━━━━━━━━━━━━━━━━━━━━╯\n\n'+(desc||'تعريب عربي جديد من فريق مجد للتعريب.')+'\n\n✦ معلومات المشروع:\n- اسم اللعبة: '+en+'\n- الاسم العربي: '+ar+'\n- المنصة: '+plats.join(' + ')+'\n- فريق التعريب: '+(document.getElementById('pTeam').value||'مجد للتعريب')+'\n- المعرّب: '+who+'\n\n📥 التحميل وخطوات التثبيت من صفحة اللعبة بالموقع:\n'+link+(dls.length&&dls[0].url?'\n\nرابط التحميل المباشر:\n'+dls[0].url:'')+'\n\n𓆩 مجد للتعريب | Majd Arabization 𓆪';
  document.getElementById('postOut').textContent=post;
- if(fsOn()&&ME&&MYROLE){DB.collection('games').doc(id).set({ar:ar,en:en,plats:plats,who:who,team:document.getElementById('pTeam').value||'مجد للتعريب',status:status,sl:document.getElementById('pSl').value||'منشور',year:document.getElementById('pYear').value||new Date().getFullYear(),genre:document.getElementById('pGenre').value||'—',desc:desc||'',cover:document.getElementById('pCover').value||'',dl:dls,orig:document.getElementById('pOrig').value||'',steps:steps,date:new Date().toISOString().slice(0,10),authorUid:ME.uid,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){document.getElementById('postOut').textContent=post+'\n\n✓ نُشرت اللعبة بالموقع فعلًا.';loadMyPosts();loadGameDocs()}).catch(function(){document.getElementById('postOut').textContent=post+'\n\n⚠ تعذر النشر بقاعدة البيانات — تحقق من صلاحية المشرف.'})}
- else if(fsOn()){document.getElementById('postOut').textContent=post+'\n\n⚠ سجّل دخولك كمشرف حتى تُنشر اللعبة فعلًا.'}
+ var btn=document.getElementById('pSubmit'),msg=document.getElementById('pMsg');
+ if(fsOn()&&ME&&MYROLE){
+  btn.disabled=true;btn.textContent='جارٍ الرفع… لا تضغط مرة ثانية';msg.innerHTML='<span style="color:var(--muted)">⏳ جارٍ رفع اللعبة للموقع…</span>';
+  DB.collection('games').doc(id).set({ar:ar,en:en,plats:plats,who:who,team:document.getElementById('pTeam').value||'مجد للتعريب',status:status,sl:document.getElementById('pSl').value||'منشور',year:document.getElementById('pYear').value||new Date().getFullYear(),genre:document.getElementById('pGenre').value||'—',desc:desc||'',cover:document.getElementById('pCover').value||'',dl:dls,orig:document.getElementById('pOrig').value||'',steps:steps,date:new Date().toISOString().slice(0,10),authorUid:ME.uid,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
+   btn.disabled=false;btn.textContent='انشر بالموقع وجهّز منشور القناة';
+   msg.innerHTML='<span style="color:#1a73e8;font-size:17px">✔ تم الرفع بنجاح</span><br><a href="#game/'+id+'" onclick="openGame(\''+id+'\')" style="color:#1a73e8;font-weight:900;text-decoration:underline">اضغط هنا لمشاهدة المنشور</a>';
+   document.getElementById('postOut').textContent=post+'\n\n✓ نُشرت اللعبة بالموقع فعلًا.';
+   loadMyPosts();loadGameDocs();
+  }).catch(function(){
+   btn.disabled=false;btn.textContent='انشر بالموقع وجهّز منشور القناة';
+   msg.innerHTML='<span style="color:#b3261e">✕ تعذر الرفع — تحقق من صلاحية المشرف وجرّب مرة ثانية.</span>';
+   document.getElementById('postOut').textContent=post+'\n\n⚠ تعذر النشر بقاعدة البيانات — تحقق من صلاحية المشرف.';
+  })}
+ else if(fsOn()){msg.innerHTML='<span style="color:#b3261e">✕ ما انرفعت — سجّل دخولك كمشرف أولًا.</span>';document.getElementById('postOut').textContent=post+'\n\n⚠ سجّل دخولك كمشرف حتى تُنشر اللعبة فعلًا.'}
  return false;
 }
 function copyPost(){var t=document.getElementById('postOut').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t)}
