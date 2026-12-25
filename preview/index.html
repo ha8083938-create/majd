@@ -245,6 +245,15 @@ body.dark a{color:inherit}
 .rankBadge{display:inline-block;background:var(--green);color:#fff;border-radius:99px;padding:2px 14px;font-weight:800;font-size:13px}
 
 .verified{display:inline-flex;align-items:center;gap:4px;background:#1d9bf0;color:#fff;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:900;vertical-align:middle}
+
+.profCard{text-align:center;padding:8px 0 4px}
+.profCard img.av{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--green);background:var(--soft)}
+.profCard h3{font-size:22px;margin:8px 0 0}
+.profCard .un{color:var(--muted);font-weight:700}
+.profCard .bio{margin:10px auto;max-width:420px}
+.setList{margin-top:18px;border-top:1px solid var(--line)}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);font-weight:800;cursor:pointer;background:none;border-inline:0;border-top:0;width:100%;color:var(--ink);font:inherit;text-align:start}
+.setRow small{display:block;color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -982,23 +991,43 @@ fab.onclick=function(){if(fab.dataset.dragged)return;toggleAdmin(true)};
 })();
 var PROFILE=null;
 function roleAr(r){return r==='owner'?'مالك':r==='moderator'?'مشرف':r==='admin'?'أدمن':'عضو'}
+var EDITING_PROFILE=false;
 function renderProfile(){
  var box=document.getElementById('profileBox');if(!box)return;
- if(!ME){box.innerHTML='<p style="margin-bottom:12px">سجّل دخولك حتى تحفظ اسمك وصورتك ومعلوماتك.</p><button class="btn" onclick="googleLogin()">تسجيل الدخول بجوجل</button> <button class="btn ghost" onclick="go(\'publish\')">الدخول بالبريد وكلمة المرور</button><p class="note" id="profMsg"></p>';return}
+ if(!ME){box.innerHTML='<p style="margin-bottom:12px">سجّل دخولك حتى يصير عندك حساب بموقع مجد: اسم ويوزر وصورة وبايو.</p><button class="btn" onclick="googleLogin()">تسجيل الدخول بجوجل</button> <button class="btn ghost" onclick="go(\'publish\')">الدخول بالبريد وكلمة المرور</button><p class="note" id="profMsg"></p>';return}
  var p=PROFILE||{};
- var name=p.name||ME.displayName||'';
+ var name=p.name||ME.displayName||'بلا اسم بعد';
  var avatar=p.avatar||ME.photoURL||'';
- box.innerHTML='<div class="profHead">'+(avatar?'<img src="'+escAttr(avatar)+'" alt="">':'<img alt="">')
- +'<div><h3 style="margin:0">'+esc(name||'بلا اسم بعد')+(MYROLE?' <span class="verified">✓ موثّق</span>':'')+'</h3>'+'<p style="color:var(--muted);margin:2px 0">'+esc(ME.email||'')+'</p><span class="rankBadge">'+roleAr(MYROLE)+'</span></div></div>'
- +'<form class="pform" onsubmit="return saveProfile(event)">'
- +'<div class="frow2"><div><label>الاسم</label><input id="pfName" value="'+escAttr(name)+'" placeholder="اسمك بالموقع"></div>'
+ var head='<div class="profCard">'+(avatar?'<img class="av" src="'+escAttr(avatar)+'" alt="">':'<img class="av" alt="">')
+ +'<h3>'+esc(name)+(MYROLE?' <span class="verified">✓ موثّق</span>':'')+'</h3>'
+ +(p.username?'<div class="un">@'+esc(p.username)+'</div>':'<div class="un">سوِّ يوزرك من تعديل الملف</div>')
+ +'<p style="margin:8px 0"><span class="rankBadge">'+roleAr(MYROLE)+'</span></p>'
+ +(p.bio?'<p class="bio">'+esc(p.bio)+'</p>':'')
+ +((p.country||p.favPlat)?'<p style="color:var(--muted)">'+esc([p.country,p.favPlat].filter(Boolean).join(' · '))+'</p>':'')
+ +'</div>';
+ if(!EDITING_PROFILE){
+  box.innerHTML=head
+  +'<p style="text-align:center;margin-top:12px"><button class="btn" onclick="EDITING_PROFILE=true;renderProfile()">تعديل الملف الشخصي</button></p>'
+  +'<div class="setList"><h3 style="margin:16px 0 4px">الإعدادات والخصوصية</h3>'
+  +'<button class="setRow" onclick="toggleTheme();renderProfile()"><span>المظهر<small>الوضع الداكن أو الفاتح</small></span><span>'+(document.body.classList.contains('dark')?'🌙 داكن':'☀️ فاتح')+'</span></button>'
+  +'<button class="setRow" onclick="alert(\'لغة الموقع: العربية — لغات ثانية تجي بعدين إن شاء الله\')"><span>اللغة<small>لغة واجهة الموقع</small></span><span>العربية</span></button>'
+  +'<button class="setRow" onclick="alert(\'بريد حسابك: '+(ME.email||'')+'\nرتبتك: '+roleAr(MYROLE)+'\')"><span>الحساب<small>البريد والرتبة</small></span><span>›</span></button>'
+  +'<button class="setRow" onclick="alert(\'معلوماتك الظاهرة للناس: الاسم واليوزر والصورة والبايو والرتبة والتوثيق. بريدك ما يظهر لأحد.\')"><span>الخصوصية<small>شنو يظهر للناس من حسابك</small></span><span>›</span></button>'
+  +'<button class="setRow" onclick="go(\'requests\')"><span>طلبات التعريب<small>اطلب تعريب لعبتك</small></span><span>›</span></button>'
+  +'<button class="setRow" onclick="AUTH.signOut();PROFILE=null;EDITING_PROFILE=false;renderProfile()"><span style="color:#b3261e">تسجيل الخروج</span><span>›</span></button>'
+  +'</div>';
+  return;
+ }
+ box.innerHTML=head
+ +'<form class="pform" onsubmit="return saveProfile(event)" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><h3 style="margin-bottom:8px">تعديل الملف الشخصي</h3>'
+ +'<div class="frow2"><div><label>الاسم</label><input id="pfName" value="'+escAttr(p.name||ME.displayName||'')+'" placeholder="اسمك بالموقع"></div>'
  +'<div><label>اليوزر بالموقع</label><input id="pfUser" value="'+escAttr(p.username||'')+'" placeholder="@username"></div></div>'
  +'<label>الصورة الشخصية</label><input type="file" accept="image/*" onchange="pickCover(this,\'pfAvatarUrl\',\'pfPrev\')"><img id="pfPrev" src="'+escAttr(avatar)+'" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin:8px 0;background:var(--soft)" alt="">'
  +'<label>أو رابط الصورة</label><input id="pfAvatarUrl" value="'+escAttr(avatar&&avatar.indexOf('data:')!==0?avatar:'')+'" placeholder="https://…" oninput="document.getElementById(\'pfPrev\').src=this.value">'
  +'<label>البايو</label><textarea id="pfBio" rows="3" placeholder="نبذة قصيرة عنك…">'+esc(p.bio||'')+'</textarea>'
  +'<div class="frow2"><div><label>البلد</label><input id="pfCountry" value="'+escAttr(p.country||'')+'" placeholder="العراق"></div>'
  +'<div><label>المنصة المفضلة</label><input id="pfPlat" value="'+escAttr(p.favPlat||'')+'" placeholder="أندرويد / بلايستيشن…"></div></div>'
- +'<p style="margin-top:14px"><button class="btn">حفظ الإعدادات</button> <button class="btn ghost" type="button" onclick="AUTH.signOut();PROFILE=null;renderProfile()">تسجيل الخروج</button></p>'
+ +'<p style="margin-top:14px"><button class="btn">حفظ التعديلات</button> <button class="btn ghost" type="button" onclick="EDITING_PROFILE=false;renderProfile()">إلغاء</button></p>'
  +'<p class="note" id="profMsg"></p></form>';
 }
 function googleLogin(){
@@ -1013,7 +1042,7 @@ function saveProfile(ev){
  var avatar=document.getElementById('pfAvatarUrl').value.trim()||document.getElementById('pfPrev').src;
  var data={email:ME.email||'',name:document.getElementById('pfName').value.trim(),username:document.getElementById('pfUser').value.trim().replace(/^@/,'').toLowerCase(),avatar:avatar,bio:document.getElementById('pfBio').value.trim(),country:document.getElementById('pfCountry').value.trim(),favPlat:document.getElementById('pfPlat').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
  var msg=document.getElementById('profMsg');msg.textContent='جارٍ الحفظ…';
- DB.collection('users').doc(ME.uid).set(data,{merge:true}).then(function(){PROFILE=data;msg.textContent='✓ انحفظت إعداداتك.';renderProfile()}).catch(function(){msg.textContent='⚠ تعذر الحفظ — أعد المحاولة.'});
+ DB.collection('users').doc(ME.uid).set(data,{merge:true}).then(function(){PROFILE=data;EDITING_PROFILE=false;renderProfile()}).catch(function(){msg.textContent='⚠ تعذر الحفظ — أعد المحاولة.'});
  return false;
 }
 function loadProfile(){if(!ME||!DB)return;DB.collection('users').doc(ME.uid).get().then(function(d){PROFILE=d.exists?d.data():null;if(!document.getElementById('viewProfile').classList.contains('hidden'))renderProfile()}).catch(function(){})}
