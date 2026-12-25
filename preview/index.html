@@ -243,6 +243,8 @@ body.dark a{color:inherit}
 .profHead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
 .profHead img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--green);background:var(--soft)}
 .rankBadge{display:inline-block;background:var(--green);color:#fff;border-radius:99px;padding:2px 14px;font-weight:800;font-size:13px}
+
+.verified{display:inline-flex;align-items:center;gap:4px;background:#1d9bf0;color:#fff;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:900;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -609,7 +611,7 @@ function loadComments(id){
  if(fsOn()){var done=false;var timer=setTimeout(function(){if(!done){done=true;box.innerHTML='<p style="color:var(--muted)">التعليقات ما تحمّلت، حدّث الصفحة</p>'}},6000);
  DB.collection('comments').where('gameId','==',id).where('status','==','approved').orderBy('ts','desc').limit(50).get().then(function(snap){if(done)return;done=true;clearTimeout(timer);
   if(snap.empty){box.innerHTML='<p style="color:var(--muted)">لا تعليقات بعد — كن أول من يعلّق.</p>';return}
-  box.innerHTML=snap.docs.map(function(d){var c=d.data();return '<div class="comment"><span class="who">'+esc(c.name)+'</span><p>'+esc(c.text)+'</p></div>'}).join('');
+  box.innerHTML=snap.docs.map(function(d){var c=d.data();var vb=c.role?' <span class="verified">✓ '+({owner:'مالك',moderator:'مشرف',admin:'أدمن'}[c.role]||'موثّق')+'</span>':'';return '<div class="comment"><span class="who">'+esc(c.name)+'</span>'+vb+(c.username?' <span class="when">@'+esc(c.username)+'</span>':'')+'<p>'+esc(c.text)+'</p></div>'}).join('');
  }).catch(function(){if(!done){done=true;clearTimeout(timer);box.innerHTML='<p style="color:var(--muted)">التعليقات ما تحمّلت، حدّث الصفحة</p>'}})}}
 function openGame(id){
  var g=GAMES.filter(function(x){return x.id===id})[0];
@@ -650,7 +652,7 @@ function sendComment(ev,id){
  ev.preventDefault();
  var name=document.getElementById('cName').value.trim(),text=document.getElementById('cText').value.trim();
  if(!name||!text)return false;
- if(fsOn()){DB.collection('comments').add({gameId:id,name:name,text:text,status:'pending',uid:(ME?ME.uid:null),ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){document.getElementById('cList').innerHTML+='<div class="comment"><span class="who">'+esc(name)+'</span> <span class="when">بانتظار مراجعة المشرفين</span><p>'+esc(text)+'</p></div>'}).catch(function(){alert('تعذر إرسال التعليق، حاول مرة ثانية')});ev.target.reset();return false}
+ if(fsOn()){DB.collection('comments').add({gameId:id,name:name,text:text,status:'pending',uid:(ME?ME.uid:null),role:(MYROLE||''),username:((PROFILE&&PROFILE.username)||''),ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){document.getElementById('cList').innerHTML+='<div class="comment"><span class="who">'+esc(name)+'</span> <span class="when">بانتظار مراجعة المشرفين</span><p>'+esc(text)+'</p></div>'}).catch(function(){alert('تعذر إرسال التعليق، حاول مرة ثانية')});ev.target.reset();return false}
  var arr=commentsOf(id);arr.push({name:name,text:text,when:'بانتظار المراجعة'});
  try{localStorage.setItem('majd_comments_'+id,JSON.stringify(arr))}catch(e){}
  document.getElementById('cList').innerHTML+='<div class="comment"><span class="who">'+esc(name)+'</span> <span class="when">بانتظار المراجعة</span><p>'+esc(text)+'</p></div>';
@@ -987,7 +989,7 @@ function renderProfile(){
  var name=p.name||ME.displayName||'';
  var avatar=p.avatar||ME.photoURL||'';
  box.innerHTML='<div class="profHead">'+(avatar?'<img src="'+escAttr(avatar)+'" alt="">':'<img alt="">')
- +'<div><h3 style="margin:0">'+esc(name||'بلا اسم بعد')+'</h3><p style="color:var(--muted);margin:2px 0">'+esc(ME.email||'')+'</p><span class="rankBadge">'+roleAr(MYROLE)+'</span></div></div>'
+ +'<div><h3 style="margin:0">'+esc(name||'بلا اسم بعد')+(MYROLE?' <span class="verified">✓ موثّق</span>':'')+'</h3>'+'<p style="color:var(--muted);margin:2px 0">'+esc(ME.email||'')+'</p><span class="rankBadge">'+roleAr(MYROLE)+'</span></div></div>'
  +'<form class="pform" onsubmit="return saveProfile(event)">'
  +'<div class="frow2"><div><label>الاسم</label><input id="pfName" value="'+escAttr(name)+'" placeholder="اسمك بالموقع"></div>'
  +'<div><label>اليوزر بالموقع</label><input id="pfUser" value="'+escAttr(p.username||'')+'" placeholder="@username"></div></div>'
