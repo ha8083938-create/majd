@@ -644,7 +644,7 @@ function renderLib(){
  lc.innerHTML='يعرض '+list.length+' من '+GAMES.length+' لعبة'+((isPlat&&QUERY)?' — تنبيه: البحث ما زال فعالًا («'+esc(QUERY)+'») <button class="fbtn" style="padding:2px 12px" onclick="clearSearch()">إلغاء البحث</button>':'');
  renderSoon();
 }
-function renderSoon(){var el=document.getElementById('shelfSoon');if(!el)return;var list=GAMES.filter(function(g){return g.status!=='available'&&match(g)});el.innerHTML=list.map(function(g){return card(g)}).join('')||'<p class="count">لا مشاريع قيد العمل مطابقة للبحث أو الفلتر الحالي.</p>'}
+function renderSoon(){var el=document.getElementById('shelfSoon');if(!el)return;var list=GAMES.filter(function(g){return g.status!=='available'&&match(g)});el.innerHTML=list.map(function(g){return card(g,true)}).join('')||'<p class="count">لا مشاريع قيد العمل مطابقة للبحث أو الفلتر الحالي.</p>';sortShelfByAspect('shelfSoon')}
 function setFilter(f){FILTER=f;renderFilters();renderLib();go('home','library')}
 function syncSearch(v){QUERY=v;var h=document.getElementById('heroQ'),l=document.getElementById('libQ');if(h&&h.value!==v)h.value=v;if(l&&l.value!==v)l.value=v;var c=document.getElementById('heroClear');if(c)c.classList.toggle('hidden',!v);renderLib()}
 function clearSearch(){syncSearch('');renderFilters()}
